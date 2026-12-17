@@ -187,12 +187,14 @@
 
   function cabinet(name, width, layer, purpose, frontStyle, extra) {
     const safeWidth = Math.max(purpose === "filler" ? 10 : 50, Math.round(Number(width) || 0));
+    const narrowDoor = safeWidth < 300 && !["filler", "open", "appliance", "corner-reserve", "layout-gap"].includes(purpose);
     return Object.assign({
       name,
       width: safeWidth,
       layer,
       purpose,
-      frontStyle: frontStyle || (purpose === "drawer" ? "two-small-one-large" : purpose === "filler" ? "panel" : purpose === "open" ? "open" : purpose === "appliance" ? "appliance" : "double-door"),
+      // 小於 300 mm 的實體櫃門片無法合理做對開，因此統一改單門；補板、開放格與設備不套用門片規則。
+      frontStyle: narrowDoor ? "single-door" : (frontStyle || (purpose === "drawer" ? "two-small-one-large" : purpose === "filler" ? "panel" : purpose === "open" ? "open" : purpose === "appliance" ? "appliance" : "double-door")),
       handleStyle: ["hood", "dish-dryer", "filler", "open"].includes(purpose) ? "none" : null,
       includeInQuote: true
     }, purpose === "sink" ? sinkSpecForWidth(safeWidth) : {}, extra || {});

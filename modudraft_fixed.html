@@ -3503,6 +3503,10 @@
       }
       if (cabinet.cornerType === "blindCorner") cabinet.purpose = "blind-corner";
       cabinet.frontStyle = cabinet.frontStyle || defaultFrontStyle(cabinet.purpose, cabinet.type);
+      // 小於 300 mm 的實體櫃統一使用單門；補板、開放格與設備沒有門片，不在此強制套用。
+      if (Number(cabinet.width) < 300 && !["filler", "open", "appliance", "corner-reserve", "layout-gap"].includes(cabinet.purpose)) {
+        cabinet.frontStyle = "single-door";
+      }
       cabinet.customHeight = Number.isFinite(Number(cabinet.customHeight)) && Number(cabinet.customHeight) > 0 ? Number(cabinet.customHeight) : null;
       cabinet.customDepth = Number.isFinite(Number(cabinet.customDepth)) && Number(cabinet.customDepth) > 0 ? Number(cabinet.customDepth) : null;
       cabinet.materialId = cabinet.materialId || state.materialPalette?.door || "door-mist-white";
@@ -3914,8 +3918,11 @@
           corner.adjacentCabinetDepthRef = adjacentDepth;
           corner.width = adjacentDepth + corner.adjacentDoorReferencePanelWidth + corner.hingeMountPanelWidth + corner.frontDoorWidth;
           corner.totalWidth = corner.width;
-          reserve.width = cabinetPhysicalDepth(corner);
-          reserve.customDepth = adjacentDepth;
+          // 轉角預留依該層的標準含門深固定：下櫃 560+20=580、吊櫃 350+20=370。
+          // 不用牆面剩餘寬度補大預留，短牆超出或不足交由尺寸檢核提示。
+          const layerDepth = corner.type === "lower" ? sizes.lowerDepth : sizes.upperDepth;
+          reserve.width = layerDepth + sizes.doorThickness;
+          reserve.customDepth = layerDepth;
         }
       }
       for (const wall of walls) {
