@@ -167,6 +167,9 @@
     ["mainWallWidth", "sideWallWidth", "ceilingHeight", "lowerHeight", "lowerDepth", "upperHeight", "upperDepth", "counterDepth"].forEach((key) => {
       next[key] = safeNumber(next[key], DEFAULT_CONFIG[key], 1, 30000);
     });
+    // 廚具尺寸規則：檯面不是獨立猜測值，而是下櫃桶身深度加門片厚度後再外加 20 mm。
+    // 以標準下櫃 560 + 門片 20 = 580，再由檯面 580 + 20 = 600；避免匯入舊案時三者互相矛盾。
+    next.counterDepth = Math.round(next.lowerDepth + (DIMENSIONS.doorThickness || 20));
 
     if (next.kitchenType === "straight") {
       if (loadedVersion < CONFIG_VERSION && next.sinkPosition === "middle" && next.stovePosition === "right") {
@@ -693,6 +696,8 @@
     config.lowerDepth = Math.round(safeNumber(config.lowerDepth, DIMENSIONS.lowerDepth, 500, 700));
     config.upperHeight = Math.round(safeNumber(config.upperHeight, DIMENSIONS.upperHeight, 400, 1000));
     config.upperDepth = Math.round(safeNumber(config.upperDepth, DIMENSIONS.upperDepth, 280, 450));
+    // 以完成尺寸規則重新推導檯面深度，確保 L 型兩面與直線型共用同一個 560/20/580/20/600 邏輯。
+    config.counterDepth = Math.round(config.lowerDepth + (DIMENSIONS.doorThickness || 20));
     const walls = [
       { role: "main", width: Math.round(safeNumber(config.mainWallWidth, DEFAULT_CONFIG.mainWallWidth, L_RULES.minWallWidth, 12000)), cornerSide: config.turnDirection },
       { role: "side", width: Math.round(safeNumber(config.sideWallWidth, DEFAULT_CONFIG.sideWallWidth, L_RULES.minWallWidth, 8000)), cornerSide: config.turnDirection === "right" ? "left" : "right" }
@@ -1024,8 +1029,8 @@
           <label>下櫃高度<span><input data-kw-field="lowerHeight" type="number" inputmode="decimal" value="${displayLength(config.lowerHeight)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.lowerHeight)}</small></label>
           <label>下櫃深度<span><input data-kw-field="lowerDepth" type="number" inputmode="decimal" value="${displayLength(config.lowerDepth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.lowerDepth)}</small></label>
           <label>吊櫃高度<span><input data-kw-field="upperHeight" type="number" inputmode="decimal" value="${displayLength(config.upperHeight)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.upperHeight)}</small></label>
-          <label>吊櫃深度<span><input data-kw-field="upperDepth" type="number" inputmode="decimal" value="${displayLength(config.upperDepth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.upperDepth)}</small></label>
-          <label>檯面深度<span><input data-kw-field="counterDepth" type="number" inputmode="decimal" value="${displayLength(config.counterDepth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.counterDepth)}</small></label>
+          <label>吊櫃桶身深度<span><input data-kw-field="upperDepth" type="number" inputmode="decimal" value="${displayLength(config.upperDepth)}"><b>${currentUnitLabel()}</b></span><small>桶身 ${formatLength(config.upperDepth)}；含門 ${formatLength(config.upperDepth + (DIMENSIONS.doorThickness || 20))}</small></label>
+          <label>檯面深度（自動）<span><input data-kw-field="counterDepth" type="number" inputmode="decimal" value="${displayLength(config.counterDepth)}" disabled><b>${currentUnitLabel()}</b></span><small>下櫃含門 ${formatLength(config.lowerDepth + (DIMENSIONS.doorThickness || 20))} ＋ 20 = ${formatLength(config.counterDepth)}</small></label>
         </div></details><p class="md-kw-note">預設尺寸只適合快速試用；實際案件請輸入丈量後的牆寬與天花高度。</p><div class="md-kw-errors" aria-live="polite"></div>`;
     }
 
