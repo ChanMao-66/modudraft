@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""從目前原始碼建立完整 ZIP 與可離線使用的廚具 HTML。"""
+
+import argparse
+import base64
+import io
+import re
+from datetime import date
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_FILES = ("index.html", "modudraft_fixed.html", "manifest.webmanifest", "service-worker.js")
+APP_DIRS = ("assets", "icons", "shared", "system-cabinet-prototype", "docs")
+THREE_SRC = "tools/vendor/three-r128.min.js"
+THREE_LICENSE = "tools/vendor/three-r128-LICENSE.txt"
+THREE_URL = f"./{THREE_SRC}"
+SITE_URL = "https://chanmao-66.github.io/modudraft/"
+
+
+def release_date(value):
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("日期格式為 YYYY-MM-DD") from error
+    if value != parsed.isoformat() or not 1980 <= parsed.year <= 2107:
+        raise argparse.ArgumentTypeError("請用 YYYY-MM-DD，年份須在 ZIP 支援範圍 1980 至 2107")
+    return parsed
+
+
+def release_label(value):
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value):
+        raise argparse.ArgumentTypeError("標籤請使用小寫英數，可用連字號分詞")
+    return value
+
+
+def snapshot():
+    # 直接讀取工作目錄，收錄尚未提交的本版變更，也讓解壓後可離線重建。
+    paths = [ROOT / name for name in (*APP_FILES, "tools/build_release.py", THREE_SRC, THREE_LICENSE)]
+    paths.extend(path for path in ROOT.glob("*.md") if path.name != "修改紀錄.md")
+    for directory in APP_DIRS:
+        paths.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
+    return {path.relative_to(ROOT).as_posix(): path.read_bytes() for path in sorted(paths)}
+
+
+def data_url(content, mime_type):
+    encoded = base64.b64encode(content).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
+def make_standalone(files):
+    markup = files["modudraft_fixed.html"].decode("utf-8")
+
+    def inline_resource(match, tag):
+        filename = match[1]
+        contents = files[filename].decode("utf-8")
+        if re.search(fr"</{tag}\b", contents, re.IGNORECASE):
+            raise ValueError(f"{filename} 包含會提早關閉 <{tag}> 的字串")
+        return f"<{tag}>\n/* {filename} */\n{contents}\n</{tag}>"
+
+    # 保留網頁的 CSS、JS 順序，並將圖示和教學預覽一起放入同一份 HTML。
+    markup = markup.replace("廚具設計工作台</title>", "廚具設計工作台（單檔版）</title>")
+    markup = re.sub(
+        r'^  <link[^\n]*(?:fonts\.(?:googleapis|gstatic)\.com|rel="manifest")[^\n]*>\n',
+        "",
+        markup,
+        flags=re.MULTILINE,
+    )
+    markup = re.sub(
+        r'<link rel="stylesheet" href="\./(shared/[^"?]+)(?:\?[^"\n]+)?">',
+        lambda match: inline_resource(match, "style"),
+        markup,
+    )
+    markup = re.sub(
+        r'<script src="\./(shared/[^"?]+)(?:\?[^"\n]+)?"></script>',
+        lambda match: inline_resource(match, "script"),
+        markup,
+    )
+    markup = re.sub(
+        r'"\./(icons/[\w.-]+\.png)"',
+        lambda match: f'"{data_url(files[match[1]], "image/png")}"',
+        markup,
+    )
+    tutorial = data_url(files["assets/kitchen-workbench.png"], "image/png")
+    markup = markup.replace('assetBase: "./",', f'assetBase: "./",\n        previewImage: "{tutorial}",')
+    markup = markup.replace('href="./index.html"', f'href="{SITE_URL}"')
+
+    # 單檔不需網站快取。Three.js 仍在開啟 3D 時載入，授權可直接在檔案中查閱。
+    markup = re.sub(
+        r'^      if \("serviceWorker" in navigator[^\n]*\n'
+        r'        navigator\.serviceWorker\.register\([^\n]+\n      }\n',
+        "",
+        markup,
+        flags=re.MULTILINE,
+    )
+    if markup.count(THREE_URL) != 1:
+        raise ValueError("廚具的 Three.js 載入位置已變更，請同步調整打包方式")
+    markup = markup.replace(THREE_URL, data_url(files[THREE_SRC], "text/javascript"))
+    license_text = files[THREE_LICENSE].decode("utf-8").rstrip()
+    markup = markup.replace("</head>", f"<!-- Three.js r128\n{license_text}\n-->\n</head>", 1)
+    if re.search(r'<(?:link|script|img)\b[^>]*(?:href|src)="\./', markup):
+        raise ValueError("廚具單檔仍有未內嵌的相對資源")
+    return markup.encode("utf-8")
+
+
+def make_zip(files, day):
+    # 檔案順序及 ZIP 時間戳都固定，避免檔案複製時間影響產物。
+    archive = io.BytesIO()
+    stamp = (day.year, day.month, day.day, 0, 0, 0)
+    with ZipFile(archive, "w") as zipped:
+        for filename, contents in sorted(files.items()):
+            info = ZipInfo(f"{day.isoformat()}/{filename}", stamp)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            zipped.writestr(info, contents, compress_type=ZIP_DEFLATED, compresslevel=9)
+    return archive.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path, help="發佈檔案的輸出目錄")
+    parser.add_argument("--date", required=True, type=release_date, help="發佈日期 YYYY-MM-DD")
+    parser.add_argument("--label", required=True, type=release_label, help="檔名標籤，例如 view-update")
+    args = parser.parse_args()
+
+    files = snapshot()
+    release_notes = files.get(f"docs/releases/{args.date}.md")
+    if release_notes:
+        files["修改紀錄.md"] = release_notes
+    suffix = f"{args.date}-{args.label}"
+    standalone_name = f"MODUDRAFT-Kitchen-{suffix}.html"
+    standalone = make_standalone(files)
+    files[standalone_name] = standalone
+    artifacts = {standalone_name: standalone, f"MODUDRAFT-{suffix}.zip": make_zip(files, args.date)}
+    args.output.mkdir(parents=True, exist_ok=True)
+    for filename, contents in artifacts.items():
+        target = args.output / filename
+        target.write_bytes(contents)
+        print(f"{target} ({len(contents):,} bytes)")
+
+
+if __name__ == "__main__":
+    main()

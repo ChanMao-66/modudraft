@@ -38,10 +38,10 @@
       toeKickHeight: 120,
       lowerBodyHeight: 700,
       counterThickness: 40,
-      lowerDepth: 580,
+      lowerDepth: 560,
       counterDepth: 600,
       upperHeight: 700,
-      upperDepth: 370,
+      upperDepth: 350,
       middleGap: 700,
       wallThickness: 120,
       backsplashHeight: 80,
@@ -121,8 +121,14 @@
 
   function normalizeBlindCorner(input) {
     const source = input || {};
-    const adjacentCabinetDepthRef = finiteNumber(source.adjacentCabinetDepthRef, BLIND_CORNER_DEFAULTS.adjacentCabinetDepthRef, 0, 1500);
-    const adjacentDoorReferencePanelWidth = finiteNumber(source.adjacentDoorReferencePanelWidth, BLIND_CORNER_DEFAULTS.adjacentDoorReferencePanelWidth, 0, 200);
+    const finishedDepth = source.cornerStandard === "finished-depth";
+    const upper = source.layer === "upper" || source.type === "upper" || source.runLayer === "upper" || source.category === "wallCabinet";
+    const bodyDepth = upper ? KITCHEN_RULES.dimensions.upperDepth : KITCHEN_RULES.dimensions.lowerDepth;
+    // 新轉角的深度段已含相鄰門片厚度。舊案的兩片 20 mm 各自保留，避免匯入時改變板件。
+    const referenceDepth = finishedDepth ? bodyDepth + KITCHEN_RULES.dimensions.doorThickness : BLIND_CORNER_DEFAULTS.adjacentCabinetDepthRef;
+    const referencePanel = finishedDepth ? 0 : BLIND_CORNER_DEFAULTS.adjacentDoorReferencePanelWidth;
+    const adjacentCabinetDepthRef = finiteNumber(source.adjacentCabinetDepthRef, referenceDepth, 0, 1500);
+    const adjacentDoorReferencePanelWidth = finiteNumber(source.adjacentDoorReferencePanelWidth, referencePanel, 0, 200);
     const hingeMountPanelWidth = finiteNumber(source.hingeMountPanelWidth ?? source.clearancePanelWidth / 2, BLIND_CORNER_DEFAULTS.hingeMountPanelWidth, 0, 200);
     const frontDoorWidth = finiteNumber(source.frontDoorWidth, BLIND_CORNER_DEFAULTS.frontDoorWidth, 0, 1200);
     const totalWidth = adjacentCabinetDepthRef + adjacentDoorReferencePanelWidth + hingeMountPanelWidth + frontDoorWidth;
@@ -136,13 +142,14 @@
       : "none";
     return {
       cornerType: "blindCorner",
+      ...(finishedDepth ? { cornerStandard: "finished-depth" } : {}),
       cornerHanding: source.cornerHanding === "right" ? "right" : "left",
       totalWidth,
       width: totalWidth,
       originalTotalWidth: Number.isFinite(sourceTotalWidth) ? sourceTotalWidth : totalWidth,
       cornerStructureAdjusted,
-      depth: finiteNumber(source.depth, BLIND_CORNER_DEFAULTS.depth, 300, 900),
-      height: finiteNumber(source.height ?? source.customHeight, BLIND_CORNER_DEFAULTS.height, 300, 1500),
+      depth: finiteNumber(source.depth, finishedDepth ? bodyDepth : BLIND_CORNER_DEFAULTS.depth, finishedDepth && upper ? 280 : 300, 900),
+      height: finiteNumber(source.height ?? source.customHeight, finishedDepth ? (upper ? KITCHEN_RULES.dimensions.upperHeight : KITCHEN_RULES.dimensions.lowerHeight) : BLIND_CORNER_DEFAULTS.height, finishedDepth && upper ? 50 : 300, 1500),
       adjacentCabinetDepthRef,
       adjacentDoorReferencePanelWidth,
       hingeMountPanelWidth,
@@ -162,7 +169,7 @@
       { key: "adjacentDoorPanel", label: "相鄰門板對應板", width: corner.adjacentDoorReferencePanelWidth },
       { key: "hingePanel", label: "鉸鏈安裝板", width: corner.hingeMountPanelWidth },
       { key: "frontDoor", label: "正面門片區", width: corner.frontDoorWidth }
-    ];
+    ].filter((segment) => segment.width > 0);
     return corner.cornerHanding === "right" ? segments.slice().reverse() : segments;
   }
 
@@ -171,11 +178,14 @@
     const corner = normalizeBlindCorner(source);
     const result = [];
     const rawTotal = Number(source.totalWidth ?? source.width);
-    if (corner.cornerStructureAdjusted || (Number.isFinite(rawTotal) && Math.abs(rawTotal - corner.totalWidth) > 0.5)) result.push(issue("blind-corner-total", "error", `盲角轉角下櫃總寬應為 ${corner.adjacentCabinetDepthRef} + ${corner.adjacentDoorReferencePanelWidth} + ${corner.hingeMountPanelWidth} + ${corner.frontDoorWidth} = ${corner.totalWidth} mm。`, targetId));
-    if (corner.adjacentDoorReferencePanelWidth < 18) result.push(issue("blind-corner-reference-panel", "warning", "相鄰門板對應板不可小於 18 mm，建議使用 20 mm。", targetId));
+    if (corner.cornerStructureAdjusted || (Number.isFinite(rawTotal) && Math.abs(rawTotal - corner.totalWidth) > 0.5)) {
+      const parts = blindCornerSegments(corner).map((segment) => segment.width).join(" + ");
+      result.push(issue("blind-corner-total", "error", `盲角轉角櫃總寬應為 ${parts} = ${corner.totalWidth} mm。`, targetId));
+    }
+    if (corner.cornerStandard !== "finished-depth" && corner.adjacentDoorReferencePanelWidth < 18) result.push(issue("blind-corner-reference-panel", "warning", "相鄰門板對應板不可小於 18 mm，建議使用 20 mm。", targetId));
     if (corner.hingeMountPanelWidth < 18) result.push(issue("blind-corner-hinge-panel", "warning", "鉸鏈安裝板不足，門片開啟時可能撞擊相鄰櫃體門板。", targetId));
-    if (corner.frontDoorWidth < 350) result.push(issue("blind-corner-door-width", "warning", "盲角轉角下櫃正面門片不可小於 350 mm，建議使用 400 mm。", targetId));
-    if (Math.abs(corner.adjacentCabinetDepthRef - corner.depth) > 1) result.push(issue("blind-corner-depth-reference", "warning", `另一側櫃體深度對應值 ${corner.adjacentCabinetDepthRef} mm 與目前櫃深 ${corner.depth} mm 不一致。`, targetId));
+    if (corner.frontDoorWidth < 350) result.push(issue("blind-corner-door-width", "warning", "盲角轉角櫃正面門片不可小於 350 mm，建議使用 400 mm。", targetId));
+    if (corner.cornerStandard !== "finished-depth" && Math.abs(corner.adjacentCabinetDepthRef - corner.depth) > 1) result.push(issue("blind-corner-depth-reference", "warning", `另一側櫃體深度對應值 ${corner.adjacentCabinetDepthRef} mm 與目前櫃深 ${corner.depth} mm 不一致。`, targetId));
     if (source.cornerHanding != null && !["left", "right"].includes(source.cornerHanding)) result.push(issue("blind-corner-handing", "error", "盲角方向必須選擇左盲角或右盲角。", targetId));
     if (["magicCorner", "lemans"].includes(corner.cornerHardwareType) && corner.frontDoorWidth < 450) result.push(issue("blind-corner-hardware-door", "warning", `${corner.cornerHardwareType === "lemans" ? "LeMans" : "Magic Corner"} 五金建議門片至少 450 mm。`, targetId));
     return result;
@@ -290,9 +300,11 @@
   function normalizeCabinet(cabinet) {
     const source = cabinet || {};
     const categoryMap = { lower: "baseCabinet", upper: "wallCabinet", base: "baseCabinet", wall: "wallCabinet", tall: "tallCabinet", filler: "filler", appliance: "appliance" };
-    const isBlindCorner = source.cornerType === "blindCorner" || ["blind-corner", "blindCorner"].includes(source.usage || source.purpose || source.cabinetKind);
+    const rawUsage = source.usage || source.purpose || source.cabinetKind || "storage";
+    const isCornerReserve = source.isCornerReserve === true || rawUsage === "corner-reserve";
+    const isBlindCorner = !isCornerReserve && (source.cornerType === "blindCorner" || ["blind-corner", "blindCorner"].includes(rawUsage));
     const corner = isBlindCorner ? normalizeBlindCorner(source) : null;
-    const usage = isBlindCorner ? "blind-corner" : (source.usage || source.purpose || source.cabinetKind || "storage");
+    const usage = isCornerReserve ? "corner-reserve" : isBlindCorner ? "blind-corner" : rawUsage;
     const category = source.category || categoryMap[source.type] || (usage === "filler" ? "filler" : "baseCabinet");
     const typeMap = { baseCabinet: "base", wallCabinet: "wall", tallCabinet: "tall", filler: "filler", appliance: "appliance" };
     const minWidth = usage === "filler" || category === "filler" ? 10 : 50;
@@ -315,16 +327,17 @@
       doorStyle: source.doorStyle || source.frontStyle || (isBlindCorner ? "single-door" : "double-door"),
       handleStyle: source.handleStyle || "none",
       hasCountertop: source.hasCountertop ?? source.countertop ?? category === "baseCabinet",
-      hasToeKick: source.hasToeKick ?? source.toeKick ?? category === "baseCabinet",
+      hasToeKick: !isCornerReserve && (source.hasToeKick ?? source.toeKick ?? category === "baseCabinet"),
+      ...(isCornerReserve ? { isCornerReserve: true } : {}),
       isSinkCabinet: source.isSinkCabinet ?? usage === "sink",
       isCooktopCabinet: source.isCooktopCabinet ?? ["stove", "cooktop"].includes(usage),
       isFiller: source.isFiller ?? (usage === "filler" || category === "filler"),
       sinkOuterLength: finiteNumber(source.sinkOuterLength, 0, 0, 1200),
       sinkOuterDepth: finiteNumber(source.sinkOuterDepth, 0, 0, 900),
       sinkBowlDepth: finiteNumber(source.sinkBowlDepth, 0, 0, 500),
-      canResize: source.canResize !== false,
-      canMove: source.canMove !== false,
-      includeInQuote: source.includeInQuote !== false,
+      canResize: !isCornerReserve && source.canResize !== false,
+      canMove: !isCornerReserve && source.canMove !== false,
+      includeInQuote: !isCornerReserve && source.includeInQuote !== false,
       priceRuleId: source.priceRuleId || "",
       notes: source.notes || "",
       warnings: Array.isArray(source.warnings) ? source.warnings : [],
@@ -351,6 +364,8 @@
   function validateCabinet(cabinet, wall) {
     const result = [];
     const normalized = normalizeCabinet(cabinet);
+    // 轉角占位仍參與排長與重疊檢查，沒有桶身可進行板件、門寬或設備檢查。
+    if (normalized.isCornerReserve) return result;
     if (normalized.cornerType === "blindCorner") result.push(...validateBlindCorner(cabinet, normalized.id));
     if (normalized.width < 200 && normalized.usage !== "filler") result.push(issue("cabinet-narrow", "warning", `${normalized.name} 寬度過窄，請確認施工可行性`, normalized.id));
     if (normalized.height > finiteNumber(wall && wall.height, 10000, 0, 10000)) result.push(issue("cabinet-ceiling", "error", `${normalized.name} 高度超過天花`, normalized.id));

@@ -275,7 +275,6 @@
       updateContext();
       closeSheet();
       if (activeView === "three") showModeNotice("3D 模式：單指旋轉，雙指縮放與移動。", 4200);
-      requestAnimationFrame(() => config.ensureSelectionVisible?.(activeView, calculateCanvasSafeRect()));
       updateViewportAndCanvasLayout("view-change");
     }
 

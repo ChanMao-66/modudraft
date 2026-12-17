@@ -12,7 +12,7 @@ const PRESETS = {
 const state = {
   walls: [], activeWallId: null,
   selection: { wallId: null, itemId: null, cabinetId: null, compartmentId: null, objectType: "wall", objectId: null },
-  view: "elevation", panel: "carcass", showDoors: true, zoom: 1, flowStep: 0, showAdvanced: false,
+  view: "elevation", panel: "carcass", showDoors: true, zoom: 1, flowStep: 0, showAdvanced: false, dimensionMode: "overview",
   manualDraft: [], hitRegions: [], three: null, drag: null, materialPalette: null, renderMode: "white", renderStyle: "nordic"
 };
 const el = {};
@@ -212,7 +212,12 @@ function renderSidebar() {
 }
 function escapeHtml(value) { const div = document.createElement("div"); div.textContent = value || ""; return div.innerHTML; }
 function updateValidation() {
-  const result = projectValidation(); el.validationStrip.classList.toggle("valid", result.valid); el.validationStrip.classList.toggle("invalid", !result.valid); el.validationStrip.querySelector("span").textContent = result.valid ? `牆面尚餘 ${formatMm(result.remaining)} mm` : `超出牆面 ${formatMm(-result.remaining)} mm`;
+  const result = projectValidation();
+  el.validationStrip.classList.toggle("valid", result.valid);
+  el.validationStrip.classList.toggle("invalid", !result.valid);
+  const sign = result.remaining > 0 ? "−" : result.remaining < 0 ? "+" : "";
+  const label = result.remaining === 0 ? "正好排滿" : result.valid ? "牆面剩餘" : "超出牆面";
+  el.validationStrip.querySelector("span").textContent = `${label} ${sign}${formatMm(Math.abs(result.remaining))} mm`;
 }
 function updateFlowUI() {
   const step = FLOW_STEPS[state.flowStep] || FLOW_STEPS[0];
@@ -301,57 +306,275 @@ function applyDrawers() {
 }
 function clearAccessories() { const cell = accessoryTarget(); if (!cell) return; cell.accessory = "open"; state.selection.objectType = "compartment"; state.manualDraft = selectedCabinet().compartments.map(c => ({...c})); renderManualStack(); renderAll(); }
 
-function switchView(view, preserveFlow = false) { state.view = view; if (!preserveFlow) state.flowStep = view === "three" ? 3 : view === "configuration" ? 2 : 1; document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view)); const titles = { floor: ["01", "平面圖 · 牆面配置"], elevation: ["02", "立面圖 · 整面牆配置"], configuration: ["03", "立面配置 · 單櫃內部"], three: ["04", "3D · 整面牆預覽"] }; [el.viewIndex.textContent, el.viewTitle.textContent] = titles[view]; el.threeStage.classList.toggle("hidden", view !== "three"); el.draftCanvas.classList.toggle("hidden", view === "three"); renderAll(); }
+function switchView(view, preserveFlow = false) { state.view = view; if (!preserveFlow) state.flowStep = view === "three" ? 3 : view === "configuration" ? 2 : 1; document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view)); const titles = { floor: ["01", "平面圖 · 牆面配置"], elevation: ["02", "立面圖 · 整面牆配置"], configuration: ["03", "立面配置 · 單櫃內部"], three: ["04", "3D · 整面牆預覽"] }; [el.viewIndex.textContent, el.viewTitle.textContent] = titles[view]; el.threeStage.classList.toggle("hidden", view !== "three"); el.draftCanvas.classList.toggle("hidden", view === "three"); el.drawingDimensionMode.hidden = el.mobileDrawingDimensionMode.hidden = view === "three"; renderAll(); }
 function switchPropertyPanel(panel, preserveFlow = false) { state.panel = panel; if (!preserveFlow && panel !== "carcass") state.flowStep = 2; document.querySelectorAll("[data-panel]").forEach(b => b.classList.toggle("active", b.dataset.panel === panel)); document.querySelectorAll("[data-property-view]").forEach(v => v.classList.toggle("active", v.dataset.propertyView === panel)); if (!preserveFlow && panel !== "carcass") openMobileInspector(); updateFlowUI(); }
 function switchShelfMode(mode) { const cabinet = selectedCabinet(); if (!cabinet) return; cabinet.shelfMode = mode; document.querySelectorAll("[data-shelf-mode]").forEach(b => b.classList.toggle("active", b.dataset.shelfMode === mode)); el.autoShelfPanel.classList.toggle("active", mode === "auto"); el.manualShelfPanel.classList.toggle("active", mode === "manual"); if (mode === "manual") renderManualStack(); }
 
 function resizeCanvas() { const rect = el.drawingStage.getBoundingClientRect(), dpr = window.MODUDRAFTSystemMobileController?.getRenderDpr?.() || Math.min(2, devicePixelRatio || 1), cssWidth=Math.max(1,rect.width),cssHeight=Math.max(1,rect.height); el.draftCanvas.width = Math.max(1, Math.round(cssWidth * dpr)); el.draftCanvas.height = Math.max(1, Math.round(cssHeight * dpr)); el.draftCanvas.style.width = `${cssWidth}px`; el.draftCanvas.style.height = `${cssHeight}px`; const ctx = el.draftCanvas.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return { ctx, width: cssWidth, height: cssHeight }; }
 function render2D() {
-  if (!el.draftCanvas || state.view === "three") return; const { ctx, width, height } = resizeCanvas(); ctx.clearRect(0,0,width,height); drawGrid(ctx,width,height); state.hitRegions = [];
-  if (state.view === "floor") drawFloor(ctx,width,height); else if (state.view === "configuration") drawConfiguration(ctx,width,height); else drawElevation(ctx,width,height);
+  if (!el.draftCanvas || state.view === "three") return;
+  const { ctx, width, height } = resizeCanvas();
+  drawSystemDrawing(ctx, width, height);
 }
+
+function drawSystemDrawing(ctx, width, height, view = state.view, zoom = state.zoom, captureHits = true) {
+  const savedHits = state.hitRegions;
+  state.hitRegions = [];
+  ctx.save();
+  try {
+    drawGrid(ctx, width, height);
+    const drafts = window.MODUDRAFTDimensions?.createLayout(ctx, {
+      x: 7, y: 35, width: Math.max(1, width - 14), height: Math.max(1, height - 65)
+    });
+    if (view === "floor") drawFloor(ctx, width, height, drafts, zoom);
+    else if (view === "configuration") drawConfiguration(ctx, width, height, drafts, zoom, captureHits);
+    else drawElevation(ctx, width, height, drafts, zoom, captureHits);
+  } finally {
+    ctx.restore();
+    if (!captureHits) state.hitRegions = savedHits;
+  }
+}
+
 function drawGrid(ctx,w,h) { ctx.fillStyle="#f5efe4"; ctx.fillRect(0,0,w,h); ctx.strokeStyle="rgba(108,81,45,.08)"; ctx.lineWidth=1; for(let x=0;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();} for(let y=0;y<h;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();} }
-function fitScale(w,h,physicalW,physicalH,marginX=90,marginY=85) { return Math.max(.05, Math.min((w-marginX*2)/Math.max(1,physicalW),(h-marginY*2)/Math.max(1,physicalH))*state.zoom); }
-function drawFloor(ctx,w,h) {
-  const wall=activeWall(), maxDepth=Math.max(650,...wall.items.map(i=>i.type==="filler"?i.depth:cabinetTotalDepth(i))), scale=fitScale(w,h,wall.width,maxDepth+250,70,80), ox=(w-wall.width*scale)/2, oy=(h-maxDepth*scale)/2;
-  ctx.strokeStyle="#38434e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ox,oy-8);ctx.lineTo(ox+wall.width*scale,oy-8);ctx.stroke();
-  calculateLayout(wall).forEach(row=>{const i=row.item,x=ox+row.x*scale,d=(i.type==="filler"?i.depth:cabinetTotalDepth(i))*scale,ww=row.width*scale;ctx.fillStyle=i.type==="filler"?"#d3aa59":"#e4ddd0";ctx.strokeStyle=i.id===state.selection.itemId?"#c58e34":"#59636b";ctx.lineWidth=i.id===state.selection.itemId?3:1.5;ctx.fillRect(x,oy,ww,d);ctx.strokeRect(x,oy,ww,d);hit(x,oy,ww,d,i.id,i.type);dimH(ctx,x,x+ww,oy+d+28,`${formatMm(row.width)}`);}); dimH(ctx,ox,ox+wall.width*scale,oy-42,`${formatMm(wall.width)} mm`);
-  drawWallCaption(ctx,w,wall);
+
+function drawingFrame(w, h, start, end, physicalHeight, top, bottom, zoom) {
+  const span = Math.max(1, end - start);
+  const gutter = Math.min(108, Math.max(44, w * 0.14));
+  const availableHeight = Math.max(1, h - top - bottom);
+  const scale = Math.max(0.001, Math.min(
+    Math.max(1, w - gutter * 2) / span,
+    availableHeight / Math.max(1, physicalHeight)
+  ) * zoom);
+  const x = mm => (w - span * scale) / 2 + (mm - start) * scale;
+  const floorY = top + (availableHeight + physicalHeight * scale) / 2;
+  return {x, scale, floorY};
 }
-function drawElevation(ctx,w,h) {
-  const wall=activeWall(), scale=fitScale(w,h,wall.width,wall.height,75,90), ox=(w-wall.width*scale)/2, floorY=(h+wall.height*scale)/2;
-  ctx.fillStyle="rgba(130,140,145,.08)";ctx.fillRect(ox,floorY-wall.height*scale,wall.width*scale,wall.height*scale);ctx.strokeStyle="#737c82";ctx.strokeRect(ox,floorY-wall.height*scale,wall.width*scale,wall.height*scale);
-  calculateLayout(wall).forEach(row=>row.item.type==="filler"?drawFillerElevation(ctx,row,ox,floorY,scale):drawCabinetElevation(ctx,row,ox,floorY,scale,false));
-  dimH(ctx,ox,ox+wall.width*scale,floorY+57,`${formatMm(wall.width)} mm`); drawWallCaption(ctx,w,wall);
+
+function systemDrawingBounds(wall, rows) {
+  return {
+    start: Math.min(0, ...rows.map(row => row.x)),
+    end: Math.max(wall.width, ...rows.map(row => row.x + row.width))
+  };
 }
-function drawConfiguration(ctx,w,h) {
-  const cabinet=selectedCabinet(); if(!cabinet){ctx.fillStyle="#59636b";ctx.font="600 15px sans-serif";ctx.textAlign="center";ctx.fillText("請先在立面圖選取一座櫃體",w/2,h/2);return;}
-  const physicalW=cabinetRunWidth(cabinet)+220, physicalH=cabinetTotalHeight(cabinet)+120, scale=fitScale(w,h,physicalW,physicalH,70,65), ox=(w-cabinetRunWidth(cabinet)*scale)/2, floorY=(h+cabinetTotalHeight(cabinet)*scale)/2;
-  drawCabinetElevation(ctx,{item:cabinet,x:0,width:cabinetRunWidth(cabinet)},ox,floorY,scale,true); dimH(ctx,ox,ox+cabinetRunWidth(cabinet)*scale,floorY+50,`${formatMm(cabinetRunWidth(cabinet))} mm`);
+
+function dimensionRows(rows) {
+  const selected = rows.find(row => row.item.id === state.selection.itemId);
+  return selected ? [selected, ...rows.filter(row => row !== selected)] : rows;
 }
-function drawFillerElevation(ctx,row,ox,floorY,s) { const i=row.item,x=ox+row.x*s,y=floorY-i.height*s,w=row.width*s,h=i.height*s;ctx.fillStyle="#d6b36e";ctx.strokeStyle=i.id===state.selection.itemId?"#9c6718":"#7d6743";ctx.lineWidth=i.id===state.selection.itemId?3:1.2;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);hit(x,y,w,h,i.id,"filler");dimH(ctx,x,x+w,floorY+28,`${formatMm(i.width)}`); }
-function drawCabinetElevation(ctx,row,ox,floorY,s,configuration) {
+
+function detailedDimensionRows(rows) {
+  if (state.dimensionMode === "all") return dimensionRows(rows);
+  if (state.dimensionMode === "selected") return rows.filter(row => row.item.id === state.selection.itemId);
+  return [];
+}
+
+function drawSystemRunWidths(rows, drafts, x, y, fromY) {
+  dimensionRows(rows).forEach(row => {
+    const witnessY = fromY(row);
+    drafts?.horizontal({
+      x1: x(row.x), x2: x(row.x + row.width), y, fromY1: witnessY, fromY2: witnessY,
+      label: formatMm(row.width), highlighted: row.item.id === state.selection.itemId
+    });
+  });
+}
+
+function shadeSystemOverflow(ctx, wall, row, x, top, height) {
+  const end = row.x + row.width;
+  const left = Math.min(0, end);
+  const right = Math.max(wall.width, row.x);
+  ctx.save();
+  ctx.fillStyle = "rgba(214, 96, 84, 0.27)";
+  if (left > row.x) ctx.fillRect(x(row.x), top, x(left) - x(row.x), height);
+  if (end > right) ctx.fillRect(x(right), top, x(end) - x(right), height);
+  ctx.restore();
+}
+
+function drawSystemRunBalance(drafts, wall, rows, x, y, anchor) {
+  if (!rows.length) return;
+  const ends = [[0, rows[0].x], [rows.at(-1).x + rows.at(-1).width, wall.width]];
+  ends.forEach(([start, end]) => {
+    const difference = start - end;
+    if (!difference) return;
+    const label = difference > 0 ? "超出 +" : "剩餘 −";
+    drafts?.horizontal({
+      x1: x(start), x2: x(end), y, fromY1: anchor, fromY2: anchor,
+      label: `${label}${Math.abs(difference).toLocaleString("zh-TW", { maximumFractionDigits: 1 })} mm`,
+      color: difference > 0 ? "#a4342a" : "#2c6760"
+    });
+  });
+}
+
+function drawWallCaption(ctx,w,wall){ctx.font="700 12px sans-serif";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillStyle="#3f4950";ctx.fillText(`${wall.name} · ${wall.align==="right"?"靠右":wall.align==="center"?"置中":"靠左"}`,w/2,24);}
+
+function drawFloorLevel(ctx, x, floorY, w, h) {
+  if (floorY < 20 || floorY > h - 38) return;
+  const origin = Math.min(w - 10, Math.max(35, x - 5));
+  ctx.save();
+  ctx.fillStyle = "#52605e";
+  ctx.font = '600 10px "Noto Sans TC",sans-serif';
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.fillText("FL ±0", origin, floorY + 4);
+  ctx.restore();
+}
+
+function drawFloor(ctx, w, h, drafts, zoom) {
+  const wall = activeWall(), rows = calculateLayout(wall), {start, end} = systemDrawingBounds(wall, rows);
+  const depthOf = item => item.type === "filler" ? item.depth : cabinetTotalDepth(item);
+  const maxDepth = Math.max(650, ...rows.map(row => depthOf(row.item)));
+  const {x, scale, floorY} = drawingFrame(w, h, start, end, maxDepth, 80, h < 310 ? 57 : 95, zoom);
+  const wallY = floorY - maxDepth * scale;
+  ctx.strokeStyle = "#38434e";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x(0), wallY);
+  ctx.lineTo(x(wall.width), wallY);
+  ctx.stroke();
+  rows.forEach(row => {
+    const item = row.item, left = x(row.x), width = row.width * scale, depth = depthOf(item) * scale;
+    ctx.fillStyle = item.type === "filler" ? "#d3aa59" : "#e4ddd0";
+    ctx.strokeStyle = item.id === state.selection.itemId ? "#c58e34" : "#59636b";
+    ctx.lineWidth = item.id === state.selection.itemId ? 2.5 : 1.3;
+    ctx.fillRect(left, wallY, width, depth);
+    ctx.strokeRect(left, wallY, width, depth);
+    shadeSystemOverflow(ctx, wall, row, x, wallY, depth);
+    hit(left, wallY, width, depth, item.id, item.type);
+  });
+  drafts?.horizontal({
+    x1: x(0), x2: x(wall.width), y: wallY - 27, fromY1: wallY, fromY2: wallY,
+    label: `${formatMm(wall.width)} mm`
+  });
+  drawSystemRunBalance(drafts, wall, rows, x, wallY - 50, wallY);
+  drawSystemRunWidths(rows, drafts, x, floorY + 28, row => wallY + depthOf(row.item) * scale);
+  const depthGroups = new Set();
+  detailedDimensionRows(rows).forEach(row => {
+    const depth = depthOf(row.item);
+    // A shared depth only needs one annotation on the same back line.
+    if (depthGroups.has(depth)) return;
+    const lane = depthGroups.size;
+    depthGroups.add(depth);
+    const useLeft = lane % 2 === 1;
+    const witness = x(useLeft ? row.x : row.x + row.width);
+    drafts?.vertical({
+      x: x(useLeft ? start : end) + (useLeft ? -1 : 1) * (20 + 19 * Math.floor(lane / 2)),
+      y1: wallY, y2: wallY + depth * scale, fromX1: witness, fromX2: witness,
+      label: `${formatMm(depth)} mm`, textSide: useLeft ? "left" : "right",
+      highlighted: row.item.id === state.selection.itemId
+    });
+  });
+  drawWallCaption(ctx, w, wall);
+}
+
+function drawElevation(ctx, w, h, drafts, zoom, captureHits) {
+  const wall = activeWall(), rows = calculateLayout(wall), {start, end} = systemDrawingBounds(wall, rows);
+  const heightOf = item => item.type === "filler" ? item.height : cabinetTotalHeight(item);
+  const totalHeight = Math.max(wall.height, ...rows.map(row => heightOf(row.item)));
+  const compact = h < 310;
+  const {x, scale, floorY} = drawingFrame(w, h, start, end, totalHeight, compact ? 78 : 53, compact ? 63 : 109, zoom);
+  const wallTop = floorY - wall.height * scale;
+  ctx.fillStyle = "rgba(130,140,145,.08)";
+  ctx.fillRect(x(0), wallTop, wall.width * scale, wall.height * scale);
+  ctx.strokeStyle = "#737c82";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x(0), wallTop, wall.width * scale, wall.height * scale);
+  rows.forEach(row => {
+    if (row.item.type === "filler") drawFillerElevation(ctx, row, x(0), floorY, scale);
+    else drawCabinetElevation(ctx, row, x(0), floorY, scale, false, captureHits);
+    const height = heightOf(row.item) * scale;
+    shadeSystemOverflow(ctx, wall, row, x, floorY - height, height);
+  });
+  drafts?.horizontal({
+    x1: x(0), x2: x(wall.width), y: compact ? wallTop - 25 : floorY + 61,
+    fromY1: compact ? wallTop : floorY, fromY2: compact ? wallTop : floorY,
+    label: `${formatMm(wall.width)} mm`
+  });
+  drafts?.vertical({
+    x: x(start) - 21, y1: wallTop, y2: floorY, fromX1: x(0), fromX2: x(0),
+    textSide: "left", label: `${formatMm(wall.height)} mm`
+  });
+  drawSystemRunBalance(drafts, wall, rows, x, wallTop - (compact ? 44 : 13), wallTop);
+  drawSystemRunWidths(rows, drafts, x, floorY + 33, () => floorY);
+  const heights = new Set();
+  detailedDimensionRows(rows).forEach(row => {
+    const height = heightOf(row.item);
+    if (heights.has(height)) return;
+    const lane = heights.size;
+    heights.add(height);
+    const useLeft = lane % 2 === 1;
+    const witness = x(useLeft ? row.x : row.x + row.width);
+    drafts?.vertical({
+      x: x(useLeft ? start : end) + (useLeft ? -1 : 1) * (22 + 18 * Math.ceil(lane / 2)),
+      y1: floorY - height * scale, y2: floorY, fromX1: witness, fromX2: witness,
+      label: `${formatMm(height)} mm`, textSide: useLeft ? "left" : "right",
+      highlighted: row.item.id === state.selection.itemId
+    });
+  });
+  drawFloorLevel(ctx, x(start), floorY, w, h);
+  drawWallCaption(ctx, w, wall);
+}
+
+function drawConfiguration(ctx, w, h, drafts, zoom, captureHits) {
+  const cabinet = selectedCabinet();
+  if (!cabinet) {
+    ctx.fillStyle = "#59636b";
+    ctx.font = "600 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("請先在立面圖選取一座櫃體", w / 2, h / 2);
+    return;
+  }
+  const width = cabinetRunWidth(cabinet);
+  const {x, scale, floorY} = drawingFrame(w, h, 0, width, cabinetTotalHeight(cabinet), 48, h < 310 ? 66 : 100, zoom);
+  const left = cabinet.leftFinishedEnd ? STANDARD.finishedEnd : 0;
+  const end = x(left + cabinet.width);
+  const bodyBottom = floorY - cabinet.plinthHeight * scale;
+  const bodyTop = bodyBottom - cabinet.bodyHeight * scale;
+  drawCabinetElevation(ctx, {item: cabinet, x: 0, width}, x(0), floorY, scale, true, captureHits);
+  drafts?.horizontal({
+    x1: x(0), x2: x(width), y: floorY + 32, fromY1: floorY, fromY2: floorY,
+    label: `${formatMm(width)} mm`
+  });
+  drafts?.vertical({
+    x: x(0) - 21, y1: bodyTop, y2: floorY, fromX1: x(0), fromX2: x(0),
+    label: `${formatMm(cabinetTotalHeight(cabinet))} mm`, textSide: "left"
+  });
+  if (state.dimensionMode !== "overview") {
+    drafts?.vertical({
+      x: x(width) + 45, y1: bodyTop, y2: bodyBottom, fromX1: end, fromX2: end,
+      label: `${formatMm(cabinet.bodyHeight)} mm`, textSide: "right"
+    });
+    if (cabinet.plinthHeight) drafts?.vertical({
+      x: x(width) + 45, y1: bodyBottom, y2: floorY, fromX1: end, fromX2: end,
+      label: `${formatMm(cabinet.plinthHeight)} mm`, textSide: "right"
+    });
+    let bottom = bodyBottom;
+    cabinet.compartments.forEach(cell => {
+      const top = bottom - cell.height * scale;
+      if (state.dimensionMode === "all" || cell.id === state.selection.compartmentId) drafts?.vertical({
+        x: x(width) + 15, y1: top, y2: bottom, fromX1: end, fromX2: end,
+        label: formatMm(cell.height), textSide: "right", highlighted: cell.id === state.selection.compartmentId
+      });
+      bottom = top;
+    });
+  }
+  drawFloorLevel(ctx, x(0), floorY, w, h);
+}
+function drawFillerElevation(ctx,row,ox,floorY,s) { const i=row.item,x=ox+row.x*s,y=floorY-i.height*s,w=row.width*s,h=i.height*s;ctx.fillStyle="#d6b36e";ctx.strokeStyle=i.id===state.selection.itemId?"#9c6718":"#7d6743";ctx.lineWidth=i.id===state.selection.itemId?3:1.2;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);hit(x,y,w,h,i.id,"filler"); }
+function drawCabinetElevation(ctx,row,ox,floorY,s,configuration,captureHits=true) {
   const c=row.item,left=c.leftFinishedEnd?STANDARD.finishedEnd:0,x=ox+row.x*s+left*s,bodyTop=floorY-c.plinthHeight*s-c.bodyHeight*s,bw=c.width*s,bh=c.bodyHeight*s,bt=c.boardThickness*s;
   ctx.fillStyle="#e7e0d4";ctx.strokeStyle=c.id===state.selection.itemId?"#b4771f":"#414b54";ctx.lineWidth=c.id===state.selection.itemId?3:1.4;ctx.fillRect(x,bodyTop,bw,bh);ctx.strokeRect(x,bodyTop,bw,bh);hit(x,bodyTop,bw,bh,c.id,"cabinet");
   ctx.fillStyle="#6d7478";ctx.fillRect(x+8*s,floorY-c.plinthHeight*s,bw-16*s,c.plinthHeight*s);ctx.strokeRect(x+8*s,floorY-c.plinthHeight*s,bw-16*s,c.plinthHeight*s);
   if(c.leftFinishedEnd){ctx.fillStyle="#d8d0c3";ctx.fillRect(x-STANDARD.finishedEnd*s,bodyTop,STANDARD.finishedEnd*s,(c.bodyHeight+c.plinthHeight)*s);ctx.strokeRect(x-STANDARD.finishedEnd*s,bodyTop,STANDARD.finishedEnd*s,(c.bodyHeight+c.plinthHeight)*s);}
   if(c.rightFinishedEnd){ctx.fillStyle="#d8d0c3";ctx.fillRect(x+bw,bodyTop,STANDARD.finishedEnd*s,(c.bodyHeight+c.plinthHeight)*s);ctx.strokeRect(x+bw,bodyTop,STANDARD.finishedEnd*s,(c.bodyHeight+c.plinthHeight)*s);}
   const bayWidths=autoBayWidths(c);let bx=x;bayWidths.slice(0,-1).forEach(width=>{bx+=width*s;ctx.fillStyle="#a99f91";ctx.fillRect(bx-bt/2,bodyTop,bt,bh);});
-  if(configuration||!state.showDoors) drawInternals(ctx,c,x,bodyTop,bw,bh,s); else drawDoors2D(ctx,c,x,bodyTop,s);
-  if(!configuration) dimH(ctx,x,x+bw,floorY+28,`${formatMm(c.width)}`); else dimV(ctx,x+bw+48,bodyTop,bodyTop+bh,`${formatMm(c.bodyHeight)} mm`);
+  if(configuration||!state.showDoors) drawInternals(ctx,c,x,bodyTop,bw,bh,s,captureHits); else drawDoors2D(ctx,c,x,bodyTop,s,captureHits);
 }
-function drawInternals(ctx,c,x,top,bw,bh,s) {
-  const cells=resolveCompartments(c), bt=c.boardThickness*s;let bottom=top+bh;
-  cells.forEach((cell,index)=>{const ch=cell.height*s,y=bottom-ch;ctx.fillStyle=cell.id===state.selection.compartmentId?"rgba(201,148,59,.18)":"rgba(255,255,255,.26)";ctx.fillRect(x+bt,y,bw-2*bt,ch);hit(x+bt,y,bw-2*bt,ch,c.id,"compartment",cell.id); if(index<cells.length-1){ctx.fillStyle="#9e9589";ctx.fillRect(x,y-bt/2,bw,bt);hit(x,y-bt/2,bw,bt,c.id,"shelf",cell.id);} drawAccessory2D(ctx,cell,x+bt,y,bw-2*bt,ch,s);dimV(ctx,x+bw/2,y,bottom,`${formatMm(cell.height)}`,true);bottom=y;});
+function drawInternals(ctx,c,x,top,bw,bh,s,captureHits) {
+  const cells=captureHits ? resolveCompartments(c) : c.compartments, bt=c.boardThickness*s;let bottom=top+bh;
+  cells.forEach((cell,index)=>{const ch=cell.height*s,y=bottom-ch;ctx.fillStyle=cell.id===state.selection.compartmentId?"rgba(201,148,59,.18)":"rgba(255,255,255,.26)";ctx.fillRect(x+bt,y,bw-2*bt,ch);hit(x+bt,y,bw-2*bt,ch,c.id,"compartment",cell.id); if(index<cells.length-1){ctx.fillStyle="#9e9589";ctx.fillRect(x,y-bt/2,bw,bt);hit(x,y-bt/2,bw,bt,c.id,"shelf",cell.id);} drawAccessory2D(ctx,c.id,cell,x+bt,y,bw-2*bt,ch,s);bottom=y;});
 }
-function drawAccessory2D(ctx,cell,x,y,w,h,s){ctx.strokeStyle="#80622e";ctx.fillStyle="#d8c29a";if(cell.accessory==="rod"&&h>100*s){const ry=y+STANDARD.rodOffset*s;ctx.lineWidth=Math.max(2,8*s);ctx.beginPath();ctx.moveTo(x+35*s,ry);ctx.lineTo(x+w-35*s,ry);ctx.stroke();hit(x+30*s,ry-12,x+w-60*s,24,selectedCabinet().id,"rod",cell.id);}if(cell.accessory==="drawers"){const count=Math.min(cell.drawerCount||3,Math.max(1,Math.floor(h/(cell.drawerHeight*s))));for(let i=0;i<count;i++){const dh=Math.min(cell.drawerHeight*s,h/count);ctx.fillRect(x+10*s,y+h-(i+1)*dh,w-20*s,dh-2);ctx.strokeRect(x+10*s,y+h-(i+1)*dh,w-20*s,dh-2);}hit(x+10*s,y+h-count*Math.min(cell.drawerHeight*s,h/count),w-20*s,count*Math.min(cell.drawerHeight*s,h/count),selectedCabinet().id,"drawers",cell.id);}}
-function drawDoors2D(ctx,c,x,top,s){generateDoorData(c).forEach(d=>{const dx=x+d.x*s,dy=top+(c.bodyHeight-d.y-d.height)*s,dw=d.width*s,dh=d.height*s;ctx.fillStyle=c.doorSystem==="sliding"?(d.lane?"rgba(183,190,189,.92)":"rgba(214,217,212,.94)"):"rgba(226,225,218,.96)";ctx.strokeStyle="#4e5961";ctx.lineWidth=1.2;ctx.fillRect(dx,dy,dw,dh);ctx.strokeRect(dx,dy,dw,dh);ctx.beginPath();ctx.moveTo(dx+dw*.5,dy+dh*.48);ctx.lineTo(dx+dw*.5,dy+dh*.52);ctx.stroke();hit(dx,dy,dw,dh,c.id,"door",d.compartmentId||null);if(c.doorLayout==="segmented")centerLabel(ctx,dx+dw/2,dy+dh/2,formatMm(d.height),Math.min(10,Math.max(7,dw/7)));});}
+function drawAccessory2D(ctx,itemId,cell,x,y,w,h,s){ctx.strokeStyle="#80622e";ctx.fillStyle="#d8c29a";if(cell.accessory==="rod"&&h>100*s){const ry=y+STANDARD.rodOffset*s;ctx.lineWidth=Math.max(2,8*s);ctx.beginPath();ctx.moveTo(x+35*s,ry);ctx.lineTo(x+w-35*s,ry);ctx.stroke();hit(x+30*s,ry-12,x+w-60*s,24,itemId,"rod",cell.id);}if(cell.accessory==="drawers"){const count=Math.min(cell.drawerCount||3,Math.max(1,Math.floor(h/(cell.drawerHeight*s))));for(let i=0;i<count;i++){const dh=Math.min(cell.drawerHeight*s,h/count);ctx.fillRect(x+10*s,y+h-(i+1)*dh,w-20*s,dh-2);ctx.strokeRect(x+10*s,y+h-(i+1)*dh,w-20*s,dh-2);}hit(x+10*s,y+h-count*Math.min(cell.drawerHeight*s,h/count),w-20*s,count*Math.min(cell.drawerHeight*s,h/count),itemId,"drawers",cell.id);}}
+function drawDoors2D(ctx,c,x,top,s,captureHits){(captureHits ? generateDoorData(c) : c.doors).forEach(d=>{const dx=x+d.x*s,dy=top+(c.bodyHeight-d.y-d.height)*s,dw=d.width*s,dh=d.height*s;ctx.fillStyle=c.doorSystem==="sliding"?(d.lane?"rgba(183,190,189,.92)":"rgba(214,217,212,.94)"):"rgba(226,225,218,.96)";ctx.strokeStyle="#4e5961";ctx.lineWidth=1.2;ctx.fillRect(dx,dy,dw,dh);ctx.strokeRect(dx,dy,dw,dh);ctx.beginPath();ctx.moveTo(dx+dw*.5,dy+dh*.48);ctx.lineTo(dx+dw*.5,dy+dh*.52);ctx.stroke();hit(dx,dy,dw,dh,c.id,"door",d.compartmentId||null);});}
 function hit(x,y,w,h,itemId,type,compartmentId=null){state.hitRegions.push({x,y,w,h,itemId,type,compartmentId});}
-function dimH(ctx,x1,x2,y,label){ctx.strokeStyle="#7b5d2c";ctx.fillStyle="#5f4828";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.moveTo(x1,y-5);ctx.lineTo(x1,y+5);ctx.moveTo(x2,y-5);ctx.lineTo(x2,y+5);ctx.stroke();centerLabel(ctx,(x1+x2)/2,y-7,label,9);}
-function dimV(ctx,x,y1,y2,label,inside=false){ctx.strokeStyle="#7b5d2c";ctx.fillStyle="#5f4828";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.moveTo(x-4,y1);ctx.lineTo(x+4,y1);ctx.moveTo(x-4,y2);ctx.lineTo(x+4,y2);ctx.stroke();ctx.save();ctx.translate(x+(inside?-5:12),(y1+y2)/2);ctx.rotate(-Math.PI/2);centerLabel(ctx,0,0,label,Math.max(7,Math.min(9,(y2-y1)/7)));ctx.restore();}
-function centerLabel(ctx,x,y,text,size=9){ctx.font=`700 ${size}px "Noto Sans TC",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const m=ctx.measureText(text).width;ctx.fillStyle="rgba(245,239,228,.88)";ctx.fillRect(x-m/2-3,y-size/2-2,m+6,size+4);ctx.fillStyle="#5f4828";ctx.fillText(text,x,y);}
-function drawWallCaption(ctx,w,wall){ctx.font="700 12px sans-serif";ctx.textAlign="center";ctx.fillStyle="#3f4950";ctx.fillText(`${wall.name} · ${wall.align==="right"?"靠右":wall.align==="center"?"置中":"靠左"}`,w/2,24);}
-
 function dispose3D(){if(!state.three)return;cancelAnimationFrame(state.three.raf);state.three.renderer?.dispose();el.threeStage.innerHTML="";state.three=null;}
 function mat(color,rough=.72,metal=.01){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
 function shadeColor(color,amount=.86){const c=new THREE.Color(color);c.multiplyScalar(amount);return c;}
@@ -366,24 +589,49 @@ function render3D(){if(!window.THREE)return;dispose3D();const rect=el.threeStage
 function bindThreeControls(canvas){let down=false,lastX=0,lastY=0,startX=0,startY=0,mode="orbit",pinchDistance=0,pinchCenter=null;const pointers=new Map(),gestures=window.MODUDRAFTMobileCore?.createGestureManager?.();const touchMetrics=()=>{const points=[...pointers.values()].slice(0,2);if(points.length<2)return{distance:0,center:points[0]||null};return{distance:Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y),center:{x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2}}};canvas.style.touchAction="none";canvas.onpointerdown=e=>{down=true;lastX=startX=e.clientX;lastY=startY=e.clientY;if(e.pointerType==="touch"){pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gestures?.pointerDown(e);if(pointers.size>=2){const current=touchMetrics();mode="pinch";pinchDistance=current.distance;pinchCenter=current.center;}else mode="orbit";}else mode=e.button===1||e.shiftKey?"pan":"orbit";canvas.setPointerCapture(e.pointerId);};canvas.onpointerup=e=>{const result=e.pointerType==="touch"?gestures?.pointerUp(e):null;pointers.delete(e.pointerId);down=pointers.size>0;if(result?.suppressTap||Math.hypot(e.clientX-startX,e.clientY-startY)>5){pinchDistance=0;pinchCenter=null;return;}const rect=canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/Math.max(1,rect.width)*2-1,-(e.clientY-rect.top)/Math.max(1,rect.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(pointer,state.three.camera);const target=ray.intersectObjects(state.three.group.children,true).find(hit=>hit.object.userData?.itemId);if(target){const data=target.object.userData;selectItem(data.itemId,data.type,data.compartmentId||null);}};canvas.onpointermove=e=>{if(!down||!state.three)return;if(e.pointerType==="touch"){if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gestures?.pointerMove(e);if(pointers.size>=2){const current=touchMetrics(),target=new THREE.Vector3(state.three.orbit.targetX,state.three.orbit.targetY,220);if(pinchCenter){state.three.camera.position.x-=(current.center.x-pinchCenter.x)*3;state.three.camera.position.y+=(current.center.y-pinchCenter.y)*3;}if(pinchDistance>0&&current.distance>0){const offset=state.three.camera.position.clone().sub(target).multiplyScalar(pinchDistance/current.distance);state.three.camera.position.copy(target.clone().add(offset));}state.three.camera.lookAt(target);pinchDistance=current.distance;pinchCenter=current.center;mode="pinch";return;}}const dx=e.clientX-lastX,dy=e.clientY-lastY,last=state.three.camera.position.clone();if(mode==="pan"){state.three.camera.position.x-=dx*3;state.three.camera.position.y+=dy*3;}else{const target=new THREE.Vector3(state.three.orbit.targetX,state.three.orbit.targetY,220),offset=last.sub(target),spherical=new THREE.Spherical().setFromVector3(offset);spherical.theta-=dx*.008;spherical.phi=clamp(spherical.phi+dy*.008,.22,Math.PI/2.05,1);state.three.camera.position.copy(target.clone().add(new THREE.Vector3().setFromSpherical(spherical)));state.three.camera.lookAt(target);}lastX=e.clientX;lastY=e.clientY;};canvas.onpointercancel=e=>{if(e.pointerType==="touch")gestures?.pointerCancel(e);pointers.delete(e.pointerId);down=false;pinchDistance=0;pinchCenter=null;};canvas.onwheel=e=>{e.preventDefault();const target=new THREE.Vector3(state.three.orbit.targetX,state.three.orbit.targetY,220),offset=state.three.camera.position.clone().sub(target).multiplyScalar(e.deltaY>0?1.1:.9);state.three.camera.position.copy(target.clone().add(offset));state.three.camera.lookAt(target);};}
 
 function exportSystemView() {
+  const wall = activeWall();
+  const overflow = -projectValidation(wall).remaining;
+  const warning = overflow > 0 ? `${wall.name} 超出牆面 +${formatMm(overflow)} mm` : "";
+  if (warning && !window.confirm(`${warning}\n匯出的圖面會保留這項標註。仍要匯出嗎？`)) return;
   try {
-    const source = state.view === "three" ? state.three?.renderer?.domElement : el.draftCanvas;
+    const width = 1920, height = 1440, margin = 72, header = 122, footer = 78;
+    const maxW = width - margin * 2, maxH = height - header - footer;
+    let source = state.three?.renderer?.domElement;
+    if (state.view !== "three") {
+      source = document.createElement("canvas");
+      source.width = maxW;
+      source.height = maxH;
+      const drawing = source.getContext("2d");
+      drawing.scale(2, 2);
+      drawSystemDrawing(drawing, maxW / 2, maxH / 2, state.view, 1, false);
+    }
     if (!source || !source.width || !source.height) return showToast("目前視圖尚未完成，請稍後再匯出");
     if (state.view === "three" && state.three) state.three.renderer.render(state.three.scene, state.three.camera);
-    const width = 1920, height = 1440, margin = 72, header = 122, footer = 78;
     const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
     const context = canvas.getContext("2d");
     context.fillStyle = state.view === "three" ? "#2b2926" : "#f1eadf"; context.fillRect(0,0,width,height);
     context.fillStyle = state.view === "three" ? "#eee5da" : "#2e3334"; context.font = '700 34px "Noto Sans TC",sans-serif'; context.fillText("MODUDRAFT",margin,58);
-    context.font = '500 20px "Noto Sans TC",sans-serif'; context.fillStyle = state.view === "three" ? "#bdb3a8" : "#6c6862"; context.fillText(`${activeWall().name} · ${el.viewTitle.textContent}`,margin,94);
-    const maxW = width - margin*2, maxH = height - header - footer, scale = Math.min(maxW/source.width,maxH/source.height), drawW = source.width*scale, drawH = source.height*scale, x = (width-drawW)/2, y = header+(maxH-drawH)/2;
+    context.font = '500 20px "Noto Sans TC",sans-serif'; context.fillStyle = state.view === "three" ? "#bdb3a8" : "#6c6862"; context.fillText(`${wall.name} · ${el.viewTitle.textContent}`,margin,94);
+    const scale = Math.min(maxW/source.width,maxH/source.height), drawW = source.width*scale, drawH = source.height*scale, x = (width-drawW)/2, y = header+(maxH-drawH)/2;
     context.drawImage(source,x,y,drawW,drawH);
-    context.fillStyle = state.view === "three" ? "#bdb3a8" : "#6c6862"; context.font = '500 17px "Noto Sans TC",sans-serif'; context.fillText(`牆寬 ${formatMm(activeWall().width)} mm · 天花高 ${formatMm(activeWall().height)} mm · 單位 mm`,margin,height-34);
-    const link = document.createElement("a"); link.href = canvas.toDataURL("image/jpeg",.94); link.download = `MODUDRAFT-${activeWall().name}-${state.view}-1920x1440.jpg`; document.body.appendChild(link); link.click(); link.remove(); showToast("已匯出 1920 × 1440 提案圖");
+    context.fillStyle = state.view === "three" ? "#bdb3a8" : "#6c6862"; context.font = '500 17px "Noto Sans TC",sans-serif'; context.fillText(`牆寬 ${formatMm(wall.width)} mm · 天花高 ${formatMm(wall.height)} mm · 單位 mm`,margin,height-34);
+    if (warning) {
+      context.fillStyle = "#f8dbd8";
+      context.fillRect(width / 2, height - 62, width / 2 - margin, 44);
+      context.fillStyle = "#702d27";
+      context.fillText(warning, width / 2 + 14, height - 34, width / 2 - margin - 28);
+    }
+    const link = document.createElement("a"); link.href = canvas.toDataURL("image/jpeg",.94); link.download = `MODUDRAFT-${wall.name}-${state.view}-1920x1440.jpg`; document.body.appendChild(link); link.click(); link.remove(); showToast("已匯出 1920 × 1440 提案圖");
   } catch (error) { console.error(error); showToast("匯出失敗，請重新整理後再試"); }
 }
 
 function bindEvents(){
+  const dimensionControls = [el.drawingDimensionMode, el.mobileDrawingDimensionMode];
+  dimensionControls.forEach(control => control.addEventListener("change", () => {
+    state.dimensionMode = control.value;
+    dimensionControls.forEach(select => { select.value = state.dimensionMode; });
+    render2D();
+  }));
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));document.querySelectorAll("[data-panel]").forEach(b=>b.onclick=()=>switchPropertyPanel(b.dataset.panel));document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
   document.querySelectorAll("[data-flow-step]").forEach(b=>b.onclick=()=>goToFlowStep(Number(b.dataset.flowStep)));el.flowPreviousBtn.onclick=()=>goToFlowStep(state.flowStep-1);el.flowNextBtn.onclick=()=>goToFlowStep(state.flowStep+1);el.quickAddBtn.onclick=()=>{addCabinet(el.quickAddKind.value);showToast(`已新增${PRESETS[el.quickAddKind.value]?.label||"櫃體"}`);};el.mobileEditSelectionBtn.onclick=()=>openMobileInspector();el.closeInspectorBtn.onclick=closeMobileInspector;el.toggleAdvancedBtn.onclick=()=>{state.showAdvanced=!state.showAdvanced;updateFlowUI();};document.querySelectorAll("[data-workflow]").forEach(item=>item.onclick=()=>{state.flowStep=2;switchView("configuration",true);switchPropertyPanel(item.dataset.workflow,true);openMobileInspector();updateFlowUI();});
   document.querySelectorAll("[data-wall-align]").forEach(b=>b.onclick=()=>{activeWall().align=b.dataset.wallAlign;renderAll();}); document.querySelectorAll("[data-shelf-mode]").forEach(b=>b.onclick=()=>switchShelfMode(b.dataset.shelfMode));document.querySelectorAll("[data-shelf-kind]").forEach(b=>b.onclick=()=>{selectedCabinet().shelfKind=b.dataset.shelfKind;setActive("[data-shelf-kind]","shelfKind",b.dataset.shelfKind);});document.querySelectorAll("[data-door-position]").forEach(b=>b.onclick=()=>{selectedCabinet().doorPosition=b.dataset.doorPosition;generateDoorData(selectedCabinet());renderAll();});document.querySelectorAll("[data-door-layout]").forEach(b=>b.onclick=()=>{selectedCabinet().doorLayout=b.dataset.doorLayout;generateDoorData(selectedCabinet());renderAll();});

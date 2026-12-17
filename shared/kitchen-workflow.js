@@ -8,9 +8,9 @@
   const CORE_RULES = global.MODUDRAFTCore?.KITCHEN_RULES || {};
   const DIMENSIONS = CORE_RULES.dimensions || {
     lowerHeight: 860,
-    lowerDepth: 580,
+    lowerDepth: 560,
     upperHeight: 700,
-    upperDepth: 370,
+    upperDepth: 350,
     counterDepth: 600
   };
   const STRAIGHT_RULES = CORE_RULES.straight || {
@@ -40,7 +40,7 @@
     { id: "sink-800", name: "水槽下櫃 800", layer: "lower", purpose: "sink", width: 800, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, hasCountertop: true, hasToeKick: true, priceRuleId: "baseCabinetBasicPerCm" },
     { id: "stove-600", name: "爐台下櫃 600", layer: "lower", purpose: "stove", width: 600, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, hasCountertop: true, hasToeKick: true, priceRuleId: "baseCabinetBasicPerCm" },
     { id: "stove-700", name: "爐台下櫃 700", layer: "lower", purpose: "stove", width: 700, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, hasCountertop: true, hasToeKick: true, priceRuleId: "baseCabinetBasicPerCm" },
-    { id: "blind-corner-1000", name: "盲角轉角下櫃 1000", layer: "lower", purpose: "blind-corner", width: L_RULES.blindCornerWidth, totalWidth: L_RULES.blindCornerWidth, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, cornerType: "blindCorner", cornerHanding: "left", adjacentCabinetDepthRef: 560, adjacentDoorReferencePanelWidth: 20, hingeMountPanelWidth: 20, frontDoorWidth: 400, hasCornerShelf: true, cornerShelfCount: 1, hasCornerHardware: false, cornerHardwareType: "none", showInternalStructure: true, hasCountertop: true, hasToeKick: true, frontStyle: "single-door", priceRuleId: "baseCabinetBasicPerCm", description: "560 / 20 / 20 / 400 結構；雙 20 板分別作為門板對位與鉸鏈安裝。" },
+    { id: "blind-corner-1000", name: "盲角轉角下櫃 1000", layer: "lower", purpose: "blind-corner", width: L_RULES.blindCornerWidth, totalWidth: L_RULES.blindCornerWidth, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, cornerType: "blindCorner", cornerStandard: "finished-depth", cornerHanding: "left", adjacentCabinetDepthRef: 580, adjacentDoorReferencePanelWidth: 0, hingeMountPanelWidth: 20, frontDoorWidth: 400, hasCornerShelf: true, cornerShelfCount: 1, hasCornerHardware: false, cornerHardwareType: "none", showInternalStructure: true, hasCountertop: true, hasToeKick: true, frontStyle: "single-door", priceRuleId: "baseCabinetBasicPerCm", description: "580 mm 含門深度占位、20 mm 鉸鏈安裝板、400 mm 正面門片。" },
     { id: "wall-300", name: "標準吊櫃 300", layer: "upper", purpose: "general", width: 300, height: DIMENSIONS.upperHeight, depth: DIMENSIONS.upperDepth, priceRuleId: "upperCabinetBasicPerCm" },
     { id: "wall-400", name: "標準吊櫃 400", layer: "upper", purpose: "general", width: 400, height: DIMENSIONS.upperHeight, depth: DIMENSIONS.upperDepth, priceRuleId: "upperCabinetBasicPerCm" },
     { id: "wall-600", name: "標準吊櫃 600", layer: "upper", purpose: "general", width: 600, height: DIMENSIONS.upperHeight, depth: DIMENSIONS.upperDepth, priceRuleId: "upperCabinetBasicPerCm" },
@@ -64,6 +64,7 @@
     sideWallWidth: 1800,
     ceilingHeight: 2400,
     turnDirection: "left",
+    cornerOwner: "main",
     lowerHeight: DIMENSIONS.lowerHeight,
     lowerDepth: DIMENSIONS.lowerDepth,
     upperHeight: DIMENSIONS.upperHeight,
@@ -115,6 +116,35 @@
     return ["left", "middle", "right"].includes(value) ? value : fallback;
   }
 
+  function sanitizeLEquipmentPositions(input) {
+    const positions = {};
+    for (const purpose of ["sink", "stove"]) {
+      const source = input?.[purpose];
+      if (!source || !["main", "side"].includes(source.wall)) continue;
+      const center = source.centerMm == null || source.centerMm === "" ? null : Number(source.centerMm);
+      positions[purpose] = {
+        wall: source.wall,
+        reference: source.reference === "outer" ? "outer" : "corner",
+        centerMm: Number.isFinite(center) ? center : null
+      };
+    }
+    return positions;
+  }
+
+  function invalidLEquipmentPositions(input) {
+    return ["sink", "stove"].flatMap((purpose) => {
+      const item = input?.[purpose];
+      if (item == null) return [];
+      const name = purpose === "sink" ? "水槽" : "爐台";
+      if (!["main", "side"].includes(item.wall)) return [`${name}需指定主牆或側牆。`];
+      const value = item.centerMm;
+      if (value != null && value !== "" && (!Number.isFinite(Number(value)) || Number(value) < 0)) {
+        return [`${name}中心距離須為有效的非負數。`];
+      }
+      return [];
+    });
+  }
+
   function sanitizeConfig(input) {
     const raw = input || {};
     const next = Object.assign({}, DEFAULT_CONFIG, raw);
@@ -122,6 +152,8 @@
 
     next.kitchenType = ["straight", "L"].includes(next.kitchenType) ? next.kitchenType : DEFAULT_CONFIG.kitchenType;
     next.turnDirection = ["left", "right"].includes(next.turnDirection) ? next.turnDirection : DEFAULT_CONFIG.turnDirection;
+    next.cornerOwner = next.cornerOwner === "side" ? "side" : "main";
+    next.lEquipmentPositions = sanitizeLEquipmentPositions(next.lEquipmentPositions);
     next.sinkPosition = safePosition(next.sinkPosition, DEFAULT_CONFIG.sinkPosition);
     next.stovePosition = safePosition(next.stovePosition, DEFAULT_CONFIG.stovePosition);
     next.fridgePosition = ["none", "left", "right"].includes(next.fridgePosition) ? next.fridgePosition : DEFAULT_CONFIG.fridgePosition;
@@ -136,15 +168,16 @@
       next[key] = safeNumber(next[key], DEFAULT_CONFIG[key], 1, 30000);
     });
 
-    if (loadedVersion < CONFIG_VERSION && next.sinkPosition === "middle" && next.stovePosition === "right") {
-      next.sinkPosition = DEFAULT_CONFIG.sinkPosition;
-      next.stovePosition = DEFAULT_CONFIG.stovePosition;
-      next.layoutVariant = 0;
+    if (next.kitchenType === "straight") {
+      if (loadedVersion < CONFIG_VERSION && next.sinkPosition === "middle" && next.stovePosition === "right") {
+        next.sinkPosition = DEFAULT_CONFIG.sinkPosition;
+        next.stovePosition = DEFAULT_CONFIG.stovePosition;
+        next.layoutVariant = 0;
+      }
+      const normalized = normalizedPositions(next);
+      next.sinkPosition = normalized.sink;
+      next.stovePosition = normalized.stove;
     }
-
-    const normalized = normalizedPositions(next);
-    next.sinkPosition = normalized.sink;
-    next.stovePosition = normalized.stove;
     next.workflowVersion = CONFIG_VERSION;
     return next;
   }
@@ -499,53 +532,224 @@
     };
   }
 
-  function buildStorageWall(width, config) {
-    const filler = width >= L_RULES.minWallWidth ? STRAIGHT_RULES.defaultEdgeFillerWidth : STRAIGHT_RULES.minimumUsefulFillerWidth;
-    const corner = L_RULES.blindCornerWidth;
-    const usable = Math.max(0, width - corner - filler);
-    const split = splitStorageWidth(usable, "側牆收納櫃", "lower");
-    const lower = [cabinet("盲角轉角下櫃 1000", corner, "lower", "blind-corner", "single-door", {
-      cornerType: "blindCorner",
-      cornerHanding: config.turnDirection === "right" ? "right" : "left",
-      totalWidth: L_RULES.blindCornerWidth,
-      adjacentCabinetDepthRef: 560,
-      adjacentDoorReferencePanelWidth: 20,
-      hingeMountPanelWidth: 20,
-      frontDoorWidth: 400,
-      depth: DIMENSIONS.lowerDepth,
-      height: config.lowerHeight || DIMENSIONS.lowerHeight,
-      hasCornerShelf: true,
-      cornerShelfCount: 1,
-      hasCornerHardware: false,
-      cornerHardwareType: "none",
-      showInternalStructure: true,
-      hasCountertop: true,
-      hasToeKick: true,
-      priceRuleId: "baseCabinetBasicPerCm"
-    }), ...split.cabinets];
-    const endFiller = filler + split.remainder;
-    if (endFiller >= 10) lower.push(cabinet("側牆收尾補板", endFiller, "lower", "filler", "panel"));
-    const upper = config.upperMode === "none" ? [] : lower.filter((item) => item.purpose !== "blind-corner" && item.purpose !== "filler").map((item) => cabinet("側牆收納吊櫃", item.width, "upper", "general", "double-door"));
+  function lCornerItem(config, wall, layer) {
+    const upper = layer === "upper";
+    const depth = upper ? config.upperDepth : config.lowerDepth;
+    const finishedDepth = depth + (DIMENSIONS.doorThickness || 20);
+    const height = upper
+      ? Math.min(config.upperHeight, config.ceilingHeight - config.lowerHeight - (DIMENSIONS.middleGap || 700))
+      : config.lowerHeight;
+    const common = { depth, height, hasCountertop: !upper, hasToeKick: false };
+    // 占位只保留垂直一排的成品深度，計入排長。下層由共用檯面蓋過轉角。
+    if (wall.role !== config.cornerOwner) {
+      return cabinet(upper ? "吊櫃（轉角空櫃）" : "轉角空櫃", finishedDepth, layer, "corner-reserve", "open", {
+        ...common, isCornerReserve: true, includeInQuote: false, canResize: false, canMove: false
+      });
+    }
+    const doorWidth = 400;
+    const hingeWidth = 20;
+    const totalWidth = finishedDepth + hingeWidth + doorWidth;
+    return cabinet(upper ? "盲角轉角吊櫃" : "盲角轉角下櫃", totalWidth, layer, "blind-corner", "single-door", {
+      ...common,
+      cornerType: "blindCorner", cornerStandard: "finished-depth", cornerHanding: wall.cornerSide,
+      totalWidth, adjacentCabinetDepthRef: finishedDepth, adjacentDoorReferencePanelWidth: 0,
+      hingeMountPanelWidth: hingeWidth, frontDoorWidth: doorWidth, hasToeKick: !upper,
+      hasCornerShelf: true, cornerShelfCount: 1, showInternalStructure: true,
+      priceRuleId: upper ? "upperCabinetBasicPerCm" : "baseCabinetBasicPerCm"
+    });
+  }
+
+  function lRowBudget(wall, corner, filler, required = 0) {
+    const start = corner.lower.width;
+    const open = wall.width - start;
+    const allowance = Math.min(filler, Math.max(0, open - required));
+    const edge = allowance >= 10 ? allowance : 0;
+    return { start, end: wall.width - edge, edge };
+  }
+
+  function lLayoutGap(name, width, layer, layoutGapKind = "unallocated") {
+    return {
+      ...cabinet(name, width, layer, "layout-gap", "open"),
+      width, layoutGapKind, isLayoutGap: true, includeInQuote: false, hasCountertop: false, hasToeKick: false
+    };
+  }
+
+  function lStorageModules(width, label, layer, variant) {
+    // 常用 L 型模組先排一座標準 600 mm，再按剩餘長度分櫃。其他配置變體仍可選。
+    const order = [1, 0, 2];
+    const split = splitStorageWidth(Math.floor(width + 1e-6), label, layer, order[variant % order.length]);
+    if (split.remainder < 0) split.cabinets[split.cabinets.length - 1].width += split.remainder;
+    const rest = width - layerWidth(split.cabinets, layer);
+    if (rest > 1e-6) split.cabinets.push(lLayoutGap("未配置區間", rest, layer));
+    return split.cabinets;
+  }
+
+  function lOpenIntervals(placed, start, end) {
+    const intervals = [];
+    let cursor = start;
+    for (const item of placed.slice().sort((a, b) => a.start - b.start)) {
+      if (item.start > cursor) intervals.push({ start: cursor, end: item.start });
+      cursor = Math.max(cursor, item.end);
+    }
+    if (end > cursor) intervals.push({ start: cursor, end });
+    return intervals;
+  }
+
+  function placeLEquipment(devices, budget, wallWidth) {
+    // 沿兩牆都從完成內角向外量 d（mm）。先保護明確指定中心的最小占位，再依可用區間放大設備櫃。
+    const placed = [];
+    for (const device of devices.filter((item) => item.centerMm != null)) {
+      const center = device.reference === "outer" ? wallWidth - device.centerMm : device.centerMm;
+      const half = device.minimum / 2;
+      const start = center - half;
+      const end = center + half;
+      if (start < budget.start || end > budget.end) return { error: `${device.label}中心超出可安裝區間` };
+      const overlap = placed.find((item) => start < item.end && end > item.start);
+      if (overlap) return { error: `${device.label}與${overlap.label}的指定中心造成櫃體重疊` };
+      placed.push({ ...device, center, start, end, anchor: "center" });
+    }
+    for (const device of devices.filter((item) => item.centerMm == null)) {
+      const options = lOpenIntervals(placed, budget.start, budget.end)
+        .filter((interval) => interval.end - interval.start >= device.minimum);
+      // 單獨一面時靠外端。同牆自動排兩件時，將水槽放在內側可用區間，留出中間備餐空間。
+      const outer = device.purpose === "stove" || devices.length === 1 || device.wallExplicit;
+      const interval = outer ? options[options.length - 1] : options[0];
+      if (!interval) return { error: `剩餘空間不足以配置${device.label}` };
+      const start = outer ? interval.end - device.minimum : interval.start;
+      placed.push({ ...device, start, end: start + device.minimum, anchor: outer ? "outer" : "inner" });
+    }
+    for (const purpose of ["stove", "sink"]) {
+      const item = placed.find((entry) => entry.purpose === purpose);
+      if (!item) continue;
+      const others = placed.filter((entry) => entry !== item);
+      const before = Math.max(budget.start, ...others.filter((entry) => entry.end <= item.start).map((entry) => entry.end));
+      const after = Math.min(budget.end, ...others.filter((entry) => entry.start >= item.end).map((entry) => entry.start));
+      if (item.anchor === "center") {
+        const width = Math.min(item.preferred, Math.floor(2 * Math.min(item.center - before, after - item.center)));
+        item.start = item.center - width / 2;
+        item.end = item.center + width / 2;
+      } else if (item.anchor === "outer") {
+        item.start = item.end - Math.min(item.preferred, Math.floor(item.end - before));
+      } else {
+        item.end = item.start + Math.min(item.preferred, Math.floor(after - item.start));
+      }
+    }
+    return { placed: placed.sort((a, b) => a.start - b.start) };
+  }
+
+  function lDeviceRow(wall, corner, config, placed, budget, fridgeWidth, useCornerTransition) {
+    // buildLPlan 的設備座標本來就是「從轉角往外」的邏輯座標；只有最後繪圖時
+    // 才依 cornerSide 鏡像到牆面 x。這裡不可再次反轉，否則側牆會與轉角重疊。
+    const fromCorner = (item) => item.start;
+    const toOuter = (item) => item.end;
+    const ordered = placed.slice().sort((a, b) => fromCorner(a) - fromCorner(b));
+    const lower = [corner.lower];
+    const label = wall.role === "main" ? "備餐抽屜櫃" : "側牆收納櫃";
+    let start = corner.lower.width;
+    for (const item of ordered) {
+      const itemStart = fromCorner(item);
+      lower.push(...lStorageModules(itemStart - start, label, "lower", config.layoutVariant));
+      lower.push(cabinet(`${item.label}下櫃`, item.end - item.start, "lower", item.purpose, "double-door"));
+      start = toOuter(item);
+    }
+    lower.push(...lStorageModules(budget.end - start, label, "lower", config.layoutVariant));
+    if (fridgeWidth) lower.push(cabinet("冰箱預留", fridgeWidth, "lower", "appliance", "appliance", { applianceType: "fridge", hasCountertop: false }));
+    if (budget.edge) lower.push(cabinet("外端補板", budget.edge, "lower", "filler", "panel"));
+    if (!corner.upper) return lower;
+
+    const upper = [corner.upper];
+    const devices = ordered.filter((item) => item.purpose === "sink" || config.hoodMode === "follow");
+    if (!devices.length && config.upperMode === "partial") return lower.concat(upper);
+    const upperLabel = wall.role === "main" ? "主牆收納吊櫃" : "側牆收納吊櫃";
+    start = corner.upper.width;
+    for (const item of devices) {
+      const itemStart = fromCorner(item);
+      upper.push(...lStorageModules(itemStart - start, upperLabel, "upper", config.layoutVariant));
+      const sink = item.purpose === "sink";
+      upper.push(cabinet(sink ? "吊掛式烘碗機" : "排油煙機吊櫃", item.end - item.start, "upper", sink ? "dish-dryer" : "hood", "double-door"));
+      start = toOuter(item);
+    }
+    if (config.upperMode === "full") {
+      upper.push(...lStorageModules(budget.end - start, upperLabel, "upper", config.layoutVariant));
+      if (!fridgeWidth && budget.edge) upper.push(cabinet("外端補板", budget.edge, "upper", "filler", "panel"));
+    }
     return lower.concat(upper);
   }
 
+  function lEquipmentByWall(requested) {
+    // 有指定牆面就保留。其餘優先分開兩件設備，再嘗試在同牆的可用空間內配置。
+    const stoveWalls = requested.stove ? [requested.stove.wall] : [requested.sink?.wall === "main" ? "side" : "main", requested.sink?.wall === "main" ? "main" : "side"];
+    const sinkWalls = requested.sink ? [requested.sink.wall] : [requested.stove?.wall === "side" ? "main" : "side", requested.stove?.wall === "side" ? "side" : "main"];
+    return stoveWalls.flatMap((stoveWall) => sinkWalls.map((sinkWall) => ([
+      { purpose: "stove", label: "爐台", minimum: STRAIGHT_RULES.minimumCooktopWidth, preferred: STRAIGHT_RULES.preferredCooktopWidth, ...requested.stove, wall: stoveWall, wallExplicit: Boolean(requested.stove) },
+      { purpose: "sink", label: "水槽", minimum: STRAIGHT_RULES.minimumSinkWidth, preferred: STRAIGHT_RULES.preferredSinkWidth, ...requested.sink, wall: sinkWall, wallExplicit: Boolean(requested.sink) }
+    ])));
+  }
+
   function buildLPlan(input) {
-    const config = Object.assign({}, DEFAULT_CONFIG, input || {}, { kitchenType: "L" });
-    const main = buildStraightPlan(config);
-    const sideWidth = safeNumber(config.sideWallWidth, DEFAULT_CONFIG.sideWallWidth, L_RULES.minWallWidth, 8000);
-    const sideCabinets = buildStorageWall(sideWidth, config);
+    const config = sanitizeConfig({ ...input, kitchenType: "L" });
+    config.ceilingHeight = Math.round(safeNumber(config.ceilingHeight, DEFAULT_CONFIG.ceilingHeight, 2000, 4200));
+    config.lowerHeight = Math.round(safeNumber(config.lowerHeight, DIMENSIONS.lowerHeight, 720, 1000));
+    config.lowerDepth = Math.round(safeNumber(config.lowerDepth, DIMENSIONS.lowerDepth, 500, 700));
+    config.upperHeight = Math.round(safeNumber(config.upperHeight, DIMENSIONS.upperHeight, 400, 1000));
+    config.upperDepth = Math.round(safeNumber(config.upperDepth, DIMENSIONS.upperDepth, 280, 450));
     const walls = [
-      { width: main.walls[0].width, alignment: config.turnDirection === "right" ? "right" : "left", cabinets: main.walls[0].cabinets },
-      { width: sideWidth, alignment: config.turnDirection === "right" ? "left" : "right", cabinets: sideCabinets }
+      { role: "main", width: Math.round(safeNumber(config.mainWallWidth, DEFAULT_CONFIG.mainWallWidth, L_RULES.minWallWidth, 12000)), cornerSide: config.turnDirection },
+      { role: "side", width: Math.round(safeNumber(config.sideWallWidth, DEFAULT_CONFIG.sideWallWidth, L_RULES.minWallWidth, 8000)), cornerSide: config.turnDirection === "right" ? "left" : "right" }
     ];
-    return {
-      type: "L",
-      walls,
-      warnings: main.warnings.concat("L 型已使用 560 / 20 / 20 / 400 盲角轉角下櫃；施工前請依現場確認左右方向與五金。"),
-      errors: main.errors || [],
-      assumptions: main.assumptions || [],
-      summary: summarizePlan(walls)
-    };
+    walls.forEach((wall) => { wall.alignment = wall.cornerSide; wall.layoutIndependent = true; wall.cabinets = []; });
+    const corners = walls.map((wall) => ({
+      lower: lCornerItem(config, wall, "lower"), upper: config.upperMode === "none" ? null : lCornerItem(config, wall, "upper")
+    }));
+    const requested = config.lEquipmentPositions;
+    const errors = invalidLEquipmentPositions(input?.lEquipmentPositions);
+    const warnings = [];
+    const assumptions = [`盲角櫃設在${config.cornerOwner === "main" ? "主牆" : "側牆"}。兩排從完成內角起算，另一排先保留相交櫃體的含門深。`];
+    const layout = { type: "L", layoutIndependent: true, turnDirection: config.turnDirection, cornerOwner: config.cornerOwner, walls, warnings, errors, assumptions };
+    const fridgeWidths = config.fridgePosition === "none" ? [0] : [600, 0];
+    let accepted = null;
+    let reason = "";
+    if (!errors.length) {
+      for (const devices of lEquipmentByWall(requested)) {
+        for (const fridgeWidth of fridgeWidths) {
+          const candidates = walls.map((wall, index) => {
+            const onWall = devices.filter((item) => item.wall === wall.role);
+            const requestedWidth = onWall.reduce((sum, item) => sum + item.minimum, 0);
+            const refrigerator = wall.role === "main" ? fridgeWidth : 0;
+            const filler = edgeFillerWidthFor(config, wall.width);
+            // 主牆的極限預設案保留原有的收邊彈性。明確指定中心、側牆預設及冰箱不能侵入保留段。
+            const canReduceFiller = wall.role === "main" && !onWall.some((item) => item.wallExplicit);
+            const budget = lRowBudget(wall, corners[index], filler, canReduceFiller ? requestedWidth + refrigerator : 0);
+            budget.end -= refrigerator;
+            const result = placeLEquipment(onWall, budget, wall.width);
+            return { ...result, budget, refrigerator, wall };
+          });
+          const invalid = candidates.find((item) => item.error || item.budget.end < item.budget.start);
+          if (!invalid) { accepted = candidates; break; }
+          if (!reason) reason = `${invalid.wall.role === "main" ? "主牆" : "側牆"}${invalid.error || "無法容納轉角與必要保留段"}。`;
+        }
+        if (accepted) break;
+      }
+      if (!accepted) errors.push(`${reason}請調整牆寬、盲角櫃所在面或設備位置。`);
+    }
+    const equipmentPlacements = {};
+    if (accepted) {
+      const useCornerTransition = !requested.sink && !requested.stove && accepted.every(({ placed }) => placed.length === 1);
+      accepted.forEach(({ wall, budget, placed, refrigerator }, index) => {
+        wall.cabinets = lDeviceRow(wall, corners[index], config, placed, budget, refrigerator, useCornerTransition);
+        for (const item of placed) {
+          equipmentPlacements[item.purpose] = { wall: wall.role, centerMm: (item.start + item.end) / 2, width: item.end - item.start };
+        }
+      });
+      if (!requested.sink && equipmentPlacements.sink.wall === "main" && equipmentPlacements.stove.wall === "main") {
+        warnings.push("側牆扣除轉角及外端補板後無法容納水槽櫃，已改配置於主牆。");
+      }
+      if (config.fridgePosition !== "none") {
+        if (!accepted[0].refrigerator) warnings.push("主牆在轉角及必要設備之間無法再安排冰箱預留。");
+        else if (config.fridgePosition === walls[0].cornerSide) warnings.push("冰箱預留已移至主牆外端，以保留轉角及設備的定位空間。");
+      }
+    }
+    return { ...layout, sinkWall: equipmentPlacements.sink?.wall || requested.sink?.wall || "side", equipmentPlacements, summary: summarizePlan(walls) };
   }
 
   function buildPlan(config) {
@@ -554,10 +758,12 @@
 
   function summarizePlan(walls) {
     const all = (walls || []).flatMap((wall) => wall.cabinets || []);
-    const lower = all.filter((item) => item.layer === "lower");
-    const upper = all.filter((item) => item.layer === "upper");
+    const physical = all.filter((item) => !item.isCornerReserve && !item.isLayoutGap);
+    const lower = physical.filter((item) => item.layer === "lower");
+    const upper = physical.filter((item) => item.layer === "upper");
     const fillers = all.filter((item) => item.purpose === "filler");
-    const countertop = lower.filter((item) => item.purpose !== "filler" && !item.isCornerReserve && item.applianceType !== "fridge").reduce((sum, item) => sum + item.width, 0);
+    // 轉角交疊的檯面由實櫃那一排計入一次。
+    const countertop = lower.filter((item) => item.purpose !== "filler" && item.applianceType !== "fridge" && item.hasCountertop !== false).reduce((sum, item) => sum + item.width, 0);
     return {
       lowerCount: lower.filter((item) => item.purpose !== "filler").length,
       upperCount: upper.filter((item) => item.purpose !== "filler").length,
@@ -569,7 +775,9 @@
   }
 
   function cabinetList(project) {
-    const cabinets = Array.isArray(project?.cabinets) ? project.cabinets : [];
+    const cabinets = Array.isArray(project?.cabinets) ? project.cabinets.filter((item) => (
+      !item.isCornerReserve && !item.isLayoutGap && !["corner-reserve", "layout-gap"].includes(item.usage)
+    )) : [];
     return cabinets.map((item, index) => ({
       no: index + 1,
       id: item.id,
@@ -703,10 +911,28 @@
     }
 
     function fieldValue(name, value) {
+      const equipment = /^l(Sink|Stove)(Wall|Reference|Center)$/.exec(name);
+      if (equipment) {
+        const purpose = equipment[1].toLowerCase();
+        const field = equipment[2];
+        const selected = { ...config.lEquipmentPositions };
+        if (field === "Wall" && value === "auto") {
+          delete selected[purpose];
+        } else if (field === "Wall") {
+          selected[purpose] = { reference: "corner", centerMm: null, ...selected[purpose], wall: value };
+        } else if (selected[purpose]) {
+          const key = field === "Reference" ? "reference" : "centerMm";
+          const number = value === "" ? null : inputLengthToMm(value);
+          selected[purpose] = { ...selected[purpose], [key]: field === "Reference" ? value : number };
+        }
+        config.lEquipmentPositions = selected;
+        persist();
+        return;
+      }
       const numericFields = new Set(["mainWallWidth", "sideWallWidth", "ceilingHeight", "lowerHeight", "lowerDepth", "upperHeight", "upperDepth", "counterDepth"]);
       config[name] = numericFields.has(name) ? inputLengthToMm(value) : value;
       if (numericFields.has(name)) config.confirmedDefaultDimensions = false;
-      if (name === "sinkPosition" || name === "stovePosition") config.layoutVariant = 0;
+      if (["sinkPosition", "stovePosition", "cornerOwner", "turnDirection"].includes(name)) config.layoutVariant = 0;
       persist();
     }
 
@@ -740,33 +966,25 @@
       return accepted;
     }
 
-    function planLayerWidth(plan, layer) {
-      const wall = plan?.walls?.[0] || {};
-      return (wall.cabinets || [])
-        .filter((item) => item.layer === layer)
-        .reduce((sum, item) => sum + safeNumber(item.width, 0, 0, 30000), 0);
-    }
-
     function renderBeginnerChecks() {
       if (!latestPlan) {
         return [{ level: "warning", message: "尚未產生配置。請回到「生成」步驟，按下「產生基礎配置」。" }];
       }
       const issues = [];
-      const wallWidth = safeNumber(latestPlan.walls?.[0]?.width, config.mainWallWidth, 0, 30000);
-      const lowerWidth = planLayerWidth(latestPlan, "lower");
-      const upperWidth = planLayerWidth(latestPlan, "upper");
       if (latestPlan.errors?.length) {
         latestPlan.errors.forEach((message) => issues.push({ level: "error", message }));
       } else {
-        const used = Math.max(lowerWidth, upperWidth);
-        const remain = Math.round(wallWidth - used);
-        if (used > wallWidth + 0.5) {
-          issues.push({ level: "error", message: `目前櫃體總寬 ${Math.round(used)} mm，已超出牆面 ${Math.round(used - wallWidth)} mm。` });
-        } else {
-          issues.push({ level: "success", message: `櫃體總寬 ${Math.round(used)} mm，牆寬 ${Math.round(wallWidth)} mm，配置已收斂在牆面內。` });
-          issues.push({ level: "success", message: remain > 0 ? `剩餘 ${remain} mm 已保留給補板或收邊。` : "牆面寬度已完整使用，沒有額外剩餘空間。" });
-        }
-        const lower = (latestPlan.walls?.[0]?.cabinets || []).filter((item) => item.layer === "lower");
+        latestPlan.walls.forEach((wall, index) => {
+          const used = Math.round(Math.max(layerWidth(wall.cabinets, "lower"), layerWidth(wall.cabinets, "upper")));
+          const name = latestPlan.type === "L" ? `牆 ${index + 1}` : "牆面";
+          if (used > wall.width) {
+            issues.push({ level: "error", message: `${name}配置 ${used} mm，超出 ${used - wall.width} mm。` });
+          } else {
+            issues.push({ level: "success", message: `${name}配置 ${used} mm，牆寬 ${wall.width} mm。` });
+            if (used < wall.width) issues.push({ level: "success", message: `${name}剩餘 ${wall.width - used} mm。` });
+          }
+        });
+        const lower = (latestPlan.walls?.[0]?.cabinets || []).filter((item) => item.layer === "lower" && !item.isCornerReserve);
         const sinkIndex = lower.findIndex((item) => item.purpose === "sink");
         const stoveIndex = lower.findIndex((item) => item.purpose === "stove");
         if (sinkIndex >= 0 && stoveIndex >= 0) {
@@ -786,10 +1004,10 @@
     }
 
     function renderStep1() {
-      body.innerHTML = `${stepHeader("STEP 1 / 7", "選擇廚房型態", "先選擇最接近現場的型態；本版完整支援一字型與穩定簡化 L 型。")}
+      body.innerHTML = `${stepHeader("STEP 1 / 7", "選擇廚房型態", "先選擇最接近現場的型態；可使用一字型或 L 型廚房。")}
         <div class="md-kw-type-grid">
           <button class="md-kw-choice ${config.kitchenType === "straight" ? "active" : ""}" data-kw-type="straight" data-help-id="kitchen-template"><b>一字型廚房</b><span>單面牆、套房與常見住宅廚房。</span><em>完整支援</em></button>
-          <button class="md-kw-choice ${config.kitchenType === "L" ? "active" : ""}" data-kw-type="L" data-help-id="kitchen-template"><b>L 型廚房</b><span>兩面牆轉角配置，增加收納與備餐空間。</span><em>基礎穩定版</em></button>
+          <button class="md-kw-choice ${config.kitchenType === "L" ? "active" : ""}" data-kw-type="L" data-help-id="kitchen-template"><b>L 型廚房</b><span>兩面牆轉角配置，增加收納與備餐空間。</span><em>含上下轉角櫃</em></button>
           <button class="md-kw-choice disabled" disabled><b>U 型廚房</b><span>三面牆連續配置。</span><em>即將支援</em></button>
           <button class="md-kw-choice disabled" disabled><b>中島型廚房</b><span>主牆搭配獨立中島。</span><em>即將支援</em></button>
         </div>`;
@@ -799,7 +1017,7 @@
       body.innerHTML = `${stepHeader("STEP 2 / 7", "輸入空間尺寸", "請先輸入現場牆寬與天花高度。欄位內有預設值，下一步會再次確認是否要直接沿用。")}
         <div class="md-kw-form-grid">
           <label data-help-id="wall-width">${config.kitchenType === "L" ? "主牆寬度" : "牆面寬度"}<span><input data-kw-field="mainWallWidth" type="number" inputmode="decimal" min="${displayLength(1200)}" max="${displayLength(12000)}" value="${displayLength(config.mainWallWidth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.mainWallWidth)}</small></label>
-          ${config.kitchenType === "L" ? `<label>側牆寬度<span><input data-kw-field="sideWallWidth" type="number" inputmode="decimal" min="${displayLength(1200)}" max="${displayLength(8000)}" value="${displayLength(config.sideWallWidth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.sideWallWidth)}</small></label><label>轉角位置<select data-kw-field="turnDirection"><option value="left" ${config.turnDirection === "left" ? "selected" : ""}>左轉</option><option value="right" ${config.turnDirection === "right" ? "selected" : ""}>右轉</option></select></label>` : ""}
+          ${config.kitchenType === "L" ? `<label>側牆寬度<span><input data-kw-field="sideWallWidth" type="number" inputmode="decimal" min="${displayLength(1200)}" max="${displayLength(8000)}" value="${displayLength(config.sideWallWidth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.sideWallWidth)}</small></label><label>側牆接在主牆哪一端<select data-kw-field="turnDirection"><option value="left" ${config.turnDirection === "left" ? "selected" : ""}>面向主牆的左端</option><option value="right" ${config.turnDirection === "right" ? "selected" : ""}>面向主牆的右端</option></select></label><label>盲角櫃所在面<select data-kw-field="cornerOwner"><option value="main" ${config.cornerOwner === "main" ? "selected" : ""}>主牆（牆 1）</option><option value="side" ${config.cornerOwner === "side" ? "selected" : ""}>側牆（牆 2）</option></select></label>` : ""}
           <label>天花高度<span><input data-kw-field="ceilingHeight" type="number" inputmode="decimal" min="${displayLength(2000)}" max="${displayLength(4200)}" value="${displayLength(config.ceilingHeight)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.ceilingHeight)}</small></label>
         </div>
         <details class="md-kw-advanced"><summary>進階尺寸</summary><div class="md-kw-form-grid">
@@ -811,18 +1029,41 @@
         </div></details><p class="md-kw-note">預設尺寸只適合快速試用；實際案件請輸入丈量後的牆寬與天花高度。</p><div class="md-kw-errors" aria-live="polite"></div>`;
     }
 
+    function lEquipmentFields(purpose, advanced = false) {
+      const sink = purpose === "sink";
+      const label = sink ? "水槽" : "爐台";
+      const prefix = sink ? "lSink" : "lStove";
+      const position = config.lEquipmentPositions[purpose];
+      if (!advanced) {
+        return `<label>${label}所在牆<select data-kw-field="${prefix}Wall">
+          <option value="auto" ${!position ? "selected" : ""}>自動（優先${sink ? "側牆" : "主牆"}外端）</option>
+          <option value="main" ${position?.wall === "main" ? "selected" : ""}>主牆（牆 1）</option>
+          <option value="side" ${position?.wall === "side" ? "selected" : ""}>側牆（牆 2）</option>
+        </select></label>`;
+      }
+      const disabled = position ? "" : "disabled";
+      return `<label>${label}中心起算端<select data-kw-field="${prefix}Reference" ${disabled}>
+        <option value="corner" ${position?.reference !== "outer" ? "selected" : ""}>完成牆內角</option>
+        <option value="outer" ${position?.reference === "outer" ? "selected" : ""}>完成牆外端</option>
+      </select></label><label>${label}中心距離<span><input data-kw-field="${prefix}Center" type="number" inputmode="decimal"
+        min="0" value="${position?.centerMm == null ? "" : displayLength(position.centerMm)}" ${disabled}><b>${currentUnitLabel()}</b></span></label>`;
+    }
+
     function renderStep3() {
       const helpByField = { sinkPosition: "sink-cabinet", stovePosition: "stove-cabinet", fridgePosition: "cabinet-purpose", upperMode: "wall-cabinet", hoodMode: "wall-cabinet", priority: "auto-layout" };
       const select = (field, label, values) => `<label data-help-id="${helpByField[field] || "beginner-workflow"}">${label}<select data-kw-field="${field}">${values.map(([value, text]) => `<option value="${value}" ${config[field] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
       body.innerHTML = `${stepHeader("STEP 3 / 7", "設定設備與配置重點", "這裡先用預設條件快速建立。若不清楚現場水電位置，可以直接使用預設，之後仍可細修。")}
         <div class="md-kw-form-grid">
-          ${select("sinkPosition", "水槽位置", [["left","左側"],["middle","中間"],["right","右側"]])}
-          ${select("stovePosition", "爐台位置", [["left","左側"],["middle","中間"],["right","右側"]])}
+          ${config.kitchenType === "L" ? lEquipmentFields("sink") : select("sinkPosition", "水槽位置", [["left","左側"],["middle","中間"],["right","右側"]])}
+          ${config.kitchenType === "L" ? lEquipmentFields("stove") : select("stovePosition", "爐台位置", [["left","左側"],["middle","中間"],["right","右側"]])}
           ${select("fridgePosition", "冰箱是否納入", [["none","不納入"],["left","左側"],["right","右側"]])}
           ${select("upperMode", "是否需要吊櫃", [["full","需要"],["none","不需要"],["partial","只在部分區域"]])}
           ${select("hoodMode", "抽油煙機", [["follow","跟隨爐台自動配置"],["none","不配置"]])}
           ${select("priority", "優先方向", [["storage","收納優先"],["prep","備餐空間優先"],["symmetry","外觀對稱優先"]])}
-        </div><p class="md-kw-note">若尚未設定現場水電位置，系統預設爐台靠左、水槽靠右；若選到相鄰位置，也會自動拉開，避免水火貼在一起。</p>`;
+        </div>${config.kitchenType === "L" ? `<details class="md-kw-advanced" ${Object.values(config.lEquipmentPositions).some((item) => item.centerMm != null) ? "open" : ""}>
+          <summary>指定設備中心</summary><div class="md-kw-form-grid">${lEquipmentFields("sink", true)}${lEquipmentFields("stove", true)}</div>
+          <p class="md-kw-note">先選所在牆。中心距離留空時，自動靠所選牆的外端配置。</p></details>` : ""}
+        <p class="md-kw-note">${config.kitchenType === "L" ? "自動配置優先將爐台和水槽分在兩面牆的外端，側牆不足時會改排。上方設備依中心對齊。" : "若尚未設定現場水電位置，系統預設爐台靠左、水槽靠右；若選到相鄰位置，也會自動拉開，避免水火貼在一起。"}</p>`;
     }
 
     function renderSummary(plan) {
@@ -1009,7 +1250,7 @@
       let dismissed = false;
       let lastMode = "pro";
       try { dismissed = localStorage.getItem(START_DISMISSED_KEY) === "true"; lastMode = localStorage.getItem(START_MODE_KEY) || "pro"; } catch (_error) {}
-      if (dismissed && !new URLSearchParams(location.search).get("project") && !location.hash.includes("project=")) {
+      if (dismissed && start.style.display !== "none" && !new URLSearchParams(location.search).get("project") && !location.hash.includes("project=")) {
         hideStartScreen();
         if (lastMode === "beginner") open(1); else adapter.enterProfessional({ blank: true });
       }
@@ -1031,5 +1272,5 @@
     };
   }
 
-  global.MODUDRAFTKitchenWorkflow = Object.freeze({ mount, buildPlan, buildStraightPlan, buildLPlan, summarizePlan, cabinetList, listToText, listToCsv, STANDARD_CABINETS, DEFAULT_CONFIG, KITCHEN_RULES: CORE_RULES });
+  global.MODUDRAFTKitchenWorkflow = Object.freeze({ mount, buildPlan, buildStraightPlan, buildLPlan, sanitizeLEquipmentPositions, summarizePlan, cabinetList, listToText, listToCsv, STANDARD_CABINETS, DEFAULT_CONFIG, KITCHEN_RULES: CORE_RULES });
 })(window);

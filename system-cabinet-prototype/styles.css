@@ -1857,3 +1857,29 @@ body.flow-step-0 .wall-section,body.flow-step-1 .cabinet-list-section,body.flow-
   .property-tabs{flex:0 0 auto}
   body.mobile-inspector-open .bottom-dock{opacity:.22;pointer-events:none}
 }
+
+.system-dimension-mode {
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 5px;
+  background: #272925;
+  color: #f0e8dd;
+  font-family: inherit;
+  font-size: 11px;
+}
+.system-dimension-mode:focus-visible {
+  outline: 2px solid #e2bf98;
+  outline-offset: 2px;
+}
+.system-dimension-mobile,
+.system-dimension-mode[hidden] { display: none; }
+body.system-mobile-workbench .system-dimension-mobile:not([hidden]) {
+  position: absolute;
+  z-index: 5;
+  top: 7px;
+  right: 7px;
+  display: block;
+  min-height: 36px;
+}

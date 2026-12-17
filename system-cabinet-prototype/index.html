@@ -10,21 +10,21 @@
   <link rel="stylesheet" href="../shared/help-system.css?v=20260705-mobile-foundation-v2">
   <link rel="stylesheet" href="../shared/render-workflow.css?v=20260704-v1">
   <link rel="stylesheet" href="../shared/estimate.css?v=20260705-v1">
-  <link rel="stylesheet" href="./styles.css?v=20260703-v8">
+  <link rel="stylesheet" href="./styles.css?v=20261214-dimensions-v1">
   <link rel="stylesheet" href="./mobile.css?v=20260705-v2">
-  <link rel="stylesheet" href="../shared/modudraft-ui-v2.css?v=20260719-ui-v1">
+  <link rel="stylesheet" href="../shared/modudraft-ui-v2.css?v=20261216-l-corner-v1">
 </head>
 <body class="modudraft-ui-v2 modudraft-system">
   <aside class="brand-rail" aria-label="主要導覽">
-    <a class="rail-brand" href="../" aria-label="返回 MODUDRAFT 首頁"><img src="../icons/modudraft-192-refined.png" alt=""></a>
+    <a class="rail-brand" href="../index.html" aria-label="返回 MODUDRAFT 首頁"><img src="../icons/modudraft-192-refined.png" alt=""></a>
     <nav class="rail-nav">
-      <a href="../" title="首頁"><i data-lucide="layout-grid"></i><span>首頁</span></a>
+      <a href="../index.html" title="首頁"><i data-lucide="layout-grid"></i><span>首頁</span></a>
       <button type="button" data-view="floor" title="平面圖"><i data-lucide="scan"></i><span>平面</span></button>
       <button type="button" data-view="elevation" class="active" title="立面圖"><i data-lucide="panels-top-left"></i><span>立面</span></button>
       <button type="button" data-view="configuration" title="立面配置"><i data-lucide="layout-panel-left"></i><span>配置</span></button>
       <button type="button" data-view="three" title="3D 預覽"><i data-lucide="box"></i><span>3D</span></button>
     </nav>
-    <a class="rail-bottom" href="../" title="切換工作模式"><i data-lucide="chevrons-left"></i></a>
+    <a class="rail-bottom" href="../index.html" title="切換工作模式"><i data-lucide="chevrons-left"></i></a>
   </aside>
   <header class="app-header">
     <div class="brand-block">
@@ -45,7 +45,7 @@
     </div>
 
     <div class="header-actions">
-      <a class="icon-command home-command" href="../" title="返回模式選擇" aria-label="返回模式選擇"><i data-lucide="house"></i></a>
+      <a class="icon-command home-command" href="../index.html" title="返回模式選擇" aria-label="返回模式選擇"><i data-lucide="house"></i></a>
       <button id="addCabinetBtn" class="primary-command" type="button"><i data-lucide="panel-top"></i><span>新增櫃體</span></button>
       <button id="normalRenderBtn" class="render-command" type="button"><i data-lucide="palette"></i><span>普通渲染</span></button>
       <button id="advancedAiRenderBtn" class="ai-render-command" type="button"><i data-lucide="sparkles"></i><span>AI 進階</span></button>
@@ -142,6 +142,11 @@
           <div><span class="eyebrow">工程視圖</span><h1 id="viewTitle">立面圖 · 門片配置</h1></div>
         </div>
         <div class="canvas-tools" aria-label="畫布工具">
+          <select id="drawingDimensionMode" class="system-dimension-mode" aria-label="工程圖尺寸顯示">
+            <option value="overview">基本尺寸</option>
+            <option value="selected">選取細節</option>
+            <option value="all">全部尺寸</option>
+          </select>
           <button id="showDoorsBtn" type="button" class="active" title="顯示門片" aria-label="顯示門片"><i data-lucide="eye"></i></button>
           <button id="zoomOutBtn" type="button" title="縮小" aria-label="縮小"><i data-lucide="zoom-out"></i></button>
           <span id="zoomValue">100%</span>
@@ -152,6 +157,11 @@
 
       <div id="drawingStage" class="drawing-stage">
         <div class="stage-badge"><span></span>設計工作區</div>
+        <select id="mobileDrawingDimensionMode" class="system-dimension-mode system-dimension-mobile" aria-label="工程圖尺寸顯示">
+          <option value="overview">基本尺寸</option>
+          <option value="selected">選取細節</option>
+          <option value="all">全部尺寸</option>
+        </select>
         <canvas id="draftCanvas" aria-label="系統櫃工程圖"></canvas>
         <div id="threeStage" class="three-stage hidden" aria-label="系統櫃 3D 視圖"></div>
         <div class="scale-stamp"><span id="viewScaleLabel">比例 1:20</span><b>單位 mm</b></div>
@@ -314,14 +324,15 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="../shared/modudraft-core.js?v=20260705-estimate-v1"></script>
+  <script src="../tools/vendor/three-r128.min.js"></script>
+  <script src="../shared/modudraft-core.js?v=20261216-l-corner-v1"></script>
   <script src="../shared/product-suite.js?v=20260703-v7"></script>
   <script src="../shared/mobile-workbench.js?v=20260705-v1"></script>
   <script src="../shared/help-system.js?v=20260705-estimate-v1"></script>
   <script src="../shared/render-workflow.js?v=20260704-v1"></script>
   <script src="../shared/estimate.js?v=20260705-v1"></script>
-  <script src="./app.js?v=20260705-estimate-v1"></script>
+  <script src="../shared/drafting-dimensions.js?v=20261214-dimensions-v1"></script>
+  <script src="./app.js?v=20261214-dimensions-v1"></script>
   <script src="./mobile.js?v=20260705-v1"></script>
 </body>
 </html>

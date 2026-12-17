@@ -1,4 +1,5 @@
-const CACHE_NAME = "modudraft-pwa-v53-recent-actions-v1";
+const CACHE_NAME = "modudraft-pwa-v59-kitchen-l-corner-v1";
+const CACHE_OPTIONS = { cacheName: CACHE_NAME };
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +10,9 @@ const APP_ASSETS = [
   "./system-cabinet-prototype/mobile.css",
   "./system-cabinet-prototype/app.js",
   "./system-cabinet-prototype/mobile.js",
+  "./tools/vendor/three-r128.min.js",
   "./shared/modudraft-core.js",
+  "./shared/drafting-dimensions.js",
   "./shared/product-suite.js",
   "./shared/mobile-workbench.js",
   "./shared/design-system.css",
@@ -38,11 +41,25 @@ const APP_ASSETS = [
   "./icons/tutorial-elevation.png",
   "./icons/tutorial-3d.png"
 ];
+const APP_ASSET_URLS = new Set(APP_ASSETS.map((asset) => new URL(asset, self.registration.scope).href));
+
+function matchPrecachedAsset(request) {
+  const url = new URL(request.url);
+  url.search = "";
+  if (APP_ASSET_URLS.has(url.href)) return caches.match(url.href, CACHE_OPTIONS);
+}
+
+function cacheResponse(event, response) {
+  if (response.status !== 200 || response.type === "opaque") return response;
+  const copy = response.clone();
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)));
+  return response;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_ASSETS))
+      .then((cache) => cache.addAll(APP_ASSETS.map((asset) => new Request(asset, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -65,31 +82,26 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => caches.match(event.request)
-          .then((cached) => cached || caches.match("./index.html") || caches.match("./modudraft_fixed.html")))
+        .then((response) => cacheResponse(event, response))
+        .catch(async () => (
+          await caches.match(event.request, CACHE_OPTIONS)
+          || await matchPrecachedAsset(event.request)
+          || await caches.match("./index.html", CACHE_OPTIONS)
+          || await caches.match("./modudraft_fixed.html", CACHE_OPTIONS)
+        ))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, CACHE_OPTIONS).then((cached) => {
       if (cached) return cached;
 
       return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type === "opaque") {
-            return response;
-          }
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => new Response("", { status: 503, statusText: "Offline" }));
+        .then((response) => cacheResponse(event, response))
+        .catch(async () => (
+          await matchPrecachedAsset(event.request) || new Response("", { status: 503, statusText: "Offline" })
+        ));
     })
   );
 });

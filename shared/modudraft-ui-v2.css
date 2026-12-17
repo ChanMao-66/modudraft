@@ -1449,7 +1449,8 @@ body.modudraft-kitchen:not(.mobile-workbench) .rail-nav b {
     min-height: 96px;
     margin: 0 0 8px;
     display: grid;
-    grid-template-columns: minmax(390px, .85fr) minmax(620px, 1.15fr);
+    /* 欄寬依實際工作區分配，左側導覽占用寬度後，單位選單仍須落在 1181px 的視窗內。 */
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
     align-content: start;
     gap: 8px;
     padding: 8px;
@@ -1481,6 +1482,7 @@ body.modudraft-kitchen:not(.mobile-workbench) .rail-nav b {
     clip: rect(0 0 0 0) !important;
     overflow: hidden !important;
     pointer-events: none !important;
+    visibility: hidden;
   }
 
   body.modudraft-kitchen:not(.mobile-workbench) .workspace,
@@ -1565,7 +1567,7 @@ body.modudraft-kitchen:not(.mobile-workbench) .rail-nav b {
 
   body.modudraft-kitchen:not(.mobile-workbench) .toolbar .project-tools {
     display: grid;
-    grid-template-columns: minmax(220px, .8fr) minmax(360px, 1.2fr);
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
     align-items: center;
   }
 }
@@ -1593,71 +1595,169 @@ body.modudraft-kitchen.modudraft-ui-v2 #startOverlay .start-card {
   overflow: auto;
 }
 
-/* Desktop split preview: use the empty right side as a live 3D pane while
-   keeping plan and elevation visible together for drafting. */
-@media (min-width: 1181px) {
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview {
-    display: grid;
-    grid-template-columns: minmax(520px, 1.18fr) minmax(420px, 0.82fr);
-    grid-template-rows: minmax(240px, 0.42fr) minmax(360px, 0.58fr);
-    grid-auto-rows: auto;
+/* 電腦總覽兩欄共享可用高度，讓天花高由完整的立面面板決定縮放，而不是擠在 3D 旁的第二列。 */
+@media (min-width: 761px) {
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.drawing-overview,
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.single-view {
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
     align-content: stretch;
     align-items: stretch;
-    gap: 10px;
-    overflow: hidden;
+    gap: 12px;
+    scrollbar-gutter: auto;
   }
 
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #floorView {
-    grid-column: 1;
-    grid-row: 1;
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.drawing-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #elevationView {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #threeView {
-    display: block;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview .view {
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.drawing-overview .view,
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.single-view .view {
     width: 100%;
     height: 100%;
-    max-width: none;
+    min-width: 0;
     min-height: 0;
     aspect-ratio: auto;
-    justify-self: stretch;
   }
 
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview canvas,
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #threeCanvasContainer {
+  body.modudraft-kitchen .kitchen-view-controls {
+    flex-shrink: 0;
+  }
+}
+
+/* 窄版電腦改為上下兩列，保留完整的尺寸選單；手機仍使用既有單圖工作台。 */
+@media (min-width: 761px) and (max-width: 1050px) {
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.drawing-overview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: clamp(310px, 52dvh, 520px);
+    align-content: start;
+  }
+}
+
+#editModal .cabinet-editor-desktop-control {
+  display: none;
+}
+
+/* 可停駐的桌面編輯器只占面板本身的範圍。浮動時畫布用回完整寬度，停駐時讓出一欄。 */
+@media (min-width: 761px) {
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #workspace {
+    --cabinet-editor-width: clamp(248px, 28vw, 350px);
+    --cabinet-editor-gap: 12px;
+  }
+
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #workspace[data-cabinet-editor-dock="left"] {
+    padding-left: calc(var(--cabinet-editor-width) + var(--cabinet-editor-gap));
+  }
+
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #workspace[data-cabinet-editor-dock="right"] {
+    padding-right: calc(var(--cabinet-editor-width) + var(--cabinet-editor-gap));
+  }
+
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #workspace[data-cabinet-editor-target="left"] {
+    box-shadow: inset 4px 0 var(--color-primary, #2c6c63);
+  }
+
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #workspace[data-cabinet-editor-target="right"] {
+    box-shadow: inset -4px 0 var(--color-primary, #2c6c63);
+  }
+
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #editModal.open[data-desktop-window="true"] {
+    inset: var(--cabinet-editor-y) auto auto var(--cabinet-editor-x);
     display: block;
+    z-index: 26;
+    width: var(--cabinet-editor-width);
+    padding: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) #editModal[data-desktop-window="true"] .modal-content {
+    display: flex;
+    flex-direction: column;
+    position: relative;
     width: 100%;
-    height: 100%;
+    max-height: var(--cabinet-editor-height);
+    padding: 0;
+    overflow: hidden;
+    color: var(--color-text, #292c2a);
+    background: var(--color-surface, #faf8f3);
+    box-shadow: 0 7px 25px rgba(25, 26, 24, .28);
   }
 
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #threeView {
-    background:
-      linear-gradient(180deg, rgba(20, 31, 42, 0.82), rgba(22, 35, 42, 0.92)),
-      #1f2d3d;
+  #editModal[data-desktop-window="true"] #modalTitle {
+    margin: 0;
+    padding: 12px 46px 6px 14px;
+    font-size: 15px;
+    line-height: 1.35;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
   }
 
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #threeCanvasContainer {
-    border-radius: inherit;
-    background:
-      linear-gradient(180deg, #f4f1ea 0%, #dedbd2 100%);
+  #editModal[data-desktop-window="true"][data-dragging="true"] #modalTitle {
+    cursor: grabbing;
   }
 
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #floorView .view-label,
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #elevationView .view-label,
-  body.modudraft-kitchen.modudraft-ui-v2:not(.mobile-workbench) .workspace.desktop-split-preview #threeView .view-label {
-    top: 10px;
-    left: 10px;
-    max-width: calc(100% - 20px);
-    padding: 6px 10px;
-    font-size: 11px;
+  #editModal[data-desktop-window="true"] #closeCabinetEditorBtn {
+    display: inline-grid;
+    place-items: center;
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0;
+    line-height: 1;
+    font-size: 18px;
   }
+
+  #editModal[data-desktop-window="true"] .cabinet-editor-window-controls {
+    display: flex;
+    gap: 6px;
+    padding: 1px 14px 10px;
+    border-bottom: 1px solid rgba(60, 60, 55, .14);
+  }
+
+  #editModal[data-desktop-window="true"] .cabinet-editor-window-controls button {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+
+  #editModal[data-desktop-window="true"] .cabinet-editor-window-controls button[aria-pressed="true"] {
+    border-color: var(--color-primary, #2c6c63);
+    background: var(--color-primary, #2c6c63);
+    color: #fff;
+  }
+
+  #editModal[data-desktop-window="true"] .form-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 11px 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  #editModal[data-desktop-window="true"] .form-grid > * {
+    min-width: 0;
+  }
+
+  #editModal[data-desktop-window="true"] .modal-actions {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid rgba(60, 60, 55, .14);
+  }
+}
+
+#editModal .cabinet-editor-pending:not([hidden]) {
+  margin: 0;
+  padding: 6px 14px;
+  color: #793a22;
+  background: #f5e8da;
+  font-size: 12px;
 }
