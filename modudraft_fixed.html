@@ -2685,7 +2685,7 @@ body #threeView #kDock button{white-space:nowrap}
     let focusedAssistSpaceId = null;
     const dimensionHitRegions = { floor: [], elevation: [] };
     const kitchenDraftPreferences = new WeakMap();
-    const kitchenHistory = { undo: [], redo: [], limit: 60 };
+    const kitchenHistory = { undo: [], redo: [], limit: 60, inMutation: false };
     const defaultMobileAccessUrl = "https://chanmao-66.github.io/modudraft/modudraft_fixed.html";
     const defaultSoftwareShareUrl = "https://chanmao-66.github.io/modudraft/";
 
@@ -3067,12 +3067,6 @@ body #threeView #kDock button{white-space:nowrap}
       return Math.max(min, Math.min(max, numeric));
     }
 
-    function askPositiveInteger(message, fallback, min = 1, max = 999999) {
-      const raw = window.prompt(message, String(fallback));
-      if (raw === null) return null;
-      const normalized = raw.trim().replace(/[^\d.]/g, "");
-      return clampNumber(normalized, min, max, fallback);
-    }
 
     function cleanClone(value) {
       if (window.structuredClone) return window.structuredClone(value);
@@ -3118,14 +3112,19 @@ body #threeView #kDock button{white-space:nowrap}
     }
 
     function commitKitchenMutation(label, action) {
+      // 新增牆面包含自動配置，巢狀提交只記錄一次完整操作。
+      if (kitchenHistory.inMutation) return action();
       const before = captureKitchenHistoryState();
       const beforeText = JSON.stringify(before);
       let result;
       try {
+        kitchenHistory.inMutation = true;
         result = action();
       } catch (error) {
         restoreKitchenHistoryState(before);
         throw error;
+      } finally {
+        kitchenHistory.inMutation = false;
       }
       const afterText = JSON.stringify(captureKitchenHistoryState());
       if (result !== false && beforeText !== afterText) {
@@ -3931,14 +3930,16 @@ function modelTap(T,side,expanded=0,studio=false) {
 
     function addWall() {
       if (!closeCabinetEditorForContextChange()) return;
-      const sharedHeight = sharedWallHeight();
-      const nextIndex = state.walls.length;
-      state.walls.push(createWall(1500, sharedHeight, nextIndex));
-      state.activeWallIndex = nextIndex;
-      state.selectedIndex = null;
-      rebuildWallSelect();
-      autoGenerateKitchen();
-      kitchenEstimateController?.markStale?.();
+      commitKitchenMutation("新增牆面", () => {
+        const sharedHeight = sharedWallHeight();
+        const nextIndex = state.walls.length;
+        state.walls.push(createWall(1500, sharedHeight, nextIndex));
+        state.activeWallIndex = nextIndex;
+        state.selectedIndex = null;
+        rebuildWallSelect();
+        autoGenerateKitchen();
+        kitchenEstimateController?.markStale?.();
+      });
     }
 
     function setWallAlignment(alignment) {
@@ -3963,24 +3964,26 @@ function modelTap(T,side,expanded=0,studio=false) {
       const wallNumber = state.activeWallIndex + 1;
       if (!window.confirm(`確定刪除牆 ${wallNumber}？這面牆上的櫃體也會一起刪除。`)) return;
       if (!closeCabinetEditorForContextChange()) return;
-      const removedCornerWall = Boolean(activeWall()?.cornerSide);
-      state.walls.splice(state.activeWallIndex, 1);
-      if (removedCornerWall) {
-        for (const wall of state.walls) {
-          delete wall.cornerSide;
-          delete wall.layoutIndependent;
-          wall.cabinets = wall.cabinets.filter((cabinet) => !isCornerReserve(cabinet) && !isKitchenLayoutGap(cabinet));
+      commitKitchenMutation("刪除牆面", () => {
+        const removedCornerWall = Boolean(activeWall()?.cornerSide);
+        state.walls.splice(state.activeWallIndex, 1);
+        if (removedCornerWall) {
+          for (const wall of state.walls) {
+            delete wall.cornerSide;
+            delete wall.layoutIndependent;
+            wall.cabinets = wall.cabinets.filter((cabinet) => !isCornerReserve(cabinet) && !isKitchenLayoutGap(cabinet));
+          }
+          state.workflowConfig = null;
         }
-        state.workflowConfig = null;
-      }
-      state.walls.forEach((wall, index) => {
-        wall.id = index;
+        state.walls.forEach((wall, index) => {
+          wall.id = index;
+        });
+        state.activeWallIndex = Math.min(state.activeWallIndex, state.walls.length - 1);
+        state.selectedIndex = null;
+        rebuildWallSelect();
+        resetViews();
+        kitchenEstimateController?.markStale?.();
       });
-      state.activeWallIndex = Math.min(state.activeWallIndex, state.walls.length - 1);
-      state.selectedIndex = null;
-      rebuildWallSelect();
-      resetViews();
-      kitchenEstimateController?.markStale?.();
     }
 
     function calculatePositions() {
@@ -4350,22 +4353,19 @@ function modelTap(T,side,expanded=0,studio=false) {
     }
 
     function addCabinet() {
-      const wall = activeWall();
-      if (!wall) return;
+      if (!activeWall()) return;
       const defaultName = state.currentLayer === "lower" ? "新增下櫃" : "新增吊櫃";
       const name = window.prompt("請輸入櫃體名稱", defaultName);
-      if (!name) return;
-      const width = askPositiveInteger("請輸入櫃體寬度（mm）", 600, 50, 6000);
-      if (width === null) return;
-
-      wall.cabinets.push(makeCabinet(
-        name.trim(),
-        width,
-        state.currentLayer,
-        "general"
-      ));
-      renderAll();
-      kitchenEstimateController?.markStale?.();
+      if (name === null) return;
+      const raw = window.prompt("請輸入櫃體寬度（mm）", "600");
+      if (raw === null) return;
+      const width = Number(raw.trim());
+      if (!raw.trim() || !Number.isFinite(width) || width < 50 || width > 6000) {
+        showKitchenToast("櫃體寬度請輸入 50–6000 mm。", "warning");
+        return;
+      }
+      // 桌面與手機共用新增、驗證和復原邏輯。
+      addCabinetFromValues({ name, width, layer: state.currentLayer, purpose: "general" });
     }
 
     function clearWall() {

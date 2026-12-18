@@ -10,6 +10,6 @@
 ## 後續需要完成
 - 使用正式 Logo 原檔確認 refined 圖案、深淺底、favicon、PWA 與 QR 相關覆蓋。
 - 取得 12-15 或更早的真實舊案 JSON 範例，做匯入/輸出/重開回歸。
-- 依 docs/TEST_RELEASE.md 補足 L 型兩方向與轉角各深度、設備衝突、狹窄門片、櫃體新增/複製/移位/刪除、詳細圖與完整估價。未確認施工規則集中於 docs/PRODUCT_RULES.md。
-- 系統櫃完整回歸、手機實機/橫向/鍵盤、QR、DAE SketchUp 實匯、CSV 實檔、PWA 舊快取更新、USB 實機及快速操作的故障注入。
+- 依 docs/TEST_RELEASE.md 補足 L 型兩方向與轉角各深度、設備衝突、狹窄門片的各邊界、細部圖與完整估價公式。未確認施工規則集中於 docs/PRODUCT_RULES.md。
+- 系統櫃完整回歸、手機實機/橫向/鍵盤、專案 QR 解碼、DAE SketchUp 實匯、其他 CSV 類型、PWA 舊快取更新、USB 實機及快速操作的故障注入。
 - 本地候選改版已交付；進正式網站前依清單完成剩餘驗收。
