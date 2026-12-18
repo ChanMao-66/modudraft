@@ -972,3 +972,29 @@ body .md-studio button svg{display:block!important;width:17px!important;height:1
 body:is(.mobile-workbench,.system-mobile-workbench) .md-render-style.active {background:#d5ede8!important;color:#184b40!important;border:2px solid #27685c!important}
 body:is(.mobile-workbench,.system-mobile-workbench) .md-render-style.active :is(b,small){color:#184b40!important}
 body:is(.mobile-workbench,.system-mobile-workbench) .md-render-style:not(.active) small{color:#555d61!important}
+
+/* 桌面版與平板沿用同一個 3D 工具列。進入全螢幕時只放大視圖，不遮住材質對話框。 */
+body:not(.mobile-workbench) #workspace.three-only.md-expanded,
+body:not(.system-mobile-workbench) .app-shell.md-expanded #drawingStage{
+ position:fixed!important;inset:0!important;z-index:3000!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important
+}
+body:not(.mobile-workbench) #workspace.three-only.md-expanded #threeView{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important
+}
+body:not(.mobile-workbench) #threeCanvasContainer .md-studio,
+body:not(.system-mobile-workbench) #threeStage .md-studio {
+ top:auto;left:50%;bottom:16px;right:auto;translate:none;transform:translateX(-50%);flex-direction:row
+}
+body:not(.mobile-workbench) #threeCanvasContainer .md-studio button,
+body:not(.system-mobile-workbench) #threeStage .md-studio button {
+ flex-direction:row;width:auto!important;gap:6px;font-size:14px!important;padding:0 14px!important
+}
+.md-retry{position:absolute;bottom:12px;left:5%;width:90%;padding:12px;border-radius:12px;background:#162726ef;color:white;display:flex;justify-content:center;align-items:center;gap:12px;font-size:14px;z-index:12}
+.md-retry button{white-space:nowrap;min-height:44px;padding:8px 12px}
+.md-gesture-hint:not([hidden]){position:absolute;left:14px;top:14px;z-index:5;font-size:12px;font-weight:600;line-height:1.4;background:#fffffff2;color:#2b554f;padding:7px 11px;border-radius:20px;pointer-events:none}
+body #threeView:has(.md-gesture-hint) .view-label{display:none}
+@media(max-height:420px){.md-gesture-hint{display:none!important}}
+
+body.mobile-workbench .mobile-first-guide.open{top:calc(var(--mobile-safe-top) + var(--mobile-top-bar-height) + var(--mobile-view-switcher-height) + 16px);padding-top:4px}
+body.mobile-workbench .mobile-first-guide-card{max-height:100%}

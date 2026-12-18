@@ -64,9 +64,134 @@
       core.frameModel(three.camera,three.group,three.target);
       requestThreePaint();
     }
+    // 工程圖與報價仍讀取原櫃體。這裡只處理目前 3D 場景內可操作的門板。
+    function connectFronts(canvas,scene){
+      const models=three.group,actions=new Map(),jobs=new Set(),events=new AbortController();
+      const observe=(type,fn)=>canvas.addEventListener(type,fn,{capture:true,signal:events.signal});
+      const hint=document.createElement("span");
+      hint.className="md-gesture-hint";
+      hint.textContent="點門片開闔 · 拖曳旋轉";
+      previewHost.append(hint);
+      const cleanup=()=>{events.abort();hint.remove();jobs.forEach(id=>cancelAnimationFrame(id));};
+      for(const wallGroup of models.children){
+        const wall=state.walls[wallGroup.userData.wallIndex];
+        if(!wall || !wallGroup.isGroup)continue;
+        const children=wallGroup.children.slice();
+        let body=null,cab=null;
+        for(let i=0;i<children.length;i++){
+          const mesh=children[i],p=mesh.geometry?.parameters;
+          if(!mesh.isMesh||!p?.width)continue;
+          if(mesh.material.name==="body"&&!mesh.userData.blindCornerPart){
+            body=mesh;
+            cab=wall.cabinets.find(c=>Math.abs(c.x+c.width/2-mesh.position.x)<.5 &&
+              (c.type==="upper")===(mesh.position.y>sizes.lowerHeight));
+            continue;
+          }
+          if(!cab||!body||!mesh.userData.doorPanel||mesh.material.metalness>.1)continue;
+          const drawer=["two-drawer","three-drawer","two-small-one-large"].includes(cab.frontStyle);
+          if(!drawer&& !["double-door","single-door"].includes(cab.frontStyle))continue;
+          const sign=mesh.position.x>body.position.x?1:-1;
+          const axis=new THREE.Group();
+          axis.position.copy(mesh.position);
+          if(!drawer){axis.position.x+=sign*p.width/2;axis.position.z+=p.depth/2;}
+          axis.userData.cabinetId=cab.id;
+          wallGroup.add(axis);
+          const action={axis,drawer,sign,body,open:false,z:axis.position.z};
+          // 抽屜示意用同一滑動軸帶動底板與側板，板厚和深度取自該櫃，避免拉開後只看見浮動面板。
+          if(drawer){
+            const t=Math.min(sizes.sidePanelThickness,p.width/6,p.height/6);
+            const w=p.width-2*t,h=p.height*.6,depth=body.geometry.parameters.depth*.78;
+            function inner(x,y,z,width,height,length){
+              const part=new THREE.Mesh(new THREE.BoxGeometry(width,height,length),body.material);
+              part.position.set(x,y,z-p.depth/2);part.receiveShadow=part.castShadow=true;
+              axis.add(part);actions.set(part,action);
+            }
+            inner(0,-h/2,-depth/2,w,t,depth);
+            for(const side of [-1,1])inner(side*(w-t)/2,0,-depth/2,t,h,depth);
+            inner(0,0,t/2-depth,w-2*t,h,t);
+          }
+          // 前板、邊線及同一片門的把手一起移動。家電和相鄰門板仍留在原位。
+          for(let j=i;j<Math.min(children.length,i+4);j++){
+            const o=children[j];
+            if(o!==mesh&&!o.isLineSegments&&!(o.material?.metalness===.62||o.userData.bevelHandleProfile))break;
+            if(o!==mesh&&Math.abs(o.position.x-mesh.position.x)>.5)break;
+            if(o.isLineSegments&&j>i+1&&!children[j-1].userData.bevelHandleProfile)break;
+            o.position.sub(axis.position);axis.add(o);actions.set(o,action);
+          }
+        }
+      }
+      // 原本一般櫃用實心盒，第一次開門才換成同外徑空殼。只作看圖示意，不新增層板或寫入板材清單。
+      function openBody(body){
+        if(!body.visible)return;
+        const {width:w,height:h,depth:d}=body.geometry.parameters;
+        const t=Math.min(sizes.sidePanelThickness,w/4,h/4,d/4);
+        const shell=new THREE.Group();body.parent.add(shell);shell.position.copy(body.position);
+        const board=(a,b,c,x,y,z)=>{
+          const panel=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),body.material);
+          panel.position.set(x,y,z);panel.receiveShadow=panel.castShadow=true;shell.add(panel);
+        };
+        for(const side of [-1,1])board(t,h,d,side*(w-t)/2,0,0);
+        board(w-2*t,h,t,0,0,(t-d)/2);
+        board(w-2*t,t,d-t,0,(t-h)/2,t/2);
+        if(body.position.y>sizes.lowerHeight)board(w-2*t,t,d-t,0,(h-t)/2,t/2);
+        body.visible=false;
+      }
+      function toggle(a){
+        if(a.busy)return;
+        const prop=a.drawer?a.axis.position:a.axis.rotation,k=a.drawer?"z":"y",start=prop[k];
+        const end=a.drawer?a.z+(a.open?0:a.body.geometry.parameters.depth*.66):
+          (a.open?0:safeBlindCornerDoorAngle(a.axis,a.sign*Math.PI/2));
+        if(start===end){showKitchenToast("門片前方有障礙物。","warning");return;}
+        openBody(a.body);
+        a.open=!a.open;a.busy=true;
+        const begin=performance.now(),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let id;
+        function step(now){
+          jobs.delete(id);
+          if(scene!==three.scene)return;
+          const f=reduce?1:Math.min(1,(now-begin)/235);
+          prop[k]=start+(end-start)*(1-(1-f)**3);
+          requestThreePaint();
+          if(f<1){id=requestAnimationFrame(step);jobs.add(id);}else a.busy=false;
+        }
+        step(begin);
+      }
+      // 抬手前移動超過容差或碰到第二指，都只算鏡頭手勢。雙擊僅操作一次，保留空白處雙擊重設。
+      let down=null,last=-1000;
+      observe("pointerdown",e=>{down=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;});
+      observe("pointermove",e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down=null;});
+      observe("pointercancel",()=>{down=null;});
+      observe("pointerup",e=>{
+        const start=down;down=null;
+        if(start?.id!==e.pointerId||scene!==three.scene||performance.now()-last<320)return;
+        const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
+        models.updateMatrixWorld(true);three.camera.updateMatrixWorld(true);
+        ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},three.camera);
+        const hit=ray.intersectObject(models,true).find(x=>x.object.isMesh&&x.object.visible)?.object;
+        if(!hit)return;
+        if(actions.has(hit))toggle(actions.get(hit));
+        else if(hit.parent?.userData.blindCornerOpeningSign)toggleBlindCornerDoor3D(hit.parent);
+        else return;
+        last=performance.now();hint.hidden=true;
+      });
+      observe("dblclick",e=>{if(performance.now()-last<550)e.stopImmediatePropagation();});
+      return cleanup;
+    }
+
     function refreshPreview(){
       previewFrame=0;
-      if(!isMobile()||!previewHost?.clientWidth||typeof three==="undefined"||!three.renderer||!three.target||!three.scene||!three.camera)return;
+      if(!previewHost?.clientWidth||typeof three==="undefined")return;
+      // 引擎逾時和 WebGL 初始化失敗時，原本的畫布是靜態圖。明確標示狀態並允許原案重試。
+      if(three.unavailable){
+        if(previewHost.querySelector(".md-retry"))return;
+        const message=document.createElement("div"),retry=document.createElement("button");
+        message.className="md-retry";message.setAttribute("role","status");
+        message.append(global.THREE?"目前為靜態預覽。請確認瀏覽器已啟用 WebGL 與硬體加速。":"目前為靜態預覽。3D 引擎載入失敗，請檢查網路。");
+        retry.textContent="重試 3D";retry.type="button";
+        retry.onclick=async()=>{retry.disabled=true;three.unavailable=false;message.remove();await render3D();queuePreview();};
+        message.append(retry);previewHost.append(message);return;
+      }
+      if(!three.renderer||!three.target||!three.scene||!three.camera)return;
       const canvas=three.renderer.domElement;
       if(!previewHost.contains(canvas))return;
       const newCanvas=previewCanvas!==canvas;
@@ -96,11 +221,14 @@
       }
       previewTools=core.mountStudio({...three,paletteData,key:lights[0],fill:lights[1],
         hemi:previewScene.children.find(o=>o.isHemisphereLight),ambient:previewScene.children.find(o=>o.isAmbientLight),
-        reset:fitPreview,paint:requestThreePaint,resize:sizePreview});
+        reset:fitPreview,paint:requestThreePaint,resize:()=>{if(isMobile())sizePreview();else resize3DRenderer();}});
+      const detach=connectFronts(canvas,previewScene);
+      const studio=previewTools;
+      previewTools={dispose(){detach();studio?.dispose();}};
       requestThreePaint();
     }
     function queuePreview(){
-      if(previewFrame || !previewHost || !isMobile())return;
+      if(previewFrame || !previewHost)return;
       previewFrame=requestAnimationFrame(refreshPreview);
     }
     // 合併同一幀的尺寸、場景和畫布通知。靜止時不輪詢，也不重建 WebGL。
@@ -109,6 +237,7 @@
       changes.observe(previewHost,{childList:true,subtree:true,attributes:true,attributeFilter:["width","height"]});
     }
 
+    // 桌機同樣會經過此控制器。桌機尺寸仍由原工作台管理，只有手機動態調整像素倍率。
     const shell = document.createElement("div");
     shell.dataset.mobileUi = "true";
     shell.innerHTML = `
@@ -344,7 +473,7 @@
       if (options.apply !== false) config.setView?.(activeView);
       updateContext();
       closeSheet();
-      if (activeView === "three") nodes.notice.classList.remove("visible");
+      if (activeView === "three") {nodes.notice.classList.remove("visible");closeFirstGuide(false);queuePreview();}
       updateViewportAndCanvasLayout("view-change");
     }
 
@@ -662,7 +791,11 @@
         seen = localStorage.getItem("modudraft.mobileIntro.dismissed") === "true" || legacySeen;
         if (legacySeen) localStorage.setItem("modudraft.mobileIntro.dismissed", "true");
       } catch (_error) {}
-      if (!seen) nodes.firstGuide.classList.add("open");
+      // 提示延後出現時使用者可能已切換視圖，不能再蓋住整張圖。
+      if (!seen && activeView!=="three" && !nodes.firstGuide.dataset.shown) {
+        nodes.firstGuide.dataset.shown="1";
+        nodes.firstGuide.classList.add("open");
+      }
     }
 
     function closeFirstGuide(persist = true) {
@@ -740,6 +873,7 @@
     nodes.teachingButton.addEventListener("click", () => config.help?.toggleTeachingMode?.(true));
     nodes.notice.querySelector("button").addEventListener("click", closeModeNotice);
     nodes.firstGuide.addEventListener("click", (event) => {
+      if(event.target===nodes.firstGuide){closeFirstGuide();return;}
       const action = event.target.closest("button[data-guide-action]")?.dataset.guideAction;
       if (!action) return;
       closeFirstGuide(true);

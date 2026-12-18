@@ -57,7 +57,7 @@
 
   // 把各櫃的角點投影到相機座標，取水平、垂直都可容納的最近距離。左右 L 型沿用現有觀察方向。
   function frameModel(camera,group,target) {
-    if(getDeviceMode().mode==="tabletDesktop")return;
+
     const points=modelPoints(group);
     if(!points.length)return;
     const dir=camera.position.clone().sub(target).normalize();
@@ -120,7 +120,7 @@
 
   let studioOn=true;
   function mountStudio({paletteData,renderer,scene,group,camera,key,fill,hemi,ambient,reset,paint,resize}) {
-    if(getDeviceMode().mode==="tabletDesktop")return null;
+    // 所有螢幕都用同一個場景。裝置尺寸只影響解析度與工具位置。
     const canvas=renderer.domElement, host=canvas.parentElement;
     // 毫米模型拉遠後，近裁切面過小會讓水槽與檯面爭用深度值。
     camera.near=15;camera.updateProjectionMatrix();
@@ -147,25 +147,77 @@
       o.castShadow=!(o.userData.floorVisual||o.userData.type==="room"||o.userData.wallVisual);
       if(o.material?.metalness>.3)metals.add(o.material);
     });
-    // 僅在選擇材質方案後才上紋理，白模及設備玻璃不套木紋。
+    // 初次看圖使用暖白配淺橡木，僅著色現有網格，保留原專案設定。已選白模仍可返回白模。
+    const sample=!paletteData && !global.MODUDRAFTWhiteView;
+    if(sample)paletteData={door:"body-oak",upperDoor:"door-mist-white",body:"door-mist-white",countertop:"counter-quartz",floor:"floor-oak"};
+    const finishKeys=paletteData?.studioFinishes;
+    const elements=[];
+    const isKitchen=host.id==="threeCanvasContainer";
+    // L 型連續檯面是合併網格，需補上平面 UV，材質才會沿兩面牆連續顯示。
+    if(isKitchen)group.traverse(o=>{
+      if(!o.isMesh||!o.material?.isMeshStandardMaterial)return;
+      const m=o.material, u=o.userData;
+      let role=m.name;
+      if(u.doorPanel && m.metalness<.1)role=u.layer==="upper"||(!u.layer && o.position.y>sizes.lowerHeight)?"upperDoor":"lowerDoor";
+      else if(u.equipment==="faucet")role="faucet";
+      else if(u.floorVisual)role="floor";
+      else if(u.wallVisual)role="wall";
+      else if(u.countertopVisual)role="countertop";
+      else if(u.topFillerVisual)role="upperDoor";
+      else if(m.metalness===.62)role="handle";
+      else if(m.roughness===.74 && m.metalness===.02)role="body";
+      if(!role)return;
+      if(role==="countertop"&&!o.geometry.attributes.uv){
+        const pos=o.geometry.attributes.position,uv=new Float32Array(pos.count*2);
+        for(let i=0;i<pos.count;i++){uv[2*i]=pos.getX(i)/1200;uv[2*i+1]=pos.getZ(i)/1200;}
+        o.geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+      }
+      m.name=role;
+    });
+    const mapsByCode=new Map();let disposed=false;
     const maps=new Map(),treated=new Set();
     if(paletteData)group.traverse(o=>{
       const mat=o.material;
       if(!o.isMesh || !mat?.isMeshStandardMaterial || treated.has(mat))return;
       treated.add(mat);
-      const role=mat.name, id=paletteData[role];
-      if(!["body","door","countertop","floor"].includes(role) || !id)return;
+      const role=mat.name, id=paletteData[role] || (["lowerDoor","upperDoor"].includes(role)?paletteData.door:null);
+      if(role)elements.push(mat);
+      if(!["body","door","lowerDoor","upperDoor","countertop","floor"].includes(role) || !id)return;
       const def=global.MODUDRAFTCore?.materialById(id);
       if(!def)return;
       mat.roughness=def.roughness;
+      if(sample)mat.color.set(def.color);
       mat.color.convertSRGBToLinear();
       if(!/oak|walnut|quartz|charcoal/.test(id))return;
       if(!maps.has(id))maps.set(id,surfaceMap(id,role,renderer));
       mat.map=maps.get(id);
+      if(role==="countertop")mat.map.wrapS=mat.map.wrapT=THREE.RepeatWrapping;
     });
+    // 只載入公開色票。用色號連結專案與貼圖，避免把圖片塞入 JSON 或分享網址。
+    if(finishKeys && global.MDStudioCatalog)global.MDStudioCatalog.load().then(catalog=>{
+      if(disposed)return;
+      for(const mat of elements){
+        const def=catalog.catalog.find(x=>x.code===finishKeys[mat.name]);
+        if(!def)continue;
+        mat.color.set(def.baseColor).convertSRGBToLinear();mat.roughness=def.roughness;mat.metalness=def.metalness;
+        mat.map=null;mat.needsUpdate=true;
+        const url=global.k4Samples?.[def.code];
+        if(!url||def.pattern==="plain"||mat.metalness>.3)continue;
+        const key=mat.name+def.code;
+        if(!mapsByCode.has(key)){
+          const texture=new THREE.TextureLoader().load(url,()=>{if(!disposed)paint()});
+          texture.encoding=THREE.sRGBEncoding;
+          texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+          if(mat.name==="floor")texture.repeat.set(16,16);
+          mapsByCode.set(key,texture);
+        }
+        mat.color.set(0xffffff);mat.map=mapsByCode.get(key);
+      }
+      paint();
+    }).catch(()=>{if(!disposed)tools.title="材質型錄載入失敗，請重新連線";});
     const reflection=metals.size?studioReflection():null;
     const tools=document.createElement("div");
-    tools.className="md-studio";
+    tools.className="md-studio";tools.dataset.version="65";
     tools.setAttribute("role","group");tools.setAttribute("aria-label","3D 看圖工具");
     function control(name,icon,click){
       const b=document.createElement("button");b.type="button";
@@ -218,7 +270,7 @@
     });
     observer.observe(host);
     return {dispose(){
-      observer.disconnect();global.removeEventListener("keydown",escape);
+      disposed=true;mapsByCode.forEach(t=>t.dispose());observer.disconnect();global.removeEventListener("keydown",escape);
       expand(false);tools.remove();maps.forEach(t=>t.dispose());reflection?.dispose();key.shadow.map?.dispose();
     }};
   }
