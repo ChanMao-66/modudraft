@@ -3,25 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>草圖魔方 ModuDraft 廚具設計工作台</title>
+  <title>ModuDraft K3 · v66 材質與模型工作台｜草圖魔方 廚具設計工作台</title>
   <meta name="theme-color" content="#151a22">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="草圖魔方">
-  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/modudraft-192-refined.png" sizes="192x192">
   <link rel="apple-touch-icon" href="./icons/modudraft-192-refined.png">
-  <link rel="stylesheet" href="./shared/design-system.css?v=20260703-v4">
-  <link rel="stylesheet" href="./shared/product-suite.css?v=20260703-v4">
-  <link rel="stylesheet" href="./shared/help-system.css?v=20260719-overlay-zfix-v1">
-  <link rel="stylesheet" href="./shared/render-workflow.css?v=20260704-v1">
-  <link rel="stylesheet" href="./shared/kitchen-assist.css?v=20260704-v1">
-  <link rel="stylesheet" href="./shared/kitchen-mobile.css?v=20260705-estimate-v1">
-  <link rel="stylesheet" href="./shared/estimate.css?v=20260705-v1">
-  <link rel="stylesheet" href="./shared/kitchen-workflow.css?v=20260719-ui-polish-v2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="./shared/design-system.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/product-suite.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/help-system.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/render-workflow.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/kitchen-assist.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/kitchen-mobile.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/estimate.css?v=k3-v66">
+  <link rel="stylesheet" href="./shared/kitchen-workflow.css?v=k3-v66">
   <style>
     :root {
       --bg: #151a22;
@@ -1590,14 +1586,70 @@
     }
     .start-load-recovery[hidden] { display: none; }
   </style>
-  <link rel="stylesheet" href="./shared/modudraft-ui-v2.css?v=20261216-l-corner-v1">
+  <link rel="stylesheet" href="./shared/modudraft-ui-v2.css?v=k3-v66">
+<!-- Three.js r128
+The MIT License
+
+Copyright © 2010-2021 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+  <link rel="manifest" href="./manifest.webmanifest">
+<style>
+/* 五個 K3 操作入口保留在畫面上方。全螢幕放下方，避免窄螢幕截斷動作按鈕。 */
+body #threeView #k3Full{position:absolute;z-index:12;left:12px;bottom:12px;padding:8px 12px;font:600 13px system-ui;color:#244541;background:#fafaf8ed;border:1px solid #c9d2cc;border-radius:7px}
+body #threeView:is(.k2Narrow,:has(#kPanel:not([hidden])),:has(.md-retry)) #k3Full,body #threeView:has(.md-retry) #kDock,body.mobile-workbench #k4Tools,body:has(#workspace.md-expanded) #k4Tools{display:none!important}
+body #threeView #kDock button{white-space:nowrap}
+@media(max-width:850px){
+ body #threeView #kDock{box-sizing:border-box;max-width:calc(100% - 8px);width:calc(100% - 8px);gap:0;display:flex}
+ body #threeView #kDock button{flex:auto;min-width:0;min-height:40px;font:600 clamp(11px,3.3vw,14px)/1.2 system-ui;padding:4px 2px}
+ body #threeView:has(#kPanel:not([hidden])) #kDock{display:none}
+ body #threeView #kPanel{max-width:calc(100% - 20px);box-sizing:border-box}
+ body #threeView.k2Narrow #threeCanvasContainer{top:54px!important;height:calc(47% - 54px)!important}
+ body #threeView #k2Compare .studioTop{flex-wrap:wrap}
+}
+@media(max-height:490px) and (orientation:landscape){
+ body #workspace #threeView.k2Narrow #k2Pane{inset:4px 4px 4px auto;max-height:none;width:48%}
+ body #workspace #threeView.k2Narrow #threeCanvasContainer{top:0!important;width:50%!important;height:100%!important}
+ body #workspace #threeView.k2Narrow #kDock{display:none}
+}
+
+</style>
 </head>
 <body class="modudraft-ui-v2 modudraft-kitchen">
   <a class="floating-home" href="./index.html" aria-label="返回模式選擇" title="返回模式選擇">⌂</a>
-  <div id="startOverlay" class="start-overlay">
+  <style>
+#kPanel button{border:1px solid #cedbd6;border-radius:6px;background:#fff;color:#244e50;cursor:pointer}
+#kPanel{position:absolute;z-index:15;right:10px;top:10px;max-height:calc(100% - 20px);overflow:auto;background:#fafaf7f7;color:#203b40;padding:12px;border:1px solid #c1cbc7;border-radius:9px;width:min(295px,92%);font:14px/1.6 system-ui;box-shadow:0 8px 24px #10253526}
+#kPanel b{border-top:1px solid #dce2de;margin-top:8px}#kPanel button{padding:6px 9px;margin:3px 3px 0 0}
+#kPanel b{display:block;padding-top:10px;font-size:13px}
+#kPanel small{display:block;color:#465963;line-height:1.5}
+#kPanel[hidden]{display:none!important}
+#kDock{position:absolute;z-index:14;right:10px;top:10px;display:flex;gap:5px}
+#k4Tools{position:fixed;right:12px;bottom:12px;z-index:90;box-shadow:0 3px 12px #0c302433}
+@media(max-width:850px){#k4Tools{bottom:76px}#kDock{right:4px;top:6px}}
+</style>
+<button type="button" id="k4Tools" data-k4="home" title="設備圖鑑、動作實驗室與材質配色">設計資源</button>
+<div id="startOverlay" class="start-overlay">
     <section class="start-card" aria-labelledby="startTitle">
-      <span class="start-mode-badge">MODUDRAFT KITCHEN WORKFLOW</span>
-      <h1 id="startTitle">開始建立廚具配置</h1>
+      <span class="start-mode-badge">MODUDRAFT　K4 · 2026.12.18　</span>
+      <div id="k4Start"><button data-k4="atlas">設備圖鑑</button><button data-k4="lab">櫃門與設備動作實驗室</button><button data-k4="palette">材質配色</button></div><h1 id="startTitle">開始建立廚具配置</h1>
       <p>請選擇適合你的開始方式。新手可照步驟完成，熟悉廚具配置的人可直接進入精準工作台。</p>
       <p id="startLoadStatus" role="status">正在載入廚具工作台…若目前在檔案預覽中，請下載後用 Chrome 或 Edge 開啟。</p>
       <div id="startLoadRecovery" class="start-load-recovery" role="alert" hidden>
@@ -1704,10 +1756,10 @@
     <section class="toolbar" aria-label="工具列">
       <div class="tool-group project-tools">
         <div class="brand">
-          <img src="./icons/modudraft-logo-refined.png" alt="">
+          <img src="./icons/modudraft-192-refined.png" alt="">
           <div class="brand-copy">
             <strong>草圖魔方 ModuDraft</strong>
-            <span>廚具配置與工程圖工作台</span>
+            <span>K3 · v66　2026.12.19</span>
           </div>
         </div>
         <div class="wall-picker">
@@ -1834,7 +1886,89 @@
 
       <article id="threeView" class="view hidden">
         <div class="view-label">3D 預覽</div>
-        <div id="threeCanvasContainer" aria-label="3D 預覽"></div>
+        <style>
+#threeView:has(#kPanel:not([hidden])) #kDock{display:none}
+#kDock{background:#fafaf8ed;border:1px solid #d8d9d5;border-radius:9px;padding:4px;box-shadow:0 3px 16px #18292718;gap:2px;max-width:95%;overflow:auto}
+#threeView #kDock button,#k2Pane button,#k2Compare button{background:white;border:1px solid #d8deda;min-height:32px;padding:6px 10px;color:#244541;border-radius:5px;box-shadow:none;font:600 13px/1.45 system-ui;white-space:nowrap;cursor:pointer}
+#threeView #kDock button{background:transparent;border:0}
+#threeView #kDock button:hover,#k2Pane button:hover{background:#e8f3f1}
+#threeView #kDock button.on,#k2Pane button.on,#k2Pane #k2Apply{background:#226963;color:white;border-color:#226963}
+#threeView #kDock button:focus-visible,#k2Pane button:focus-visible{outline:2px solid #b56032}
+#k2Pane,#k2Compare{color:#172e35;text-align:left;font:14px/1.55 system-ui;letter-spacing:0}
+#k2Pane[hidden],#k2Pane [hidden],#k2Compare[hidden]{display:none!important}
+#k2Pane{position:absolute;z-index:16;right:10px;top:62px;max-height:calc(100% - 72px);width:min(336px,92%);border-radius:11px;background:#fcfcfa;display:flex;flex-direction:column;box-shadow:0 10px 32px #19273030;overflow:hidden}
+#k2Pane .studioTop,#k2Compare .studioTop{display:flex;align-items:center;justify-content:space-between;background:#23383e;padding:10px 14px;color:white;gap:8px}
+#k2Pane .studioTop strong{color:white;font-size:15px}
+#k2Pane .studioTop button{color:white;background:#ffffff14;border:1px solid #ffffff29;padding:3px 9px}
+#k2Scroll{padding:10px 14px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#k2Pane .studioRow,#k2Compare .studioRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#k2Pane h4{font:700 13px/1.5 system-ui;margin:11px 0 6px;color:#30464b}
+#k2Pane select{width:100%;min-width:0;border:1px solid #cdd7d3;border-radius:5px;height:34px;color:#233e42;background:white;padding:4px 8px;font:13px system-ui;margin:3px 0}
+#k2Pane .k2grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#k2Pane .k2grid button{padding:3px;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:center;font-size:12px;white-space:normal}
+#k2Pane .k2grid button.on{background:#e6f4f1;box-shadow:inset 0 0 0 1px #226963;color:#164942}
+#k2Pane .k2grid img{width:100%;height:51px;object-fit:cover;border-radius:3px;margin-bottom:3px}
+#k2Pane .k2grid span{display:flex;height:20px;gap:1px;margin-bottom:3px}
+#k2Pane .k2grid i{background-size:cover;flex:1}
+#k2Pane .studioFoot{border-top:1px solid #dee3df;padding:10px 14px;background:#f3f5f2}
+#k2Pane small{font:12px/1.55 system-ui;color:#496065;display:block;margin:3px 0 7px}
+#k2Pane #k2Apply{flex:1}#k2Pane .studioRow select{flex:1}
+#k2Pane input[type=range],#k2Compare input[type=range]{width:100%;padding:0;accent-color:#236f64;cursor:ew-resize}
+#k2Compare{position:absolute;inset:0;background:#eeeae5;z-index:19;overflow:hidden}
+#k2Compare img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none}
+#k2Compare .studioTop{position:absolute;inset:0 0 auto;flex-wrap:wrap;background:#192f36e6}
+#k2RangeBox{position:absolute;bottom:12px;left:10%;width:80%;background:#fffffff2;padding:4px 15px;border-radius:8px}
+#k2Line{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 5px #1128}
+#k2Compare .studioTop button.on{background:#cce9e3}
+#k2Compare input,#k2Pane input{min-height:26px}
+#k2Explode{padding:12px 14px}
+#k2Explode p{color:#355657;font-size:13px;margin:4px 0}
+#threeView.k2Narrow #threeCanvasContainer{width:calc(100% - 350px)!important}
+#threeView.k2Narrow{background:#e6e7e3}
+@media(max-width:850px){
+#threeView #kDock{left:4px;right:4px;top:4px;margin:auto;justify-content:space-between;width:max-content}
+#threeView #kDock button{font-size:12px;padding:4px 6px}
+#threeView .view-label{display:none}
+#k2Pane{top:auto;inset:auto 4px 4px;width:auto;max-height:53%;border-radius:10px}
+#threeView.k2Narrow #threeCanvasContainer{width:100%!important;height:47%!important}
+#k2Pane .studioTop,#k2Pane .studioFoot{padding:5px 10px}
+#k2Pane #k2Scroll{padding:5px 10px}
+#k2Pane .k2grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#k2Compare .studioTop{font-size:12px;gap:4px}
+#k2Compare .studioTop button{font-size:12px;padding:4px 6px}
+}
+#k2Pane #k2Sets{max-height:132px;overflow:auto;scrollbar-width:thin;grid-auto-rows:minmax(52px,auto)}
+#k2Pane #k2Search{width:100%;font-size:14px;border:1px solid #cdd7d3;padding:6px 10px;height:34px;box-sizing:border-box;border-radius:5px;background:white;color:#17443c}
+#k2Pane .k2grid button{font-size:11px;line-height:1.32;justify-content:flex-start;overflow-wrap:anywhere}
+#k2Pane .k2grid button[hidden]{display:none!important}
+#k2Pane .k2grid span{width:100%;flex-shrink:0}
+#k2Pane #k2Sets button.on{box-shadow:inset 0 0 0 2px #158074}
+@media(max-width:850px){#k2Pane #k2Sets{max-height:110px}}
+</style>
+<button id="k3Full" type="button" aria-pressed="false">全螢幕</button><div id="kDock">
+<button id="k2Open">材質型錄</button><button id="k2Inside">整排內部</button><button id="k2Break">拆解</button><button id="k2Diff">光影對照</button><button id="kToggle">3D 動作</button>
+</div>
+<section id="k2Pane" hidden aria-label="材質與模型">
+<div class="studioTop"><strong id="k2Title">材質型錄</strong><button id="k2X" aria-label="關閉面板">關閉 ×</button></div>
+<div id="k2Scroll">
+<div class="studioRow"><button id="k2Display">展示</button><button id="k2White">白模</button><button id="k2Edges">工程線</button></div>
+<h4 id="k2RecipeLabel">整案配色 · 100 套</h4><select id="k2Family" aria-label="色系篩選"></select><div id="k2Sets" class="k2grid"></div>
+<h4>要替換哪裡？</h4>
+<div class="studioRow"><select id="k2Role" aria-label="材質部位"></select><select id="k2Scope" aria-label="套用範圍"><option value="all">全部牆面</option><option value="row">指定牆面</option><option value="cab">指定櫃體</option><option value="leaf">單片門板</option></select></div>
+<select id="k2Wall" aria-label="牆面"></select><select id="k2Cab" aria-label="櫃體"></select><select id="k2Leaf" aria-label="門片"></select>
+<div class="studioRow"><select id="k2Filter" aria-label="材質分類"></select><button id="k2Inherit">還原繼承</button></div>
+<input id="k2Search" type="search" placeholder="找材質名稱或編號" aria-label="搜尋材質"><small id="k2Count"></small><div id="k2Mats"  class="k2grid"></div>
+</div>
+<div class="studioFoot" id="k2Foot"><small id="k2Note" aria-live="polite"></small><div class="studioRow"><button id="k2Cancel">取消</button><button id="k2Apply">套用材質</button></div></div>
+<div id="k2Explode" hidden><select id="k2Chosen" aria-label="拆解櫃體"></select><p id="k2Pieces"></p><h4>拆解程度　<output id="k2Pct">65%</output></h4><input type="range" id="k2Amt" min="0" max="100" value="65" aria-label="拆解程度"><small>拖曳模型可轉動視角。拆解位移只用來辨認板件，尺寸以組裝圖為準。</small><div class="studioRow"><button data-k4="lab">動作實驗室</button><button id="k2Assemble">返回全景</button></div></div>
+</section>
+<section id="k2Compare" hidden><img id="k2After" alt="改善後"><img id="k2Before" alt="原版"><div id="k2Line"></div>
+<div class="studioTop"><strong>左側原版　／　右側改善</strong><div class="studioRow"><button id="k2Shadow">僅校正陰影</button><button id="k2Full">光影與材質</button><button id="k2Quit">返回 ×</button></div></div>
+<div id="k2RangeBox"><input type="range" min="0" max="100" value="50" id="k2Range" aria-label="原版與改善後分隔線"></div></section>
+
+
+<div id="kPanel" hidden><button id="kHide">收起 ×</button><button id="kShut">全部收合</button><button id="kToe">顯示調整腳</button><small id="kInfo">雙擊門板或使用下方按鈕。機型及行程為示意。</small><div id="kOps"></div></div>
+<div id="threeCanvasContainer" aria-label="3D 預覽"></div>
       </article>
     </section>
 
@@ -2030,9 +2164,9 @@
         </label>
         <fieldset id="editBlindCornerFields" class="corner-structure-panel hidden" data-mobile-edit-tab="advanced">
           <legend>盲角轉角結構</legend>
-          <p>總寬由 560 / 20 / 20 / 400 四段相加；雙 20 板分別負責相鄰門板對位與鉸鏈安裝。</p>
+          <p>L 型自動配置依同層鄰櫃含門深、鉸鏈板和正面門寬計算。另一面只留桶身深。舊案如另有對應板，請逐案核對。</p>
           <div class="corner-structure-grid">
-            <label>轉角方向<select id="editCornerHanding"><option value="left">左盲角（560 在左）</option><option value="right">右盲角（560 在右）</option></select></label>
+            <label>轉角方向<select id="editCornerHanding"><option value="left">左盲角（盲區在左）</option><option value="right">右盲角（盲區在右）</option></select></label>
             <label>另一側櫃深對應<input id="editAdjacentDepthRef" type="number" min="300" max="900" step="10" inputmode="numeric"><span>mm</span></label>
             <label>相鄰門板對應板<input id="editAdjacentDoorPanelWidth" type="number" min="0" max="200" step="1" inputmode="numeric"><span>mm</span></label>
             <label>鉸鏈安裝板<input id="editHingePanelWidth" type="number" min="0" max="200" step="1" inputmode="numeric"><span>mm</span></label>
@@ -2066,7 +2200,9 @@
             <option value="bar">G 型／明把手</option>
           </select>
         </label>
-        <label id="editSideTreatmentField" class="hidden" data-mobile-edit-tab="advanced">
+        <label data-mobile-edit-tab="advanced">3D 預覽配件（一般下櫃／電器櫃）
+<select id="kModel"><option value="auto">依名稱辨識，預留位不裝機</option><option value="off">沿用櫃面</option><option value="pull">側拉籃 · 寬 150 起</option><option value="washer">洗碗機 · 450 或 600</option></select><small>只示範動作，不改估價。請核對設備的安裝尺寸。</small></label>
+<label id="editSideTreatmentField" class="hidden" data-mobile-edit-tab="advanced">
           側邊處理
           <select id="editSideTreatment">
             <option value="wall-filler">靠牆補邊（90° 約 20 mm，斜牆可加寬）</option>
@@ -2081,6 +2217,15 @@
             <option value="topmount">上裝式</option>
           </select>
         </label>
+        <label id="tapField" class="hidden" data-mobile-edit-tab="advanced">
+          水龍頭位置（面向此櫃）
+          <select id="tapSide">
+            <option value="auto">自動 · 避開同牆爐台，無爐台靠右</option>
+            <option value="left">靠左 · 出水朝右前方</option>
+            <option value="right">靠右 · 出水朝左前方</option>
+          </select>
+          <small style="font-weight:400;color:#576675">只調整這座櫃的龍頭。孔位為示意，施工前請核實。</small>
+        </label>
         <fieldset id="editSinkSpecFields" class="corner-structure-panel hidden" data-mobile-edit-tab="advanced">
           <legend>水槽尺寸</legend>
           <p>預設依櫃體寬度自動使用常見外徑 600-750 × 430-450 mm，槽深 180-220 mm；需要時可在這裡覆寫。</p>
@@ -2092,12 +2237,7 @@
         </fieldset>
         <label data-mobile-edit-tab="advanced">
           門片材質
-          <select id="editMaterialId">
-            <option value="door-mist-white">霧面暖白</option>
-            <option value="door-cream">奶油米</option>
-            <option value="body-oak">淺橡木</option>
-            <option value="body-walnut">煙燻胡桃</option>
-          </select>
+          <select id="editMaterialId"><option value="md-k3-d07">棉白</option><option value="md-k3-d09">雲朵白</option><option value="md-k3-d42">銀灰</option><option value="md-k3-d41">灰紫</option><option value="md-k3-d45">鐵灰</option><option value="md-k3-d46">煙黑</option><option value="md-k3-d10">蛋殼白</option><option value="md-k3-d08">象牙白</option><option value="md-k3-d24">奶黃</option><option value="md-k3-d11">燕麥</option><option value="md-k3-d25">亞麻綠</option><option value="md-k3-d43">淺岩灰</option><option value="md-k3-d12">淺卡其</option><option value="md-k3-d13">拿鐵</option><option value="md-k3-d44">暖石灰</option><option value="md-k3-d15">核桃棕</option><option value="md-k3-w07">雪橡</option><option value="md-k3-w08">白樺</option><option value="md-k3-w09">原色梣木</option><option value="md-k3-w10">米橡</option><option value="md-k3-w11">竹黃</option><option value="md-k3-w13">山毛櫸</option><option value="md-k3-w20">灰橡</option><option value="md-k3-w14">蜜橡</option><option value="md-k3-w12">直紋柚木</option><option value="md-k3-w19">煙橡</option><option value="md-k3-w15">赤榆</option><option value="md-k3-w21">漂流木</option><option value="md-k3-w24">焦糖木</option><option value="md-k3-w16">櫻桃木</option><option value="md-k3-w18">古銅柚</option><option value="md-k3-w17">赤胡桃</option><option value="md-k3-w23">摩卡木</option><option value="md-k3-w25">炭灰木</option><option value="md-k3-w22">黑胡桃</option><option value="md-k3-w26">墨木</option><option value="md-k3-d17">霧藕粉</option><option value="md-k3-d18">磚粉</option><option value="md-k3-d19">赤陶</option><option value="md-k3-d20">栗紅</option><option value="md-k3-d21">酒紅</option><option value="md-k3-d16">巧克力</option><option value="md-k3-d22">蜜杏</option><option value="md-k3-d14">烤杏仁</option><option value="md-k3-d23">赭黃</option><option value="md-k3-d28">嫩芽</option><option value="md-k3-d29">鼠尾草</option><option value="md-k3-d26">橄欖</option><option value="md-k3-d30">灰綠</option><option value="md-k3-d27">苔綠</option><option value="md-k3-d31">南洋杉</option><option value="md-k3-d32">水青</option><option value="md-k3-d35">霧藍</option><option value="md-k3-d36">灰藍</option><option value="md-k3-d33">藍綠</option><option value="md-k3-d37">牛仔藍</option><option value="md-k3-d34">湖藍</option><option value="md-k3-d39">靛青</option><option value="md-k3-d38">海軍藍</option><option value="md-k3-d40">薰衣草</option><option value="">沿用配色</option><option value="door-mist-white">霧面暖白</option><option value="door-cream">奶油米</option><option value="md-study-d03">霧茶灰</option><option value="md-study-d04">夜松綠</option><option value="md-study-d05">深海藍</option><option value="md-study-d06">奶霜緞白</option><option value="body-oak">淺橡木</option><option value="body-walnut">煙燻胡桃</option><option value="md-study-w03">白蠟木</option><option value="md-study-w04">蜜糖柚木</option><option value="md-study-w05">烘焙胡桃</option><option value="md-study-w06">炭化橡木</option></select>
         </label>
         <label data-mobile-edit-tab="advanced">
           備註
@@ -2117,48 +2257,44 @@
     </section>
   </div>
 
-  <div id="installModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-    <section class="modal-content install-content">
-      <h2 id="installTitle">分享</h2>
-      <div class="install-mark">
-        <img src="./icons/modudraft-192-refined.png" alt="">
-        <div>
-          <strong>草圖魔方 ModuDraft</strong>
-          <span>分享軟體入口，或分享目前廚具配置給對方繼續編輯</span>
-        </div>
-      </div>
-      <p id="installStatus" class="install-status">請選擇要分享軟體本身，或分享目前專案。</p>
-      <div class="mobile-access">
-        <img id="softwareShareQr" src="./icons/mobile-access-qr.png" alt="分享草圖魔方軟體的 QR Code">
-        <div class="mobile-access-copy">
-          <strong>分享軟體</strong>
-          <p>適合傳給第一次使用的人。對方打開後可自行新建廚具或系統櫃專案。</p>
-          <code id="softwareShareUrl" class="mobile-url">https://chanmao-66.github.io/modudraft/</code>
-          <div class="mobile-access-actions">
-            <button type="button" id="copySoftwareUrlBtn">複製軟體網址</button>
-          </div>
-        </div>
-      </div>
-      <div class="mobile-access project-share-card">
-        <img id="projectShareQr" src="./icons/mobile-access-qr.png" alt="分享目前專案的 QR Code">
-        <div class="mobile-access-copy">
-          <strong>分享目前專案</strong>
-          <p>連結會包含目前牆面、櫃體、材質與視圖資料。對方開啟後會得到可編輯副本。</p>
-          <code id="mobileAccessUrl" class="mobile-url">https://chanmao-66.github.io/modudraft/</code>
-          <div class="mobile-access-actions">
-            <button type="button" id="copyMobileUrlBtn">複製專案連結</button>
-            <button type="button" id="copyProjectJsonBtn">複製 JSON 備份</button>
-          </div>
-        </div>
-      </div>
-      <p class="install-note">目前分享專案是可編輯副本，不是即時多人同步；未來接後端後可升級為真正共同協作。</p>
-      <div class="modal-actions">
-        <button type="button" class="muted-button" id="closeInstallBtn">關閉</button>
-        <button type="button" class="primary" id="installNowBtn">系統分享專案</button>
-      </div>
-    </section>
-  </div>
-
+<style>
+#mdSend{background:#f6f7f4;color:#193330;box-sizing:border-box;width:min(660px,96vw);max-height:92dvh;border:0;border-radius:14px;padding:0;box-shadow:0 16px 70px #15222240;text-align:left;font:14px/1.55 system-ui;overflow:auto;overscroll-behavior:contain;margin:auto}
+#mdSend:not([open]),#mdSend [hidden]{display:none!important}#mdSend::backdrop{background:#15231f66}
+#mdSend header{background:#213739;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:15px 19px;position:sticky;top:0;z-index:1}
+#mdSend strong{font-size:16px}#mdSend small{font:13px/1.5 system-ui;color:#566860;display:block}
+#mdSend .scCard{border:1px solid #dce3de;background:white;border-radius:9px;padding:12px 14px;margin:10px 14px}
+#mdSend .scRow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#mdSend .scGroup{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#mdSend :is(button,select,textarea){min-height:36px;width:auto;height:auto;padding:6px 11px;white-space:normal;background:#fff;color:#225c55;border:1px solid #c8d5d0;border-radius:6px;box-shadow:none;font:600 14px/1.5 system-ui;cursor:pointer}
+#mdSend button:disabled{opacity:.52;cursor:default}#mdSend button:hover{background:#e3f2ec}
+#mdSend .scMain{background:#216860;color:white;border-color:#216860}
+#mdSend #scUrl{width:100%;display:block;box-sizing:border-box;height:60px;margin:10px 0;resize:vertical;font:12px/1.45 monospace;word-break:break-all;cursor:text;background:#f5f7f4}
+#mdSend #scMsg{background:#e1eeea;padding:10px 20px;color:#234c43;position:sticky;bottom:0}
+#mdSend summary{cursor:pointer;font-weight:650}#mdSend #scInput{display:block;box-sizing:border-box;width:100%;margin:8px 0;font-weight:400;cursor:text}
+#mdSend canvas{width:min(100%,450px);height:auto;display:block;margin:10px auto 0;image-rendering:pixelated}
+#mdSend #scInfo{margin:6px 0 0;color:#815228}
+#mdSend .scOff{color:#6f7068;background:#f2f2ef;border-radius:5px;padding:4px 9px}
+#mdSend .scCard b{color:#1b3e39}#mdSend header span{color:#c9ded9;font-size:12px}
+@media(max-width:540px){#mdSend .scCard{padding:10px;margin:8px}#mdSend :is(button,select){min-height:42px}#mdSend header{padding:10px}}
+</style>
+<dialog id="mdSend" aria-labelledby="scHead">
+<header><div><strong id="scHead">分享與備份</strong>　<span id="scKind"></span></div><button id="scClose">關閉 ×</button></header>
+<div class="scCard"><div class="scRow"><b>獨立專案連結</b><select id="scMode" aria-label="分享格式"><option value="g2">精簡版 g2</option><option value="g1">舊版 g1</option></select></div>
+<small id="scInfo"></small><textarea id="scUrl" aria-label="專案連結" readonly></textarea>
+<div class="scRow"><small id="scLen"></small><div class="scGroup"><button id="scNative">系統分享</button><button class="scMain" id="scCopy">複製連結</button></div></div>
+<small>持有連結的人可以讀取內容。完整副本包含估價與備註，傳送前請檢查。</small></div>
+<div class="scCard scRow"><div><b>雲端短連結</b><small>未連接雲端，請使用上方獨立連結。</small></div><span class="scOff">尚未設定</span></div>
+<div class="scCard scRow"><div><b>JSON 專案備份</b><small>保留完整資料，適合跨裝置或大型專案。</small></div><div class="scGroup"><button id="scJson">複製 JSON</button><button id="scSave">下載檔案</button></div></div>
+<div class="scCard scRow"><div><b>分享軟體入口</b><small>公開首頁，不含此案。</small></div><button id="scHome">複製首頁網址</button></div>
+<details id="scQR" class="scCard"><summary>QR Code 分享　·　本機產生</summary><div class="scRow"><select id="scTarget" aria-label="QR 內容"><option value="project">目前分享內容</option><option value="home">軟體入口</option></select><button disabled id="scPng">下載 PNG</button></div><canvas hidden id="scCanvas" aria-label="QR Code"></canvas><small id="scQRNote"></small></details>
+<details id="scLoad" class="scCard"><summary>收到他人的專案？貼上連結或 JSON</summary><textarea id="scInput" aria-label="貼上收到的專案"></textarea><button id="scRead">載入為新副本</button></details>
+<div role="status" id="scMsg">分享後雙方各自編輯，不會即時同步。</div>
+</dialog>
+<script src="./shared/k4/fflate.js?v=k3-v66"></script>
+<script src="./shared/k4/qrcode.js?v=k3-v66"></script>
+<script src="./shared/k4/codec.js?v=k3-v66"></script>
+<script src="./shared/k4/share.js?v=k3-v66"></script>
+<div hidden id="installModal"></div>
   <div id="exportModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
     <section class="modal-content install-content">
       <h2 id="exportTitle">匯出設計檔</h2>
@@ -2258,17 +2394,17 @@
     </section>
   </div>
 
-  <script src="./shared/modudraft-core.js?v=20261216-l-corner-v1"></script>
-  <script src="./shared/product-suite.js?v=20260703-v4"></script>
-  <script src="./shared/mobile-workbench.js?v=20260705-v1"></script>
-  <script src="./shared/help-system.js?v=20260719-overlay-zfix-v1"></script>
-  <script src="./shared/render-workflow.js?v=20260704-v1"></script>
-  <script src="./shared/kitchen-assist.js?v=20260704-v1"></script>
-  <script src="./shared/kitchen-mobile.js?v=20261215-view-v1"></script>
-  <script src="./shared/estimate.js?v=20260719-ui-polish-v2"></script>
-  <script src="./shared/kitchen-workflow.js?v=20261216-l-corner-v1"></script>
-  <script src="./shared/drafting-dimensions.js"></script>
-  <script>
+  <script src="./shared/k3/modudraft-core.js?v=k3-v66"></script>
+  <script src="./shared/k3/product-suite.js?v=k3-v66"></script>
+  <script src="./shared/mobile-workbench.js?v=k3-v66"></script>
+  <script src="./shared/help-system.js?v=k3-v66"></script>
+  <script src="./shared/k3/render-workflow.js?v=k3-v66"></script>
+  <script src="./shared/kitchen-assist.js?v=k3-v66"></script>
+  <script src="./shared/k3/controls.js?v=k3-v66"></script>
+  <script src="./shared/estimate.js?v=k3-v66"></script>
+  <script src="./shared/kitchen-workflow.js?v=k3-v66"></script>
+  <script src="./shared/drafting-dimensions.js?v=k3-v66"></script>
+  <script src="./shared/k4/swatch0.js?v=k3-v66"></script><script src="./shared/k4/swatch1.js?v=k3-v66"></script><script src="./shared/k4/swatch2.js?v=k3-v66"></script><script src="./shared/k4/swatch3.js?v=k3-v66"></script><script src="./shared/k4/swatch4.js?v=k3-v66"></script><script>
     const state = {
       walls: [],
       activeWallIndex: 0,
@@ -2278,7 +2414,7 @@
       showTopFiller: true,
       globalHandleStyle: "none",
       displayUnit: "mm",
-      renderMode: "white",
+      renderMode: "material",
       renderStyle: "nordic",
       view: {
         floor: true,
@@ -2338,6 +2474,26 @@
       sidePanelThickness: kitchenDimensions.sidePanelThickness || 20,
       doorThickness: kitchenDimensions.doorThickness || 20
     };
+
+    function migrateKitchenDepthSizes(sourceSizes, workflowConfig) {
+      const source = sourceSizes || {};
+      const version = Number(workflowConfig?.workflowVersion) || 0;
+      if (version < 4) {
+        // 舊版曾將吊櫃含門 370、檯面 580 寫入桶身/檯面欄位；只針對舊版本修正，避免覆蓋新版自訂深度。
+        if (Number(source.upperDepth) === 370) sizes.upperDepth = kitchenDimensions.upperDepth || 350;
+        if (Number(source.lowerDepth) === 580) sizes.lowerDepth = kitchenDimensions.lowerDepth || 560;
+      }
+      // 匯入的舊檯面值可能只有含門深度。先轉回數字，避免 JSON 字串在側視圖被串接。
+      sizes.lowerDepth = Number(sizes.lowerDepth) || kitchenDimensions.lowerDepth || 560;
+      sizes.upperDepth = Number(sizes.upperDepth) || kitchenDimensions.upperDepth || 350;
+      sizes.doorThickness = Number(sizes.doorThickness) || kitchenDimensions.doorThickness || 20;
+      normalizeKitchenDepthSizes();
+    }
+
+    // 新建、匯入與重畫共用同一公式，讓詳圖、3D、DAE 和下次存檔都包含外伸。
+    function normalizeKitchenDepthSizes() {
+      sizes.counterDepth = window.MODUDRAFTKitchenWorkflow.counterDepthFor(sizes.lowerDepth, sizes.doorThickness);
+    }
 
     const el = {
       startOverlay: document.getElementById("startOverlay"),
@@ -2732,26 +2888,14 @@
       return core?.cleanData ? core.cleanData(compact) : compact;
     }
 
-    function currentProjectShareUrl() {
-      if (!hasShareableProject()) return "";
-      const cleanProject = compactKitchenShareProject();
-      const payload = encodeSharePayload({ schema: "modudraft-kitchen-share-v1", project: cleanProject });
-      return `${currentMobileAccessUrl()}#mdk=${payload}`;
+    // 舊站仍認得 g1。保留原精簡資料結構，不將估價誤稱為可還原。
+    async function legacyKitchenUrl(){
+      const raw=JSON.stringify({schema:'modudraft-kitchen-share-v2',compression:'gzip',project:compactKitchenShareProject()})
+      return currentMobileAccessUrl()+'#mdk=g1.'+bytesToBase64Url(fflate.gzipSync(new TextEncoder().encode(raw),{level:9,mtime:0}))
     }
-
-    async function currentProjectShareUrlAsync() {
-      if (!hasShareableProject()) return "";
-      const cleanProject = compactKitchenShareProject();
-      const shareData = { schema: "modudraft-kitchen-share-v2", compression: "gzip", project: cleanProject };
-      const json = JSON.stringify(shareData);
-      const compressed = await gzipCompressText(json);
-      if (!compressed) return currentProjectShareUrl();
-      const gzipPayload = `g1.${bytesToBase64Url(compressed)}`;
-      const legacyPayload = encodeSharePayload(shareData);
-      const payload = gzipPayload.length < legacyPayload.length ? gzipPayload : legacyPayload;
-      return `${currentMobileAccessUrl()}#mdk=${payload}`;
+    async function currentProjectShareUrlAsync(){
+      return hasShareableProject() ? (location.protocol==='file:'?'':currentMobileAccessUrl())+'#mdk='+ShareCodec.encode(kitchenProjectSnapshot()) : ''
     }
-
     async function projectFromSharedText(rawText) {
       const text = String(rawText || "").trim();
       if (!text) throw new Error("請貼上分享連結或 JSON 專案檔");
@@ -2773,6 +2917,7 @@
         const match = text.match(/(?:^|[#?&])mdk=([^&]+)/);
         payload = match ? match[1] : "";
       }
+      if(!payload&&/^g[12]\./.test(text))payload=text;
       if (!payload && /^[A-Za-z0-9_-]{80,}$/.test(text)) payload = text;
       if (!payload) throw new Error("找不到分享專案資料");
 
@@ -2785,9 +2930,10 @@
 
     async function decodeSharePayloadAsync(payload) {
       const value = String(payload || "");
-      if (value.startsWith("g1.")) {
-        const json = await gzipDecompressText(base64UrlToBytes(value.slice(3)));
-        return JSON.parse(json);
+      if(/^g[12]\./.test(value)){
+        const raw=ShareCodec.decode(value)
+        if(raw.type!=='kitchen'||raw.schemaVersion>MODUDRAFTCore.SCHEMA_VERSION)throw Error('請切換對應工作台或使用最新版。')
+        return raw
       }
       return decodeSharePayload(value);
     }
@@ -2795,9 +2941,11 @@
     async function sharedProjectFromLocationHash() {
       if (!location.hash || !location.hash.includes("mdk=")) return null;
       try {
-        return await projectFromSharedText(location.href);
+        const p=await projectFromSharedText(location.href)
+        if(p.type!=='kitchen')throw Error('請改用系統櫃工作台')
+        return ShareCodec.fork(p)
       } catch (error) {
-        console.warn("Unable to load shared project", error);
+        setStartShareStatus('分享資料不完整或工作台不符，請改用 JSON。',true);
         return null;
       }
     }
@@ -2806,25 +2954,6 @@
       if (!el.startShareStatus) return;
       el.startShareStatus.textContent = message;
       el.startShareStatus.classList.toggle("error", Boolean(isError));
-    }
-
-    function setShareQrImage(image, url, label) {
-      if (!image) return;
-      if (!url) {
-        image.src = "./icons/mobile-access-qr.png";
-        image.alt = label || "草圖魔方 QR Code";
-        return;
-      }
-      image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=12&data=${encodeURIComponent(url)}`;
-      image.alt = label || "草圖魔方 QR Code";
-      image.title = url.length > 2200 ? "連結較長，若 QR 無法辨識請改用複製連結或 JSON 備份。" : url;
-    }
-
-    function projectShareLengthHint(url) {
-      if (!url) return "";
-      if (url.length > 2600) return "連結已壓縮但仍偏長；若 QR 或通訊軟體無法辨識，請改用 JSON 備份。";
-      if (url.length > 1600) return "連結已壓縮；部分通訊軟體可能會截斷，建議同步保留 JSON 備份。";
-      return "連結已使用精簡壓縮格式，適合複製或掃描 QR 開啟。";
     }
 
     async function copyTextToClipboard(text) {
@@ -2954,6 +3083,7 @@
 
     function captureKitchenHistoryState() {
       return {
+        palette:cleanClone(state.materialPalette||null),mode:state.renderMode,style:state.projectStyle||null,styleId:state.renderStyle,
         walls: cleanClone(state.walls),
         sizes: { ...sizes },
         workflowConfig: cleanClone(state.workflowConfig),
@@ -2965,6 +3095,8 @@
 
     function restoreKitchenHistoryState(snapshot) {
       if (!snapshot?.walls?.length) return;
+      studioClose()
+      state.materialPalette=snapshot.palette;state.renderMode=snapshot.mode;state.projectStyle=snapshot.style;state.renderStyle=snapshot.styleId
       Object.assign(sizes, snapshot.sizes || {});
       state.workflowConfig = snapshot.workflowConfig || null;
       state.walls = cleanClone(snapshot.walls).map(restoreKitchenWall);
@@ -3448,7 +3580,60 @@
       return null;
     }
 
+    // 模型使用櫃體局部座標，Y 朝上，Z 指向操作者。龍頭頭部與把手左右相反，避免出水落在盆外。
+// 不用整組負縮放，以免匯出時法線反向。分解量只在展示圖生效，試用版一律為 0。
+function modelTap(T,side,expanded=0,studio=false) {
+ const root=new T.Group(),sign=side==='left'?-1:1;
+ const steel=new T.MeshStandardMaterial({color:0xd6dbdd,roughness:.23,metalness:studio?.92:.44});
+ const satin=new T.MeshStandardMaterial({color:0xaab0b4,roughness:.37,metalness:studio?.86:.38});
+ const gasket=new T.MeshStandardMaterial({color:0x212526,roughness:.53});
+ function part(p,g,m,x,y,z,name){
+  const a=new T.Mesh(g,m);a.position.set(x,y,z);a.name=name;a.castShadow=true;a.receiveShadow=true;a.userData.equipment='faucet';p.add(a);return a
+ }
+ const round=(p,r,h,x,y,z,m,n,t=r)=>part(p,new T.CylinderGeometry(t,r,h,40),m,x,y,z,n)
+ const e=expanded;
+ round(root,29,3,0,1.5,0,gasket,'seal')
+ round(root,30,6,0,6,0,steel,'escutcheon',29)
+ round(root,27,5,0,11,0,satin,'base',24)
+ const body=new T.Group();root.add(body);body.position.y=35*e
+ round(body,23,124,0,75,0,steel,'mixer',22)
+ round(body,21.5,2,0,138,0,gasket,'pivot-gasket')
+ round(body,22,15,0,146,0,satin,'pivot',19)
+ round(body,18,10,0,158,0,steel,'collar',14)
+ for(let [x,r,h,m,n] of [[24,18,19,steel,'cartridge'],[34,16,2,gasket,'seal'],[42+e*36,18,14,satin,'handle']])
+ round(body,r,h,sign*x,84,0,m,n).rotation.z=Math.PI/2
+ const stem=round(body,5,73,sign*(43+e*36),131,9,steel,'lever',4);stem.rotation.x=.19
+ const arch=new T.Group();root.add(arch);arch.position.y=100*e
+ // 只旋轉出水臂，閥體仍與櫃面平行。210 mm 的伸距為造型示意。
+ arch.rotation.y=-sign*Math.PI/4
+ const v=T.Vector3,path=new T.CurvePath()
+ path.add(new T.LineCurve3(new v(0,161,0),new v(0,273,0)))
+ path.add(new T.CubicBezierCurve3(new v(0,273,0),new v(0,414,0),new v(0,414,210),new v(0,273,210)))
+ path.add(new T.LineCurve3(new v(0,273,210),new v(0,264,210)))
+ part(arch,new T.TubeGeometry(path,80,13,24,false),steel,0,0,0,'gooseneck')
+ round(arch,15,8,0,265,210,satin,'dock')
+ const head=new T.Group();arch.add(head);head.position.set(0,-60*e,210)
+ round(head,13,3,0,260,0,gasket,'joint')
+ round(head,17,64,0,227,0,steel,'pull-out',14)
+ round(head,17,5,0,193,0,satin,'nozzle')
+ round(head,14,2,0,190,0,gasket,'aerator')
+ for(let i=0;i<13;i++)round(head,1,2,10*Math.sin(i*2*Math.PI/13),188.8,10*Math.cos(i*2*Math.PI/13),satin,'jet')
+ part(head,new T.SphereGeometry(5,16,12),gasket,0,227,15,'selector').scale.set(1,2.6,.5)
+ root.userData={equipment:'faucet',side,angleDegrees:45};return root
+}
+
+    // 座標先依單一櫃的正面決定。3D 再由原有牆群組旋轉，避免 L 型第二面牆重複鏡射。
+    function tapLayout(wall, cabinet) {
+      const spec=sinkSpecForCabinet(cabinet), side=faucetSideForSink(wall,cabinet);
+      const sign=side==="left"?-1:1;
+      // 一般櫃寬沿用 22%/78%。遇特寬櫃，限制在盆緣內，避免噴頭越界。
+      const offset=Math.min(.28*cabinet.width,spec.length/2-40);
+      const land=(sizes.counterDepth-spec.depth)/2;
+      return {side,sign,localX:cabinet.width/2+sign*offset,z:land/2,land,reach:210/Math.sqrt(2)};
+    }
     function faucetSideForSink(wall, sinkCabinet) {
+      // 僅自動模式讀取爐台。手動指定後，即使爐台或相機移動也維持原方向。
+      if (["left","right"].includes(sinkCabinet?.faucetSide)) return sinkCabinet.faucetSide;
       if (!wall || !sinkCabinet) return "right";
       const sinkCenter = sinkCabinet.x + sinkCabinet.width / 2;
       const nearestStove = wall.cabinets
@@ -3550,10 +3735,12 @@
         : "undermount";
       if (cabinet.purpose === "sink") {
         const sinkSpec = sinkSpecForCabinet(cabinet);
+        if (!["left","right"].includes(cabinet.faucetSide)) cabinet.faucetSide="auto";
         cabinet.sinkOuterLength = clampNumber(cabinet.sinkOuterLength, 0, kitchenSinkRules.outerLengthMax || 750, sinkSpec.length);
         cabinet.sinkOuterDepth = clampNumber(cabinet.sinkOuterDepth, 0, kitchenSinkRules.outerDepthMax || 450, sinkSpec.depth);
         cabinet.sinkBowlDepth = clampNumber(cabinet.sinkBowlDepth, 0, kitchenSinkRules.bowlDepthMax || 220, sinkSpec.bowlDepth);
       } else {
+        delete cabinet.faucetSide;
         delete cabinet.sinkOuterLength;
         delete cabinet.sinkOuterDepth;
         delete cabinet.sinkBowlDepth;
@@ -3596,6 +3783,7 @@
         priceRuleId: item.priceRuleId || "",
         hasCountertop: item.hasCountertop !== false,
         hasToeKick: item.hasToeKick !== false,
+        kModel:item.kModel, faucetSide: item.faucetSide,
         sinkOuterLength: item.sinkOuterLength,
         sinkOuterDepth: item.sinkOuterDepth,
         sinkBowlDepth: item.sinkBowlDepth,
@@ -3658,7 +3846,7 @@
     }
 
     function cabinetPhysicalDepth(cabinet) {
-      // 占位直接記完成深，其餘櫃體的輸入深度是桶身，成品再加門片。
+      // 占位只記桶身深，其餘櫃體的輸入深度是桶身，成品再加門片。
       return cabinetDepth(cabinet) + (isCornerReserve(cabinet) ? 0 : sizes.doorThickness);
     }
 
@@ -3913,16 +4101,15 @@
           if (!reserve) continue;
           const neighbor = other.cabinets.find((item) => item.type === corner.type && !isCornerReserve(item) && !isKitchenLayoutGap(item) && item.purpose !== "filler");
           const adjacentDepth = neighbor ? cabinetPhysicalDepth(neighbor) : corner.adjacentCabinetDepthRef;
-          // 盲區沿著實體櫃所在牆扣對側深度；另一面牆的占位則跟著實體角櫃完成深，兩個方向各自更新。
+          // 盲區沿著實體櫃所在牆扣對側深度；另一面牆的占位則跟著實體角櫃桶身深，兩個方向各自更新。
           corner.cornerHanding = owner.cornerSide;
           corner.adjacentCabinetDepthRef = adjacentDepth;
           corner.width = adjacentDepth + corner.adjacentDoorReferencePanelWidth + corner.hingeMountPanelWidth + corner.frontDoorWidth;
           corner.totalWidth = corner.width;
-          // 轉角預留依該層的標準含門深固定：下櫃 560+20=580、吊櫃 350+20=370。
-          // 不用牆面剩餘寬度補大預留，短牆超出或不足交由尺寸檢核提示。
-          const layerDepth = corner.type === "lower" ? sizes.lowerDepth : sizes.upperDepth;
-          reserve.width = layerDepth + sizes.doorThickness;
-          reserve.customDepth = layerDepth;
+          // 在相交牆只扣同層盲角櫃的桶身，避免重畫時重新加上門厚。
+          // 這裡也跟隨個別角櫃自訂的深度，檯面外伸不占排長。
+          reserve.width = cabinetDepth(corner);
+          reserve.customDepth = reserve.width;
         }
       }
       for (const wall of walls) {
@@ -4262,6 +4449,7 @@
     }
 
     function applyViewState(nextView) {
+      if(S2.inspect||S2.edit||!st("Compare").hidden)studioClose();
       const mode = kitchenViewMode(nextView);
       state.view = {
         floor: mode === "floor" || mode === "overview",
@@ -5075,6 +5263,7 @@
     }
 
     function renderAll() {
+      normalizeKitchenDepthSizes();
       calculatePositions();
       syncWallInputs();
       if (activeWall()) syncDraftingControls(activeWall());
@@ -5655,6 +5844,16 @@
       // 俯視時兩層輪廓會重疊。名稱只寫在目前編輯層，兩層尺寸仍各自在上、下方。
       for (const [cabinet, box] of boxes) {
         if (cabinet.type !== options.layer || isKitchenLayoutGap(cabinet)) continue;
+        // 平面圖以圓點表示底座，短線伸向盆內。牆線在圖的下側，向前的深度須減去。
+        if(cabinet.purpose==="sink" && cabinet.type==="lower"){
+          const t=tapLayout(wall,cabinet),x=box.x+t.localX*baseScale,y=wallY-t.z*baseScale;
+          context.save();context.strokeStyle="#2c6c63";context.lineWidth=1.65;context.fillStyle="#fff";
+          if(t.land>=60){
+            context.beginPath();context.moveTo(x,y);context.lineTo(x-t.sign*t.reach*baseScale,y-t.reach*baseScale);context.stroke();
+            context.beginPath();context.arc(x,y,Math.max(2.3,30*baseScale),0,Math.PI*2);context.fill();context.stroke();
+          }else{context.fillStyle="#a03120";context.fillText("龍頭空間不足",box.x+3,wallY-3)}
+          context.restore();
+        }
         if (isCornerReserve(cabinet)) drawCornerReserveLabel(context, box);
         else if (box.width > 36 && box.height > 20) drawCabinetLabel(context, cabinet.name, box.x, box.y, box.width, box.height);
       }
@@ -6262,9 +6461,9 @@
         context.fillRect(plateX, box.y - 4, plateWidth, Math.max(5, counterH * 0.48));
         context.strokeRect(plateX, box.y - 4, plateWidth, Math.max(5, counterH * 0.48));
         context.strokeStyle = "#d99a32";
-        [0.25, 0.5, 0.75].forEach((ratio, index) => {
+        [0.25, 0.75].forEach((ratio, index) => {
           context.beginPath();
-          context.arc(plateX + plateWidth * ratio, box.y - 1, index === 1 ? 6 : 4, 0, Math.PI * 2);
+          context.arc(plateX + plateWidth * ratio, box.y - 1, 5, 0, Math.PI * 2);
           context.stroke();
         });
       }
@@ -6313,18 +6512,16 @@
           Math.PI * 2
         );
         context.fill();
-        const faucetSide = faucetSideForSink(wall, cabinet);
-        const faucetX = box.x + box.width * (faucetSide === "right" ? 0.78 : 0.22);
-        const faucetHeight = Math.max(38, Math.min(58, box.height * 0.09));
-        const faucetReach = Math.max(24, Math.min(42, box.width * 0.12));
-        const reachDirection = faucetSide === "right" ? -1 : 1;
-        context.lineWidth = 2.4;
-        context.beginPath();
-        context.moveTo(faucetX, box.y);
-        context.lineTo(faucetX, box.y - faucetHeight * 0.55);
-        context.quadraticCurveTo(faucetX, box.y - faucetHeight, faucetX + reachDirection * faucetReach * 0.5, box.y - faucetHeight);
-        context.quadraticCurveTo(faucetX + reachDirection * faucetReach, box.y - faucetHeight, faucetX + reachDirection * faucetReach, box.y - faucetHeight * 0.52);
-        context.stroke();
+        const t=tapLayout(wall,cabinet);
+        if(t.land>=60){
+          const fx=box.x+box.width*t.localX/cabinet.width, fy=box.y, r=t.reach*box.width/cabinet.width;
+          context.save();context.lineWidth=Math.max(1.2,Math.min(4,26*scaleY));context.lineCap="round";
+          context.beginPath();context.moveTo(fx,fy);context.lineTo(fx,fy-273*scaleY);
+          context.bezierCurveTo(fx,fy-414*scaleY,fx-t.sign*r,fy-414*scaleY,fx-t.sign*r,fy-273*scaleY);
+          context.lineTo(fx-t.sign*r,fy-190*scaleY);context.stroke();
+          context.beginPath();context.moveTo(fx,fy-85*scaleY);context.lineTo(fx+t.sign*43*scaleY,fy-85*scaleY);
+          context.lineTo(fx+t.sign*43*scaleY,fy-163*scaleY);context.stroke();context.restore();
+        }
       }
 
       const machineSpec = upperMachineSpec(cabinet);
@@ -6391,6 +6588,850 @@
       return threeLoadPromise;
     }
 
+    const kEl=id=>document.getElementById(id);
+const kText=(a,v)=>{a.textContent=v;return a}
+function kBtn(parent,label,fn){const b=document.createElement('button');b.type='button';kText(b,label);b.onclick=fn;parent.appendChild(b);return b}
+// K3 將資料與 WebGL 資源分開。JSON 只記穩定的材質 ID，貼圖在第一次使用時才解碼。
+const studioData={"catalog":[{"code":"D07","id":"md-k3-d07","name":"棉白","group":"素色板","pattern":"plain","baseColor":"#f7f5ee","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D07.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":96},{"code":"D09","id":"md-k3-d09","name":"雲朵白","group":"素色板","pattern":"plain","baseColor":"#f0f2f1","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D09.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":95},{"code":"T07","id":"md-k3-t07","name":"雪花白","group":"檯面","pattern":"marble","baseColor":"#f4f3f0","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T07.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":95},{"code":"B05","id":"md-k3-b05","name":"雪白磚","group":"牆面","pattern":"tile","baseColor":"#f2f1eb","roughness":0.7,"metalness":0,"tileMm":[150,150],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B05.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":94},{"code":"D06","id":"md-study-d06","name":"奶霜緞白","group":"素色板","pattern":"plain","baseColor":"#efece5","roughness":0.53,"metalness":0,"tileMm":[500,500],"grain":"none","source":"proposal","maps":{"baseColor":"samples/D06.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":93},{"code":"F11","id":"md-k3-f11","name":"白石地磚","group":"地坪","pattern":"tile","baseColor":"#eceae5","roughness":0.7,"metalness":0,"tileMm":[600,600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F11.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":92},{"code":"D01","id":"door-mist-white","name":"霧面暖白","group":"素色板","pattern":"plain","baseColor":"#e8e5df","roughness":0.78,"metalness":0,"tileMm":[500,500],"grain":"none","source":"R3 swatch","maps":{"baseColor":"samples/D01.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":90},{"code":"T08","id":"md-k3-t08","name":"珍珠白","group":"檯面","pattern":"stone","baseColor":"#e9e6de","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T08.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":90},{"code":"B03","id":"md-study-b03","name":"玉白方磚","group":"牆面","pattern":"tile","baseColor":"#ddded6","roughness":0.27,"metalness":0,"tileMm":[150,150],"grain":"none","source":"proposal","maps":{"baseColor":"samples/B03.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":87},{"code":"D42","id":"md-k3-d42","name":"銀灰","group":"素色板","pattern":"plain","baseColor":"#d7d8d7","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D42.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":85},{"code":"T03","id":"md-study-t03","name":"霧脈白","group":"檯面","pattern":"marble","baseColor":"#dad9d5","roughness":0.32,"metalness":0,"tileMm":[1150,1150],"grain":"none","source":"proposal","maps":{"baseColor":"samples/T03.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":85},{"code":"T01","id":"counter-quartz","name":"雲霧石英","group":"檯面","pattern":"stone","baseColor":"#d9d5cd","roughness":0.42,"metalness":0,"tileMm":[1200,1200],"grain":"none","source":"R3 swatch","maps":{"baseColor":"samples/T01.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":84},{"code":"F03","id":"md-study-f03","name":"淺灰磨石","group":"地坪","pattern":"stone","baseColor":"#b8b5ac","roughness":0.69,"metalness":0,"tileMm":[900,900],"grain":"none","source":"proposal","maps":{"baseColor":"samples/F03.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":71},{"code":"T11","id":"md-k3-t11","name":"水磨灰","group":"檯面","pattern":"marble","baseColor":"#b1ada7","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T11.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":68},{"code":"B13","id":"md-k3-b13","name":"清水模","group":"牆面","pattern":"mineral","baseColor":"#b0aba6","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B13.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":67},{"code":"F12","id":"md-k3-f12","name":"水泥地磚","group":"地坪","pattern":"tile","baseColor":"#aaa8a5","roughness":0.7,"metalness":0,"tileMm":[600,600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F12.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":66},{"code":"F02","id":"md-study-f02","name":"岩灰地磚","group":"地坪","pattern":"tile","baseColor":"#a4a098","roughness":0.83,"metalness":0,"tileMm":[660,660],"grain":"none","source":"proposal","maps":{"baseColor":"samples/F02.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":63},{"code":"T12","id":"md-k3-t12","name":"水泥灰","group":"檯面","pattern":"stone","baseColor":"#979595","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T12.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":59},{"code":"D41","id":"md-k3-d41","name":"灰紫","group":"素色板","pattern":"plain","baseColor":"#857986","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D41.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":49},{"code":"D45","id":"md-k3-d45","name":"鐵灰","group":"素色板","pattern":"plain","baseColor":"#62676a","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D45.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":40},{"code":"F13","id":"md-k3-f13","name":"深岩地磚","group":"地坪","pattern":"tile","baseColor":"#666763","roughness":0.7,"metalness":0,"tileMm":[600,600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F13.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":40},{"code":"T14","id":"md-k3-t14","name":"玄武灰","group":"檯面","pattern":"stone","baseColor":"#646563","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T14.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":39},{"code":"B14","id":"md-k3-b14","name":"炭色灰泥","group":"牆面","pattern":"mineral","baseColor":"#585857","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B14.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":34},{"code":"F14","id":"md-k3-f14","name":"墨灰磨石","group":"地坪","pattern":"tile","baseColor":"#484849","roughness":0.7,"metalness":0,"tileMm":[600,600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F14.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":28},{"code":"T02","id":"counter-charcoal","name":"炭灰岩板","group":"檯面","pattern":"stone","baseColor":"#474744","roughness":0.55,"metalness":0,"tileMm":[1200,1200],"grain":"none","source":"R3 swatch","maps":{"baseColor":"samples/T02.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":28},{"code":"T05","id":"md-study-t05","name":"玄武細晶","group":"檯面","pattern":"stone","baseColor":"#4a4846","roughness":0.32,"metalness":0,"tileMm":[1150,1150],"grain":"none","source":"proposal","maps":{"baseColor":"samples/T05.jpg","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":28},{"code":"D46","id":"md-k3-d46","name":"煙黑","group":"素色板","pattern":"plain","baseColor":"#292b2c","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D46.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":17},{"code":"T15","id":"md-k3-t15","name":"墨脈黑","group":"檯面","pattern":"marble","baseColor":"#29292a","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T15.webp","normal":null,"roughness":null},"status":"concept","family":"白灰黑","lightness":16},{"code":"D10","id":"md-k3-d10","name":"蛋殼白","group":"素色板","pattern":"plain","baseColor":"#f2eadf","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D10.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":92},{"code":"D08","id":"md-k3-d08","name":"象牙白","group":"素色板","pattern":"plain","baseColor":"#efe8d6","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D08.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":91},{"code":"D24","id":"md-k3-d24","name":"奶黃","group":"素色板","pattern":"plain","baseColor":"#f3dfaa","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D24.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":88},{"code":"B06","id":"md-k3-b06","name":"亞麻磚","group":"牆面","pattern":"tile","baseColor":"#e6dbcb","roughness":0.7,"metalness":0,"tileMm":[150,150],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B06.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":86},{"code":"T09","id":"md-k3-t09","name":"香草石","group":"檯面","pattern":"marble","baseColor":"#e3d7be","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T09.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":85},{"code":"D11","id":"md-k3-d11","name":"燕麥","group":"素色板","pattern":"plain","baseColor":"#e2d5bb","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D11.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":84},{"code":"F10","id":"md-k3-f10","name":"淺砂地磚","group":"地坪","pattern":"tile","baseColor":"#ded7c8","roughness":0.7,"metalness":0,"tileMm":[600,600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F10.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":84},{"code":"B11","id":"md-k3-b11","name":"杏粉灰泥","group":"牆面","pattern":"mineral","baseColor":"#e6cabb","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B11.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":81},{"code":"D02","id":"door-cream","name":"奶油米","group":"素色板","pattern":"plain","baseColor":"#d9cdbd","roughness":0.75,"metalness":0,"tileMm":[500,500],"grain":"none","source":"R3 swatch","maps":{"baseColor":"samples/D02.jpg","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":81},{"code":"B01","id":"wall-warm","name":"暖灰牆面","group":"牆面","pattern":"mineral","baseColor":"#d1cbc1","roughness":0.88,"metalness":0,"tileMm":[810,810],"grain":"none","source":"R3 swatch","maps":{"baseColor":"samples/B01.jpg","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":80},{"code":"B12","id":"md-k3-b12","name":"燕麥灰泥","group":"牆面","pattern":"mineral","baseColor":"#d5c9af","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B12.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":79},{"code":"D25","id":"md-k3-d25","name":"亞麻綠","group":"素色板","pattern":"plain","baseColor":"#c9c6a4","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D25.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":77},{"code":"B07","id":"md-k3-b07","name":"沙灰磚","group":"牆面","pattern":"tile","baseColor":"#ccc2b2","roughness":0.7,"metalness":0,"tileMm":[150,150],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B07.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":76},{"code":"T10","id":"md-k3-t10","name":"淡砂岩","group":"檯面","pattern":"stone","baseColor":"#d2bea3","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T10.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":75},{"code":"D43","id":"md-k3-d43","name":"淺岩灰","group":"素色板","pattern":"plain","baseColor":"#c1bbb2","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D43.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":74},{"code":"B02","id":"md-study-b02","name":"石灰泥","group":"牆面","pattern":"mineral","baseColor":"#c1b9ae","roughness":0.88,"metalness":0,"tileMm":[810,810],"grain":"none","source":"proposal","maps":{"baseColor":"samples/B02.jpg","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":73},{"code":"D12","id":"md-k3-d12","name":"淺卡其","group":"素色板","pattern":"plain","baseColor":"#caba9d","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D12.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":73},{"code":"T04","id":"md-study-t04","name":"暖砂石英","group":"檯面","pattern":"stone","baseColor":"#c1a88e","roughness":0.5,"metalness":0,"tileMm":[1200,1200],"grain":"none","source":"proposal","maps":{"baseColor":"samples/T04.jpg","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":67},{"code":"D13","id":"md-k3-d13","name":"拿鐵","group":"素色板","pattern":"plain","baseColor":"#b99d83","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D13.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":63},{"code":"D44","id":"md-k3-d44","name":"暖石灰","group":"素色板","pattern":"plain","baseColor":"#a29a8d","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D44.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":61},{"code":"D03","id":"md-study-d03","name":"霧茶灰","group":"素色板","pattern":"plain","baseColor":"#999184","roughness":0.66,"metalness":0,"tileMm":[500,500],"grain":"none","source":"proposal","maps":{"baseColor":"samples/D03.jpg","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":57},{"code":"T13","id":"md-k3-t13","name":"岩霧褐","group":"檯面","pattern":"marble","baseColor":"#918279","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T13.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":52},{"code":"D15","id":"md-k3-d15","name":"核桃棕","group":"素色板","pattern":"plain","baseColor":"#795846","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D15.webp","normal":null,"roughness":null},"status":"concept","family":"米棕","lightness":37},{"code":"W07","id":"md-k3-w07","name":"雪橡","group":"木紋板","pattern":"oak","baseColor":"#ebe0ce","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W07.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":88},{"code":"F05","id":"md-k3-f05","name":"白橡地板","group":"地坪","pattern":"plank","baseColor":"#e0cfb8","roughness":0.7,"metalness":0,"tileMm":[900,1600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F05.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":82},{"code":"W08","id":"md-k3-w08","name":"白樺","group":"木紋板","pattern":"oak","baseColor":"#e3cfae","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W08.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":82},{"code":"W09","id":"md-k3-w09","name":"原色梣木","group":"木紋板","pattern":"oak","baseColor":"#dfc69d","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W09.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":79},{"code":"W03","id":"md-study-w03","name":"白蠟木","group":"木紋板","pattern":"oak","baseColor":"#d5be9d","roughness":0.61,"metalness":0,"tileMm":[620,620],"grain":"vertical","source":"proposal","maps":{"baseColor":"samples/W03.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":75},{"code":"W10","id":"md-k3-w10","name":"米橡","group":"木紋板","pattern":"oak","baseColor":"#d9b98e","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W10.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":74},{"code":"W11","id":"md-k3-w11","name":"竹黃","group":"木紋板","pattern":"oak","baseColor":"#d8ad72","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W11.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":70},{"code":"F06","id":"md-k3-f06","name":"暖橡地板","group":"地坪","pattern":"plank","baseColor":"#ceab83","roughness":0.7,"metalness":0,"tileMm":[900,1600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F06.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":69},{"code":"W13","id":"md-k3-w13","name":"山毛櫸","group":"木紋板","pattern":"oak","baseColor":"#cea077","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W13.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":65},{"code":"W20","id":"md-k3-w20","name":"灰橡","group":"木紋板","pattern":"oak","baseColor":"#afa697","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W20.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":65},{"code":"F09","id":"md-k3-f09","name":"灰橡地板","group":"地坪","pattern":"plank","baseColor":"#aa9b8b","roughness":0.7,"metalness":0,"tileMm":[900,1600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F09.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":62},{"code":"W01","id":"body-oak","name":"淺橡木","group":"木紋板","pattern":"oak","baseColor":"#b99a76","roughness":0.72,"metalness":0,"tileMm":[620,620],"grain":"vertical","source":"R3 swatch","maps":{"baseColor":"samples/W01.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":62},{"code":"W14","id":"md-k3-w14","name":"蜜橡","group":"木紋板","pattern":"oak","baseColor":"#c68c53","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W14.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":58},{"code":"F07","id":"md-k3-f07","name":"蜂蜜地板","group":"地坪","pattern":"plank","baseColor":"#bb8854","roughness":0.7,"metalness":0,"tileMm":[900,1600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F07.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":56},{"code":"W12","id":"md-k3-w12","name":"直紋柚木","group":"木紋板","pattern":"oak","baseColor":"#bb8956","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W12.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":56},{"code":"W19","id":"md-k3-w19","name":"煙橡","group":"木紋板","pattern":"oak","baseColor":"#99846c","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W19.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":53},{"code":"F01","id":"floor-oak","name":"自然木地板","group":"地坪","pattern":"plank","baseColor":"#9a8065","roughness":0.76,"metalness":0,"tileMm":[1200,1200],"grain":"none","source":"R3 swatch","maps":{"baseColor":"samples/F01.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":52},{"code":"W15","id":"md-k3-w15","name":"赤榆","group":"木紋板","pattern":"oak","baseColor":"#b67b59","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W15.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":52},{"code":"W21","id":"md-k3-w21","name":"漂流木","group":"木紋板","pattern":"oak","baseColor":"#8d8274","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W21.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":52},{"code":"W04","id":"md-study-w04","name":"蜜糖柚木","group":"木紋板","pattern":"oak","baseColor":"#a57549","roughness":0.55,"metalness":0,"tileMm":[620,620],"grain":"vertical","source":"proposal","maps":{"baseColor":"samples/W04.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":49},{"code":"F08","id":"md-k3-f08","name":"榆木地板","group":"地坪","pattern":"plank","baseColor":"#9b7557","roughness":0.7,"metalness":0,"tileMm":[900,1600],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/F08.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":48},{"code":"W24","id":"md-k3-w24","name":"焦糖木","group":"木紋板","pattern":"oak","baseColor":"#a07352","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W24.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":48},{"code":"W16","id":"md-k3-w16","name":"櫻桃木","group":"木紋板","pattern":"oak","baseColor":"#a6664b","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W16.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":45},{"code":"W18","id":"md-k3-w18","name":"古銅柚","group":"木紋板","pattern":"oak","baseColor":"#916444","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W18.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":42},{"code":"W17","id":"md-k3-w17","name":"赤胡桃","group":"木紋板","pattern":"oak","baseColor":"#8e5141","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W17.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":36},{"code":"W23","id":"md-k3-w23","name":"摩卡木","group":"木紋板","pattern":"oak","baseColor":"#725142","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W23.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":34},{"code":"F04","id":"md-study-f04","name":"深胡桃地板","group":"地坪","pattern":"plank","baseColor":"#695143","roughness":0.74,"metalness":0,"tileMm":[1200,1200],"grain":"none","source":"proposal","maps":{"baseColor":"samples/F04.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":33},{"code":"W05","id":"md-study-w05","name":"烘焙胡桃","group":"木紋板","pattern":"oak","baseColor":"#664637","roughness":0.55,"metalness":0,"tileMm":[620,620],"grain":"vertical","source":"proposal","maps":{"baseColor":"samples/W05.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":30},{"code":"W02","id":"body-walnut","name":"煙燻胡桃","group":"木紋板","pattern":"oak","baseColor":"#5c4637","roughness":0.7,"metalness":0,"tileMm":[620,620],"grain":"vertical","source":"R3 swatch","maps":{"baseColor":"samples/W02.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":29},{"code":"W25","id":"md-k3-w25","name":"炭灰木","group":"木紋板","pattern":"oak","baseColor":"#474340","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W25.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":27},{"code":"W22","id":"md-k3-w22","name":"黑胡桃","group":"木紋板","pattern":"oak","baseColor":"#533d32","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W22.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":25},{"code":"W06","id":"md-study-w06","name":"炭化橡木","group":"木紋板","pattern":"oak","baseColor":"#413832","roughness":0.65,"metalness":0,"tileMm":[620,620],"grain":"vertical","source":"proposal","maps":{"baseColor":"samples/W06.jpg","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":23},{"code":"W26","id":"md-k3-w26","name":"墨木","group":"木紋板","pattern":"oak","baseColor":"#312e2a","roughness":0.57,"metalness":0,"tileMm":[640,1240],"grain":"vertical","source":"K3 自製程序色樣","maps":{"baseColor":"samples/W26.webp","normal":null,"roughness":null},"status":"concept","family":"木紋","lightness":18},{"code":"D17","id":"md-k3-d17","name":"霧藕粉","group":"素色板","pattern":"plain","baseColor":"#d9b9b2","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D17.webp","normal":null,"roughness":null},"status":"concept","family":"紅粉","lightness":75},{"code":"D18","id":"md-k3-d18","name":"磚粉","group":"素色板","pattern":"plain","baseColor":"#c18d80","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D18.webp","normal":null,"roughness":null},"status":"concept","family":"紅粉","lightness":59},{"code":"D19","id":"md-k3-d19","name":"赤陶","group":"素色板","pattern":"plain","baseColor":"#ad6048","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D19.webp","normal":null,"roughness":null},"status":"concept","family":"紅粉","lightness":43},{"code":"D20","id":"md-k3-d20","name":"栗紅","group":"素色板","pattern":"plain","baseColor":"#803d33","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D20.webp","normal":null,"roughness":null},"status":"concept","family":"紅粉","lightness":29},{"code":"D21","id":"md-k3-d21","name":"酒紅","group":"素色板","pattern":"plain","baseColor":"#613740","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D21.webp","normal":null,"roughness":null},"status":"concept","family":"紅粉","lightness":25},{"code":"D16","id":"md-k3-d16","name":"巧克力","group":"素色板","pattern":"plain","baseColor":"#52382f","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D16.webp","normal":null,"roughness":null},"status":"concept","family":"紅粉","lightness":24},{"code":"D22","id":"md-k3-d22","name":"蜜杏","group":"素色板","pattern":"plain","baseColor":"#e5b588","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D22.webp","normal":null,"roughness":null},"status":"concept","family":"橙黃","lightness":74},{"code":"D14","id":"md-k3-d14","name":"烤杏仁","group":"素色板","pattern":"plain","baseColor":"#c29775","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D14.webp","normal":null,"roughness":null},"status":"concept","family":"橙黃","lightness":62},{"code":"D23","id":"md-k3-d23","name":"赭黃","group":"素色板","pattern":"plain","baseColor":"#c28c42","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D23.webp","normal":null,"roughness":null},"status":"concept","family":"橙黃","lightness":57},{"code":"T16","id":"md-k3-t16","name":"琥珀紋","group":"檯面","pattern":"stone","baseColor":"#ae855e","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T16.webp","normal":null,"roughness":null},"status":"concept","family":"橙黃","lightness":54},{"code":"D28","id":"md-k3-d28","name":"嫩芽","group":"素色板","pattern":"plain","baseColor":"#d5deca","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D28.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":86},{"code":"B08","id":"md-k3-b08","name":"鼠尾草磚","group":"牆面","pattern":"tile","baseColor":"#aabbb0","roughness":0.7,"metalness":0,"tileMm":[150,150],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B08.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":72},{"code":"D29","id":"md-k3-d29","name":"鼠尾草","group":"素色板","pattern":"plain","baseColor":"#a1b19c","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D29.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":67},{"code":"D26","id":"md-k3-d26","name":"橄欖","group":"素色板","pattern":"plain","baseColor":"#8e8f63","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D26.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":55},{"code":"T17","id":"md-k3-t17","name":"翡翠灰","group":"檯面","pattern":"marble","baseColor":"#788c82","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T17.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":53},{"code":"D30","id":"md-k3-d30","name":"灰綠","group":"素色板","pattern":"plain","baseColor":"#758578","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D30.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":50},{"code":"D27","id":"md-k3-d27","name":"苔綠","group":"素色板","pattern":"plain","baseColor":"#636b48","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D27.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":40},{"code":"B10","id":"md-k3-b10","name":"深綠磚","group":"牆面","pattern":"tile","baseColor":"#486b5d","roughness":0.7,"metalness":0,"tileMm":[150,150],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B10.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":39},{"code":"D04","id":"md-study-d04","name":"夜松綠","group":"素色板","pattern":"plain","baseColor":"#40574d","roughness":0.6,"metalness":0,"tileMm":[500,500],"grain":"none","source":"proposal","maps":{"baseColor":"samples/D04.jpg","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":32},{"code":"D31","id":"md-k3-d31","name":"南洋杉","group":"素色板","pattern":"plain","baseColor":"#36554b","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D31.webp","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":30},{"code":"T06","id":"md-study-t06","name":"墨綠脈石","group":"檯面","pattern":"marble","baseColor":"#415049","roughness":0.29,"metalness":0,"tileMm":[1150,1150],"grain":"none","source":"proposal","maps":{"baseColor":"samples/T06.jpg","normal":null,"roughness":null},"status":"concept","family":"綠","lightness":30},{"code":"D32","id":"md-k3-d32","name":"水青","group":"素色板","pattern":"plain","baseColor":"#c5deda","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D32.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":85},{"code":"D35","id":"md-k3-d35","name":"霧藍","group":"素色板","pattern":"plain","baseColor":"#c4d3dd","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D35.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":82},{"code":"B09","id":"md-k3-b09","name":"海鹽藍磚","group":"牆面","pattern":"tile","baseColor":"#a1b9c5","roughness":0.7,"metalness":0,"tileMm":[150,150],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/B09.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":71},{"code":"D36","id":"md-k3-d36","name":"灰藍","group":"素色板","pattern":"plain","baseColor":"#849bab","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D36.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":59},{"code":"B04","id":"md-study-b04","name":"青釉方磚","group":"牆面","pattern":"tile","baseColor":"#799591","roughness":0.3,"metalness":0,"tileMm":[100,100],"grain":"none","source":"proposal","maps":{"baseColor":"samples/B04.jpg","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":56},{"code":"T18","id":"md-k3-t18","name":"藍灰石","group":"檯面","pattern":"stone","baseColor":"#748392","roughness":0.32,"metalness":0,"tileMm":[1100,1100],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/T18.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":51},{"code":"D33","id":"md-k3-d33","name":"藍綠","group":"素色板","pattern":"plain","baseColor":"#447978","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D33.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":43},{"code":"D37","id":"md-k3-d37","name":"牛仔藍","group":"素色板","pattern":"plain","baseColor":"#4e687e","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D37.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":39},{"code":"D34","id":"md-k3-d34","name":"湖藍","group":"素色板","pattern":"plain","baseColor":"#2e606b","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D34.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":34},{"code":"D05","id":"md-study-d05","name":"深海藍","group":"素色板","pattern":"plain","baseColor":"#334759","roughness":0.64,"metalness":0,"tileMm":[500,500],"grain":"none","source":"proposal","maps":{"baseColor":"samples/D05.jpg","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":27},{"code":"D39","id":"md-k3-d39","name":"靛青","group":"素色板","pattern":"plain","baseColor":"#3b425c","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D39.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":26},{"code":"D38","id":"md-k3-d38","name":"海軍藍","group":"素色板","pattern":"plain","baseColor":"#2e3e55","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D38.webp","normal":null,"roughness":null},"status":"concept","family":"青藍","lightness":24},{"code":"D40","id":"md-k3-d40","name":"薰衣草","group":"素色板","pattern":"plain","baseColor":"#c7bfce","roughness":0.7,"metalness":0,"tileMm":[500,500],"grain":"none","source":"K3 自製程序色樣","maps":{"baseColor":"samples/D40.webp","normal":null,"roughness":null},"status":"concept","family":"紫","lightness":76},{"code":"H05","id":"md-k3-h05","name":"鏡鉻","group":"五金","pattern":"steel","baseColor":"#c3cbd1","roughness":0.12,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H05.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":79},{"code":"H06","id":"md-k3-h06","name":"磨砂銀","group":"五金","pattern":"steel","baseColor":"#b1b5b5","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H06.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":71},{"code":"H03","id":"md-study-h03","name":"拉絲不鏽鋼","group":"五金","pattern":"steel","baseColor":"#a8adb1","roughness":0.32,"metalness":1,"tileMm":[200,200],"grain":"horizontal","source":"proposal","maps":{"baseColor":"samples/H03.jpg","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":68},{"code":"H08","id":"md-k3-h08","name":"霧金","group":"五金","pattern":"steel","baseColor":"#c5a15c","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H08.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":64},{"code":"H10","id":"md-k3-h10","name":"玫瑰銅","group":"五金","pattern":"steel","baseColor":"#bd856b","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H10.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":56},{"code":"H07","id":"md-k3-h07","name":"拉絲鈦","group":"五金","pattern":"steel","baseColor":"#85837e","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H07.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":51},{"code":"H01","id":"handle-champagne","name":"香檳金","group":"五金","pattern":"steel","baseColor":"#9c7b58","roughness":0.28,"metalness":0.72,"tileMm":[200,200],"grain":"horizontal","source":"R3 swatch","maps":{"baseColor":"samples/H01.jpg","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":50},{"code":"H09","id":"md-k3-h09","name":"古銅","group":"五金","pattern":"steel","baseColor":"#8e6a49","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H09.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":44},{"code":"H11","id":"md-k3-h11","name":"槍灰","group":"五金","pattern":"steel","baseColor":"#545c62","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H11.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":36},{"code":"H02","id":"handle-graphite","name":"石墨灰","group":"五金","pattern":"steel","baseColor":"#373a3b","roughness":0.35,"metalness":0.65,"tileMm":[200,200],"grain":"horizontal","source":"R3 swatch","maps":{"baseColor":"samples/H02.jpg","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":23},{"code":"H12","id":"md-k3-h12","name":"黑鈦","group":"五金","pattern":"steel","baseColor":"#38393b","roughness":0.33,"metalness":0.92,"tileMm":[180,180],"grain":"horizontal","source":"K3 自製程序色樣","maps":{"baseColor":"samples/H12.webp","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":22},{"code":"H04","id":"md-study-h04","name":"霧黑烤漆","group":"五金","pattern":"plain","baseColor":"#27292b","roughness":0.52,"metalness":0,"tileMm":[200,200],"grain":"none","source":"proposal","maps":{"baseColor":"samples/H04.jpg","normal":null,"roughness":null},"status":"concept","family":"金屬","lightness":16}],"recipes":[{"name":"棉白・石墨","upperDoor":"D07","lowerDoor":"D07","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"白灰黑"},{"name":"棉白・奶茶","upperDoor":"D08","lowerDoor":"D07","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"白灰黑"},{"name":"雲朵白・淺橡","upperDoor":"D06","lowerDoor":"D09","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"白灰黑"},{"name":"雲朵白・白石","upperDoor":"D09","lowerDoor":"D09","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"白灰黑"},{"name":"奶霜緞白・雪橡","upperDoor":"W07","lowerDoor":"D06","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"白灰黑"},{"name":"奶霜緞白・灰橡","upperDoor":"W20","lowerDoor":"D06","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"白灰黑"},{"name":"青釉白蠟","upperDoor":"W03","lowerDoor":"D01","body":"D01","countertop":"T01","handle":"H02","wall":"B04","floor":"F04","faucet":"H06","family":"白灰黑"},{"name":"霧面暖白・奶茶","upperDoor":"D08","lowerDoor":"D01","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"白灰黑"},{"name":"霧面暖白・暖砂","upperDoor":"D07","lowerDoor":"D01","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"白灰黑"},{"name":"銀灰・白石","upperDoor":"D09","lowerDoor":"D42","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"白灰黑"},{"name":"銀灰・銀灰","upperDoor":"D06","lowerDoor":"D42","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"白灰黑"},{"name":"灰紫・灰橡","upperDoor":"W20","lowerDoor":"D41","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"白灰黑"},{"name":"灰紫・石墨","upperDoor":"D07","lowerDoor":"D41","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"白灰黑"},{"name":"鐵灰・暖砂","upperDoor":"D07","lowerDoor":"D45","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"白灰黑"},{"name":"鐵灰・淺橡","upperDoor":"D06","lowerDoor":"D45","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"白灰黑"},{"name":"煙黑・銀灰","upperDoor":"D06","lowerDoor":"D46","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"白灰黑"},{"name":"煙黑・雪橡","upperDoor":"W07","lowerDoor":"D46","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"白灰黑"},{"name":"蛋殼白・石墨","upperDoor":"D07","lowerDoor":"D10","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"米棕"},{"name":"蛋殼白・奶茶","upperDoor":"D08","lowerDoor":"D10","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"米棕"},{"name":"象牙白・淺橡","upperDoor":"D06","lowerDoor":"D08","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"米棕"},{"name":"象牙白・白石","upperDoor":"D09","lowerDoor":"D08","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"米棕"},{"name":"奶黃・雪橡","upperDoor":"W07","lowerDoor":"D24","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"米棕"},{"name":"奶黃・灰橡","upperDoor":"W20","lowerDoor":"D24","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"米棕"},{"name":"燕麥・奶茶","upperDoor":"D08","lowerDoor":"D11","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"米棕"},{"name":"燕麥・暖砂","upperDoor":"D07","lowerDoor":"D11","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"米棕"},{"name":"亞麻奶油","upperDoor":"D02","lowerDoor":"D02","body":"D01","countertop":"T04","handle":"H01","wall":"B03","floor":"F01","faucet":"H08","family":"米棕"},{"name":"奶油米・白石","upperDoor":"D09","lowerDoor":"D02","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"米棕"},{"name":"奶油米・銀灰","upperDoor":"D06","lowerDoor":"D02","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"米棕"},{"name":"亞麻綠・灰橡","upperDoor":"W20","lowerDoor":"D25","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"米棕"},{"name":"亞麻綠・石墨","upperDoor":"D07","lowerDoor":"D25","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"米棕"},{"name":"淺岩灰・暖砂","upperDoor":"D07","lowerDoor":"D43","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"米棕"},{"name":"淺岩灰・淺橡","upperDoor":"D06","lowerDoor":"D43","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"米棕"},{"name":"淺卡其・銀灰","upperDoor":"D06","lowerDoor":"D12","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"米棕"},{"name":"淺卡其・雪橡","upperDoor":"W07","lowerDoor":"D12","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"米棕"},{"name":"拿鐵・石墨","upperDoor":"D07","lowerDoor":"D13","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"米棕"},{"name":"拿鐵・奶茶","upperDoor":"D08","lowerDoor":"D13","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"米棕"},{"name":"暖石灰・淺橡","upperDoor":"D06","lowerDoor":"D44","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"米棕"},{"name":"暖石灰・白石","upperDoor":"D09","lowerDoor":"D44","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"米棕"},{"name":"霧茶灰・雪橡","upperDoor":"W07","lowerDoor":"D03","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"米棕"},{"name":"霧茶灰・灰橡","upperDoor":"W20","lowerDoor":"D03","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"米棕"},{"name":"核桃棕・奶茶","upperDoor":"D08","lowerDoor":"D15","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"米棕"},{"name":"核桃棕・暖砂","upperDoor":"D07","lowerDoor":"D15","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"米棕"},{"name":"雪橡・白石","upperDoor":"D09","lowerDoor":"W07","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"木紋"},{"name":"雪橡・銀灰","upperDoor":"D06","lowerDoor":"W07","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"木紋"},{"name":"白樺・灰橡","upperDoor":"W20","lowerDoor":"W08","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"木紋"},{"name":"白樺・石墨","upperDoor":"D07","lowerDoor":"W08","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"木紋"},{"name":"原色梣木・暖砂","upperDoor":"D07","lowerDoor":"W09","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"木紋"},{"name":"白蠟木・銀灰","upperDoor":"D06","lowerDoor":"W03","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"木紋"},{"name":"米橡・石墨","upperDoor":"D07","lowerDoor":"W10","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"木紋"},{"name":"竹黃・淺橡","upperDoor":"D06","lowerDoor":"W11","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"木紋"},{"name":"山毛櫸・雪橡","upperDoor":"W07","lowerDoor":"W13","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"木紋"},{"name":"灰橡・奶茶","upperDoor":"D08","lowerDoor":"W20","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"木紋"},{"name":"霧白淺橡","upperDoor":"D06","lowerDoor":"W01","body":"D06","countertop":"T03","handle":"H03","wall":"B02","floor":"F02","faucet":"H05","family":"木紋"},{"name":"淺橡木・白石","upperDoor":"D09","lowerDoor":"W01","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"木紋"},{"name":"蜜橡・灰橡","upperDoor":"W20","lowerDoor":"W14","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"木紋"},{"name":"直紋柚木・暖砂","upperDoor":"D07","lowerDoor":"W12","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"木紋"},{"name":"煙橡・銀灰","upperDoor":"D06","lowerDoor":"W19","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"木紋"},{"name":"赤榆・石墨","upperDoor":"D07","lowerDoor":"W15","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"木紋"},{"name":"漂流木・淺橡","upperDoor":"D06","lowerDoor":"W21","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"木紋"},{"name":"蜜糖柚木・雪橡","upperDoor":"W07","lowerDoor":"W04","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"木紋"},{"name":"焦糖木・奶茶","upperDoor":"D08","lowerDoor":"W24","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"木紋"},{"name":"櫻桃木・白石","upperDoor":"D09","lowerDoor":"W16","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"木紋"},{"name":"古銅柚・灰橡","upperDoor":"W20","lowerDoor":"W18","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"木紋"},{"name":"赤胡桃・暖砂","upperDoor":"D07","lowerDoor":"W17","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"木紋"},{"name":"摩卡木・銀灰","upperDoor":"D06","lowerDoor":"W23","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"木紋"},{"name":"暖白胡桃","upperDoor":"D01","lowerDoor":"W05","body":"D01","countertop":"T05","handle":"H01","wall":"B01","floor":"F03","faucet":"H03","family":"木紋"},{"name":"烘焙胡桃・石墨","upperDoor":"D07","lowerDoor":"W05","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"木紋"},{"name":"煙燻胡桃・淺橡","upperDoor":"D06","lowerDoor":"W02","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"木紋"},{"name":"炭灰木・雪橡","upperDoor":"W07","lowerDoor":"W25","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"木紋"},{"name":"黑胡桃・奶茶","upperDoor":"D08","lowerDoor":"W22","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"木紋"},{"name":"茶灰工業","upperDoor":"D03","lowerDoor":"W06","body":"D03","countertop":"T02","handle":"H04","wall":"B02","floor":"F03","faucet":"H04","family":"木紋"},{"name":"炭化橡木・白石","upperDoor":"D09","lowerDoor":"W06","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"木紋"},{"name":"墨木・灰橡","upperDoor":"W20","lowerDoor":"W26","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"木紋"},{"name":"霧藕粉・暖砂","upperDoor":"D07","lowerDoor":"D17","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"紅粉"},{"name":"磚粉・銀灰","upperDoor":"D06","lowerDoor":"D18","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"紅粉"},{"name":"赤陶・石墨","upperDoor":"D07","lowerDoor":"D19","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"紅粉"},{"name":"栗紅・淺橡","upperDoor":"D06","lowerDoor":"D20","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"紅粉"},{"name":"酒紅・雪橡","upperDoor":"W07","lowerDoor":"D21","body":"D06","countertop":"T08","handle":"H08","wall":"B05","floor":"F10","faucet":"H08","family":"紅粉"},{"name":"巧克力・奶茶","upperDoor":"D08","lowerDoor":"D16","body":"D06","countertop":"T09","handle":"H09","wall":"B06","floor":"F05","faucet":"H09","family":"紅粉"},{"name":"蜜杏・白石","upperDoor":"D09","lowerDoor":"D22","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"橙黃"},{"name":"烤杏仁・灰橡","upperDoor":"W20","lowerDoor":"D14","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"橙黃"},{"name":"赭黃・暖砂","upperDoor":"D07","lowerDoor":"D23","body":"D06","countertop":"T04","handle":"H01","wall":"B12","floor":"F06","faucet":"H05","family":"橙黃"},{"name":"嫩芽・銀灰","upperDoor":"D06","lowerDoor":"D28","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"綠"},{"name":"鼠尾草・石墨","upperDoor":"D07","lowerDoor":"D29","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"綠"},{"name":"橄欖・淺橡","upperDoor":"D06","lowerDoor":"D26","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"綠"},{"name":"灰綠・淺橡","upperDoor":"D06","lowerDoor":"D30","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"綠"},{"name":"苔綠・淺橡","upperDoor":"D06","lowerDoor":"D27","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"綠"},{"name":"深松岩灰","upperDoor":"D04","lowerDoor":"D04","body":"W02","countertop":"T03","handle":"H01","wall":"B01","floor":"F02","faucet":"H09","family":"綠"},{"name":"夜松綠・白石","upperDoor":"D09","lowerDoor":"D04","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"綠"},{"name":"南洋杉・灰橡","upperDoor":"W20","lowerDoor":"D31","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"綠"},{"name":"水青・淺橡","upperDoor":"D06","lowerDoor":"D32","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"青藍"},{"name":"霧藍・銀灰","upperDoor":"D06","lowerDoor":"D35","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"青藍"},{"name":"灰藍・石墨","upperDoor":"D07","lowerDoor":"D36","body":"D06","countertop":"T02","handle":"H07","wall":"B05","floor":"F06","faucet":"H05","family":"青藍"},{"name":"藍綠・淺橡","upperDoor":"D06","lowerDoor":"D33","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"青藍"},{"name":"牛仔藍・淺橡","upperDoor":"D06","lowerDoor":"D37","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"青藍"},{"name":"湖藍・淺橡","upperDoor":"D06","lowerDoor":"D34","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"青藍"},{"name":"深海藍・白石","upperDoor":"D09","lowerDoor":"D05","body":"D06","countertop":"T03","handle":"H11","wall":"B07","floor":"F12","faucet":"H05","family":"青藍"},{"name":"靛青・灰橡","upperDoor":"W20","lowerDoor":"D39","body":"D06","countertop":"T07","handle":"H04","wall":"B02","floor":"F11","faucet":"H12","family":"青藍"},{"name":"海軍藍・淺橡","upperDoor":"D06","lowerDoor":"D38","body":"D06","countertop":"T01","handle":"H03","wall":"B02","floor":"F01","faucet":"H03","family":"青藍"},{"name":"薰衣草・銀灰","upperDoor":"D06","lowerDoor":"D40","body":"D06","countertop":"T11","handle":"H06","wall":"B05","floor":"F09","faucet":"H06","family":"紫"}],"groups":["白灰黑","米棕","木紋","紅粉","橙黃","綠","青藍","紫","金屬"]}
+const studioMaps=window.k4Samples
+const studioRoles={upperDoor:'吊櫃門片',lowerDoor:'下櫃門片',body:'桶身',countertop:'檯面',handle:'把手',faucet:'水龍頭',wall:'牆面',floor:'地板'}
+const studioLookup=new Map(studioData.catalog.flatMap(m=>[[m.code,m],[m.id,m]]))
+const studioCache=new Map()
+const S2={list:[],lines:[],fronts:[],units:[],inside:false,inspect:null,edit:null,env:null,light:null,pmRenderer:null,originals:new Set(),soft:[],edge:false}
+const st=id=>kEl('k2'+id)
+function studioRecipe(index,base={}){
+ const r=studioData.recipes[index],out={...base,version:2,scheme:r.name}
+ for(let key of Object.keys(studioRoles))out[key]=studioLookup.get(r[key]).id
+ out.door=out.lowerDoor
+ return out
+}
+function studioPalette(){
+ // v65 儲存的是色樣代號，K3 使用材質 ID。只轉換讀取的副本，避免覆寫個別門片的例外設定。
+ const p=state.materialPalette&&Object.keys(state.materialPalette).length?{...state.materialPalette}:studioRecipe(studioData.recipes.findIndex(r=>r.name==="霧白淺橡"))
+ if(p.studioFinishes){
+  for(const [role,code] of Object.entries(p.studioFinishes))if(Object.hasOwn(studioRoles,role)&&studioLookup.has(code))p[role]=studioLookup.get(code).id
+  delete p.studioFinishes
+ }
+ return {...studioRecipe(studioData.recipes.findIndex(r=>r.name==="霧白淺橡")),...p,lowerDoor:p.lowerDoor||p.door||'body-oak',upperDoor:p.upperDoor||p.door||'door-mist-white',parts:{...p.parts}}
+}
+// 舊版每座櫃都填白色的 materialId，只有使用者真正指定的覆寫才應高於整案。
+function studioKeys(role,wi,cid,slot){
+ const wall=state.walls[wi]
+ const keys=['row/'+(wall?.id??wi)+'/'+role]
+ if(cid!=null)keys.push('cab/'+cid+'/'+role)
+ if(slot!=null&&cid!=null)keys.push('leaf/'+cid+'/'+role+'/'+slot)
+ return keys
+}
+function studioResolve(p,role,wi,cid,slot){
+ let id=p[role]
+ for(const k of studioKeys(role,wi,cid,slot))if(p.parts?.[k])id=p.parts[k]
+ return studioLookup.get(id)||studioLookup.get(studioRecipe(studioData.recipes.findIndex(r=>r.name==="霧白淺橡"))[role])
+}
+function studioMat(m){
+ if(studioCache.has(m.id))return studioCache.get(m.id)
+ const T=THREE
+ const paint=new T.MeshStandardMaterial({color:new T.Color(m.baseColor).convertSRGBToLinear(),roughness:m.roughness,metalness:m.metalness,envMapIntensity:m.metalness>.4?.65:.26})
+ paint.name=m.code+' '+m.name
+ studioCache.set(m.id,paint)
+ const image=new Image()
+ image.onload=()=>{
+  if(studioCache.get(m.id)!==paint)return
+  const tex=new T.Texture(image);tex.encoding=T.sRGBEncoding;tex.wrapS=tex.wrapT=T.RepeatWrapping
+  tex.anisotropy=Math.min(4,three.renderer?.capabilities.getMaxAnisotropy()||1)
+  tex.needsUpdate=true;paint.map=tex;paint.color.setRGB(1,1,1);paint.needsUpdate=true
+  requestThreePaint()
+ }
+ image.onerror=()=>showKitchenToast(m.name+' 貼圖無法讀取，改用基準色。','warning')
+ image.src=studioMaps[m.code];paint.userData.loaded=image.decode().catch(()=>{});return paint
+}
+// 在關門姿勢把幾何點投影至所屬牆面的毫米座標。同排連紋，轉角改用各自牆軸，開門後紋理跟著門走。
+function studioUV(o,wall){
+ const T=THREE,g=o.geometry,a=g.attributes.position,n=g.attributes.normal
+ const M=wall?wall.matrixWorld.clone().invert().multiply(o.matrixWorld):o.matrixWorld
+ const v=new T.Vector3(),normal=new T.Vector3(),vals=new Float32Array(a.count*2)
+ for(let j=0;j<a.count;j++){
+  v.fromBufferAttribute(a,j).applyMatrix4(M)
+  normal.fromBufferAttribute(n,j).transformDirection(M)
+  let top=Math.abs(normal.y)>.6
+  vals[2*j]=top?v.x:Math.abs(normal.x)>.6?v.z:v.x
+  vals[2*j+1]=top?-v.z:v.y
+ }
+ g.setAttribute('uv',new T.BufferAttribute(vals.slice(),2))
+ return vals
+}
+function studioApply(p=studioPalette(),mode=state.renderMode,edges=S2.edge){
+ for(const r of S2.list){
+  const m=studioResolve(p,r.role,r.wi,r.cid,r.slot)
+  if(mode==='white'){r.o.material=r.white;continue}
+  if(r.current!==m.code){
+   const uv=r.o.geometry.attributes.uv
+   for(let i=0;i<uv.count;i++)uv.setXY(i,r.raw[i*2]/m.tileMm[0],r.raw[i*2+1]/m.tileMm[1])
+   uv.needsUpdate=true;r.current=m.code
+  }
+  r.o.material=studioMat(m)
+ }
+ for(let l of S2.lines)l.o.material.opacity=edges?l.opacity:.19
+ requestThreePaint()
+}
+function studioEnvironment(){
+ const T=THREE,r=three.renderer
+ if(lowPowerMobileMode)return null
+ if(S2.env&&S2.pmRenderer===r)return S2.env.texture
+ S2.env?.dispose();S2.env=null
+ const room=new T.Scene();room.background=new T.Color(.19,.21,.24)
+ for(const [x,y,z,w,h,d,i] of [[4,2,0,.05,3,4,4],[-2,4,2,5,.1,3,1.4],[-3,1,4,5,3,.05,2.2]]){
+  let m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(i,i*.97,i*.92)}))
+  m.position.set(x,y,z);room.add(m)
+ }
+ const gen=new T.PMREMGenerator(r)
+ try{S2.env=gen.fromScene(room,.05);S2.pmRenderer=r;return S2.env.texture}
+ finally{gen.dispose();for(const m of room.children){m.geometry.dispose();m.material.dispose()}}
+}
+// 陰影相機必須包住實際房間。地板可達 18 公尺，納入會稀釋門縫和踢腳板的精度。
+function studioLight(mode='full'){
+ const T=THREE,{scene,renderer}=three,{main,hemi,fill,ambient,bounds,env}=S2.light
+ const modern=mode==='full',before=mode==='old',shadow=main.shadow,cam=shadow.camera
+ scene.background.set(modern?0x959993:0x443a32);scene.environment=modern?env:null
+ scene.fog=modern?null:new T.Fog(0x443a32,12000,27000)
+ renderer.toneMappingExposure=modern?.84:.78
+ ambient.intensity=modern?.24:.34;hemi.intensity=modern?.44:.46;hemi.color.set(modern?0xfffaff:0xffe9cc)
+ main.intensity=modern?1.12:.9;main.color.set(modern?0xfff4e7:0xffd7a6)
+ fill.intensity=modern?.23:.2
+ for(let o of S2.soft)o.visible=modern
+ const centre=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3()),radius=size.length()/2
+ const dir=new T.Vector3(!linkedKitchenWalls()?-1:state.walls[0]?.cornerSide==='right'?-.72:.72,1.12,linkedKitchenWalls()?1:.64).normalize()
+ if(modern){main.target.position.copy(centre);main.position.copy(centre).addScaledVector(dir,Math.max(5500,radius*2.1))}
+ else{main.target.position.set(0,0,0);main.position.set(1800,4200,2600)}
+ shadow.bias=before?-.00025:-.00012;shadow.normalBias=before?0:2
+ if(before)Object.assign(cam,{left:-5,right:5,top:5,bottom:-5,near:.5,far:500})
+ else{
+  const along=main.position.clone().sub(main.target.position).normalize()
+  if(main.position.clone().sub(centre).dot(along)<radius+100)main.position.addScaledVector(along,radius+100-main.position.clone().sub(centre).dot(along))
+  cam.position.copy(main.position);cam.lookAt(main.target.position);cam.updateMatrixWorld(true)
+  const b=bounds.clone().applyMatrix4(cam.matrixWorldInverse),pad=b.getSize(new T.Vector3()).multiplyScalar(.055)
+  Object.assign(cam,{left:b.min.x-pad.x,right:b.max.x+pad.x,bottom:b.min.y-pad.y,top:b.max.y+pad.y,near:Math.max(1,-b.max.z-pad.z),far:-b.min.z+pad.z})
+ }
+ cam.updateProjectionMatrix();main.target.updateMatrixWorld();main.updateMatrixWorld();shadow.needsUpdate=true
+}
+// 局部接觸漸層同時支援手機省電模式。不以半透明牆或多餘模型模擬陰影。
+function studioContact(wall,wg){
+ const span=physicalLayerSpan(wall,'lower',true);if(!span.width)return
+ const can=document.createElement('canvas');can.width=256;can.height=64
+ const ctx=can.getContext('2d'),g=ctx.createLinearGradient(0,0,0,64)
+ g.addColorStop(0,'#170e0360');g.addColorStop(.63,'#170e0349');g.addColorStop(1,'#170e0300')
+ ctx.fillStyle=g;ctx.fillRect(0,0,256,64)
+ ctx.globalCompositeOperation='destination-in';const f=ctx.createLinearGradient(0,0,256,0)
+ f.addColorStop(0,'#0000');f.addColorStop(.06,'#000');f.addColorStop(.94,'#000');f.addColorStop(1,'#0000')
+ ctx.fillStyle=f;ctx.fillRect(0,0,256,64)
+ const mat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(can),transparent:true,depthWrite:false,toneMapped:false})
+ const depth=sizes.lowerDepth+215,o=new THREE.Mesh(new THREE.PlaneGeometry(span.width+220,depth),mat)
+ o.position.set(span.start+span.width/2,0,depth/2);o.rotation.x=-Math.PI/2;o.userData.floorVisual=true
+ wg.add(o);S2.soft.push(o)
+}
+function studioBuild(main,hemi,fill){
+ const T=THREE,{group,scene}=three
+ const bounds=new T.Box3()
+ group.updateMatrixWorld(true)
+ group.traverse(o=>{
+  if(o.isLineSegments){S2.lines.push({o,opacity:o.material.opacity});return}
+  if(o.userData.s2Face)S2.fronts.push(o)
+  if(!o.isMesh)return
+  const d=o.userData
+  if(!d.floorVisual)bounds.expandByObject(o)
+  if(d.floorVisual)o.castShadow=false
+  let wall=null,unit=null,face=null
+  for(let t=o;t;t=t.parent){
+   if(t.userData.wallIndex!=null)wall=t
+   if(t.userData.s2Unit)unit=t.userData.s2Unit
+   if(t.userData.s2Face)face=t
+  }
+  const wi=wall?.userData.wallIndex,cid=unit?.id
+  let role=d.s2Role||o.material.userData.s2Role
+  // 只有金屬零件套龍頭色，密封圈、出水濾網與水柱維持各自材質。
+  if(d.equipment==='faucet'&&o.material.metalness>.1)role='faucet'
+  if(d.floorVisual)role='floor'
+  if(d.wallVisual)role='wall'
+  if(d.countertopVisual||d.backsplashVisual)role='countertop'
+  if(d.topFillerVisual)role='upperDoor'
+  if(d.toeKickVisual)role='body'
+  if(d.doorPanel||d.sideTreatment||role==='door')role=unit?.type==='upper'?'upperDoor':'lowerDoor'
+  if(face&&!d.doorPanel&&!role)role='handle'
+  if(!role){if(o.material.isMeshStandardMaterial)o.material.envMapIntensity=o.material.metalness>.3?.65:.2;return}
+  const raw=studioUV(o,wall)
+  const white=new T.MeshStandardMaterial({color:{floor:0xaaa9a6,wall:0xcdcdcb,handle:0x888887,body:0xcecdca}[role]||0xe7e6e2,roughness:.7,envMapIntensity:.16})
+  S2.originals.add(o.material);S2.originals.add(white)
+  S2.list.push({o,role,wi,cid,slot:d.doorPanel?face?.userData.slot:undefined,raw,white,base:o.material})
+ })
+ for(const wg of group.children)if(wg.userData.wallIndex!=null)studioContact(state.walls[wg.userData.wallIndex],wg)
+ if(bounds.isEmpty())bounds.set(new T.Vector3(),new T.Vector3(1500,2200,700))
+ let sweep=Math.max(850,...S2.fronts.map(o=>o.userData.sweep||0))
+ bounds.expandByVector(new T.Vector3(sweep,200,sweep))
+ scene.add(main.target)
+ S2.light={main,hemi,fill,ambient:scene.children.find(o=>o.isAmbientLight),bounds,env:studioEnvironment()}
+ studioLight();studioApply()
+}
+function studioDispose(keep){
+ studioClose()
+ for(let o of S2.soft)o.material.map.dispose()
+ for(let m of S2.originals)m.dispose()
+ S2.originals.clear()
+ if(!keep){for(let m of studioCache.values()){m.map?.dispose();m.dispose()}studioCache.clear();S2.env?.dispose();S2.env=null}
+ Object.assign(S2,{list:[],lines:[],fronts:[],units:[],light:null,soft:[],inside:false})
+ st('Inside').classList.remove('on');st('Inside').textContent='整排內部'
+}
+
+// 工作台工具只在場景就緒後接手，預覽用獨立資料，關閉或 Esc 不會污染專案。
+function studioUnit(parent,c,wall){
+ const group=new THREE.Group()
+ group.userData.s2Unit={id:c.id,type:c.type};parent.add(group)
+ addCabinet3D(group,c,wall)
+ if(group.children.length&&c.purpose!=='filler')S2.units.push({group,c,wi:parent.userData.wallIndex})
+}
+function studioReady(){
+ if(three.group&&S2.light)return true
+ showKitchenToast('請先等候 3D 完成載入，並確認 WebGL 可用。','warning');return false
+}
+function studioResize(){
+ el.threeView.classList.toggle('k2Narrow',!st('Pane').hidden)
+ if(three.camera){resize3DRenderer();requestThreePaint()}
+}
+function studioToggleInside(value){
+ if(!studioReady())return
+ for(const f of S2.fronts)f.visible=!value
+ S2.inside=value;st('Inside').classList.toggle('on',value);st('Inside').setAttribute('aria-pressed',String(value))
+ st('Inside').textContent=value?'恢復門片':'整排內部'
+ requestThreePaint()
+}
+function studioClose(){
+ if(S2.inspect)studioBack()
+ if(S2.edit&&S2.light)studioApply()
+ S2.edit=null;st('Pane').hidden=true;st('Compare').hidden=true;st('Open').classList.remove('on');st('Break').classList.remove('on')
+ el.threeView.classList.remove('k2Narrow')
+ if(three.renderer&&three.camera&&el.threeContainer.offsetWidth)studioResize()
+}
+function studioPane(dismantle){
+ studioClose();kEl('kPanel').hidden=true
+ if(S2.inside)studioToggleInside(false)
+ st('Pane').hidden=false;st('Scroll').hidden=st('Foot').hidden=dismantle;st('Explode').hidden=!dismantle
+ st('Title').textContent=dismantle?'櫃體拆解':'材質型錄　130 款'
+ st(dismantle?'Break':'Open').classList.add('on');studioResize()
+}
+function studioTarget(){
+ const role=st('Role').value,scope=st('Scope').value,wi=+st('Wall').value,cid=st('Cab').value,slot=+st('Leaf').value
+ const key=studioKeys(role,wi,cid,slot)[['row','cab','leaf'].indexOf(scope)]
+ return {role,scope,wi,cid,slot,key}
+}
+function studioSelect(node,items,preferred){
+ let keep=preferred??node.value;node.replaceChildren()
+ for(const [v,label] of items)node.add(new Option(label,v))
+ if(items.some(([v])=>String(v)===String(keep)))node.value=keep
+}
+function studioOptions(level){
+ const role=st('Role').value,door=role.endsWith('Door')
+ const scopes=[['all','全案此部位']]
+ if(!['floor','countertop'].includes(role))scopes.push(['row','指定牆面'])
+ if(door||role==='body'||role==='handle'||role==='faucet')scopes.push(['cab','指定櫃體'])
+ if(door)scopes.push(['leaf','單片門板'])
+ studioSelect(st('Scope'),scopes)
+ const scope=st('Scope').value
+ studioSelect(st('Wall'),state.walls.map((w,i)=>[i,'牆 '+(i+1)+' · '+w.width+' mm']),level==='start'?state.activeWallIndex:null)
+ const wi=+st('Wall').value
+ st('Wall').hidden=scope==='all';st('Cab').hidden=!['cab','leaf'].includes(scope);st('Leaf').hidden=scope!=='leaf'
+ const units=S2.units.filter(u=>u.wi===wi&&S2.list.some(r=>r.wi===wi&&r.cid===u.c.id&&r.role===role&&(scope!=='leaf'||r.slot!=null)))
+ studioSelect(st('Cab'),units.map(({c})=>[c.id,c.name+' · '+c.width+' mm']))
+ const cid=st('Cab').value
+ let faces=S2.list.filter(r=>r.cid===cid&&r.wi===wi&&r.role===role&&r.slot!=null)
+ studioSelect(st('Leaf'),faces.map(r=>[r.slot,faces.length===1?'單片':faces.length===2&&units.find(u=>u.c.id===cid)?.c.frontStyle==='double-door'?(r.slot?'右門':'左門'):'由上到下 · 第 '+(r.slot+1)+' 片']))
+ if(level==='start'||level==='role'){
+  st('Search').value='';st('Family').value='';st('Sets').scrollTop=0
+ }
+ if(level==='start'||level==='role')st('Filter').value={body:'W',handle:'H',faucet:'H',countertop:'T',wall:'B',floor:'F'}[role]||'DW'
+ studioShowSwatches()
+}
+function studioShowSwatches(){
+ const {palette:p,mode,edge}=S2.edit
+ const {role,scope,wi,cid,slot,key}=studioTarget()
+ const missing=(scope==='cab'||scope==='leaf')&&!cid
+ const m=studioResolve(p,role,scope==='all'?-1:wi,['leaf','cab'].includes(scope)?cid:null,scope==='leaf'?slot:null)
+ const filter=st('Filter').value
+ // 依色系、名稱與部位交集篩選。舊色票識別碼不隨排序改變。
+ const family=st('Family').value,term=st('Search').value.trim().toLowerCase()
+ let count=0,sets=0
+ for(const b of st('Mats').children){
+  b.hidden=!!((filter&&!filter.includes(b.dataset.code[0]))||(family&&family!==studioLookup.get(b.dataset.code).family)||!b.textContent.toLowerCase().includes(term));if(!b.hidden)count++;b.disabled=missing
+  b.classList.toggle('on',!missing&&b.dataset.code===m.code)
+ }
+ for(const b of st('Sets').children){
+  b.hidden=!!family&&family!==b.dataset.family
+  if(!b.hidden)sets++
+  b.classList.toggle('on',b.dataset.scheme===p.scheme)
+ }
+ st('Count').textContent=count?'顯示 '+count+' 款 · 各色系由淺到深':'找不到符合的材質，請切換為全部色系或類別。'
+ st('RecipeLabel').textContent='整案配色 · '+sets+' 套'+(sets?'':'（請選全部色系）')
+ st('Inherit').hidden=scope==='all';st('Inherit').disabled=!p.parts?.[key]
+ st('Display').classList.toggle('on',mode==='material');st('White').classList.toggle('on',mode==='white');st('Edges').classList.toggle('on',edge)
+ st('Note').textContent=missing?'此牆沒有可選部件，請更換牆面或範圍。':m.code+' '+m.name+' · '+m.tileMm.join(' × ')+' mm　粗糙 '+m.roughness+'　金屬 '+m.metalness+'。保留 '+Object.keys(p.parts).length+' 項局部設定。'
+ studioApply(p,mode,edge)
+}
+function studioPick(m){
+ const {role,scope,key}=studioTarget(),p=S2.edit.palette
+ if(scope==='all'){p[role]=m.id;if(role==='lowerDoor')p.door=m.id;p.scheme='自訂'}
+ else if(m)p.parts[key]=m.id
+ else delete p.parts[key]
+ S2.edit.mode='material';studioShowSwatches()
+}
+function studioSave(){
+ const {palette,mode,edge}=S2.edit
+ commitKitchenMutation('材質與配色',()=>{
+  state.materialPalette=palette;state.renderMode=mode;state.projectStyle='k2';state.renderStyle='k2'
+ })
+ S2.edge=edge
+ document.body.dataset.renderMode=mode;kEl('materialRenderBtn').classList.toggle('active',mode==='material')
+ S2.edit=null;studioClose();studioApply();renderAll();showKitchenToast('已套用 '+(mode==='white'?'白模':palette.scheme))
+}
+function studioOpen(){
+ if(!studioReady())return
+ studioPane(false)
+ S2.edit={palette:studioPalette(),mode:'material',edge:S2.edge}
+ st('Scope').value='all';st('Role').value='lowerDoor'
+ studioOptions('start');st('Scroll').scrollTop=0
+}
+function studioInit(){
+ studioSelect(st('Family'),[['','全部色系'],...studioData.groups.map(g=>[g,g])])
+ st('Family').onchange=()=>{st('Sets').scrollTop=0;studioShowSwatches()}
+ st('Search').oninput=studioShowSwatches
+ studioSelect(st('Role'),Object.entries(studioRoles))
+ studioSelect(st('Filter'),[['','全部 130 款'],['DW','門板與木紋'],...['D','W','T','H','B','F'].map(k=>[k,studioLookup.get(k+'01').group])])
+ for(let [i,r] of studioData.recipes.entries()){
+  const b=kBtn(st('Sets'),r.name,()=>{S2.edit.palette=studioRecipe(i,S2.edit.palette);S2.edit.mode='material';studioShowSwatches()})
+  b.dataset.scheme=r.name;b.dataset.family=r.family;let strip=document.createElement('span')
+  for(const k of ['upperDoor','lowerDoor','countertop','wall','floor']){
+   let chip=document.createElement('i');chip.style.backgroundImage='url('+studioMaps[r[k]]+')';strip.appendChild(chip)
+  }
+  b.prepend(strip)
+ }
+ for(const m of studioData.catalog){
+  let b=kBtn(st('Mats'),m.code+' '+m.name,()=>studioPick(m))
+  b.dataset.code=m.code;b.title=m.tileMm.join(' × ')+' mm'
+  let pic=new Image();pic.src=studioMaps[m.code];pic.alt='';b.prepend(pic)
+ }
+ for(const id of ['Role','Scope','Wall','Cab','Leaf','Filter'])st(id).onchange=()=>studioOptions(id.toLowerCase())
+ st('Inherit').onclick=()=>studioPick(null)
+ st('Apply').onclick=studioSave
+ st('Display').onclick=()=>{S2.edit.mode='material';studioShowSwatches()}
+ st('White').onclick=()=>{S2.edit.mode='white';studioShowSwatches()}
+ st('Edges').onclick=()=>{S2.edit.edge=!S2.edit.edge;studioShowSwatches()}
+ st('Open').onclick=studioOpen
+ st('Inside').onclick=()=>{studioClose();studioToggleInside(!S2.inside)}
+ st('Break').onclick=studioBreak
+ st('Chosen').onchange=studioFocus
+ st('Amt').oninput=studioSpread
+ st('Diff').onclick=studioCompare
+ st('Full').onclick=()=>studioShot(false);st('Shadow').onclick=()=>studioShot(true)
+ st('Range').oninput=studioDivider
+ for(let id of ['Cancel','X','Quit','Assemble'])st(id).onclick=studioClose
+ kEl('kToggle').addEventListener('click',studioClose)
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return
+  if(S2.edit||S2.inspect||!st('Compare').hidden){e.stopImmediatePropagation();studioClose()}
+  else if(S2.inside)studioToggleInside(false)
+ },true)
+}
+// 以同一個相機、幾何及門片角度即時取樣。比較完立刻恢復原場景，拉動分隔線不重新算陰影。
+function studioDivider(){
+ const v=+st('Range').value
+ st('Line').style.left=v+'%';st('Before').style.clipPath='inset(0 '+(100-v)+'% 0 0)'
+}
+function studioShot(onlyShadow){
+ const {renderer:r,scene,camera}=three
+ const photo=()=>{r.render(scene,camera);return r.domElement.toDataURL('image/jpeg',.94)}
+ try{
+  for(let x of S2.list)x.o.material=x.base
+  for(let x of S2.lines)x.o.material.opacity=x.opacity
+  studioLight('old');st('Before').src=photo()
+  if(onlyShadow)studioLight('shadow')
+  else{studioLight();studioApply()}
+  st('After').src=photo();st('Shadow').classList.toggle('on',onlyShadow);st('Full').classList.toggle('on',!onlyShadow)
+  studioDivider();st('Compare').hidden=false
+ }finally{studioLight();studioApply()}
+}
+async function studioCompare(){
+ if(!studioReady())return
+ studioClose();kEl('kPanel').hidden=true
+ const current=three.scene
+ await Promise.all([...studioCache.values()].map(m=>m.userData.loaded))
+ if(current===three.scene&&state.view.three)studioShot(false)
+}
+// 拆解只移動選中櫃的局部節點，其他物件暫藏。記錄原姿勢避免累加位置誤差或寫入工程座標。
+function studioBreak(){
+ if(!studioReady())return
+ if(kFrame||three.blindCornerDoorAnimation!=null){showKitchenToast('動作結束後即可拆解');return}
+ const units=S2.units.map((u,i)=>[i,u]).filter(([i,u])=>u.group.getObjectByProperty('isMesh',true)&&u.c.purpose!=='appliance'&&kKind(u.c)!=='washer')
+ if(!units.length){showKitchenToast('請先加入可拆解的櫃體');return}
+ studioPane(true)
+ studioSelect(st('Chosen'),units.map(([i,u])=>[i,'牆 '+(u.wi+1)+' · '+u.c.name+'　'+u.c.width]),(units.find(([i,u])=>u.c.purpose==='general'&&u.c.type==='lower')||units[0])[0])
+ studioFocus()
+}
+function studioBack(){
+ const s=S2.inspect;if(!s)return
+ for(let [n,p] of s.nodes)n.position.copy(p)
+ for(let [n,v] of s.hidden)n.visible=v
+ three.target.copy(s.target);three.orbitAzimuth=s.a;three.orbitElevation=s.e;applyOrbit3D(s.distance)
+ S2.inspect=null
+}
+function studioFocus(){
+ studioBack()
+ const unit=S2.units[+st('Chosen').value],g=unit.group,c=unit.c
+ const s=S2.inspect={unit,nodes:[],hidden:[],target:three.target.clone(),a:three.orbitAzimuth,e:three.orbitElevation,distance:three.camera.position.distanceTo(three.target)}
+ for(let child=g;child!==three.group;child=child.parent)for(let o of child.parent.children)if(o!==child){s.hidden.push([o,o.visible]);o.visible=false}
+ const pieces=new Map()
+ g.traverse(o=>{
+  const part=o.userData.s2Move
+  if(!part)return
+  s.nodes.push([o,o.position.clone(),part])
+  if(part[0])pieces.set(part[0],(pieces.get(part[0])||0)+1)
+ })
+ st('Pieces').textContent=[...pieces].map(([name,n])=>name+' × '+n).join('　')||'整櫃組件'
+ g.updateWorldMatrix(true,true);three.target.copy(new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()))
+ three.orbitAzimuth=g.parent.rotation.y+.51;three.orbitElevation=.34
+ const size=Math.max(c.width+520,cabinetBodyHeight(c,state.walls[unit.wi])+470,cabinetDepth(c)+660)
+ applyOrbit3D(size*1.94*Math.max(1,1/three.camera.aspect))
+ studioSpread()
+}
+function studioSpread(){
+ const v=+st('Amt').value/100;st('Pct').textContent=st('Amt').value+'%'
+ for(let [o,p,[label,x,y,z]] of S2.inspect.nodes)o.position.set(p.x+x*v,p.y+y*v,p.z+z*v)
+ requestThreePaint()
+}
+studioInit()
+
+function kKind(c){
+ if(c.type!=='lower'||!['general','storage','appliance','drawer','open','base'].includes(c.purpose))return ''
+ if(['pull','washer','off'].includes(c.kModel))return c.kModel
+ if(/側拉籃/.test(c.name))return 'pull'
+ if(/洗碗機/.test(c.name)&&!/預留/.test(c.name))return 'washer'
+ return ''
+}
+function kFits(c){return [450,600].includes(+c.width)&&cabinetDepth(c)>=550&&sizes.lowerHeight-sizes.counterThickness>=820&&(!c.customHeight||c.customHeight>=820+sizes.counterThickness)}
+function kModel3D(parent,c,wall){
+ const lower=c.type==='lower',w=c.width,h=cabinetBodyHeight(c,wall),d=cabinetDepth(c),spec=upperMachineSpec(c),kind=kKind(c)
+ if(w<70||h<100||d<95||c.frontStyle==='panel'||c.applianceType==='fridge'||spec&&h<spec.height+60)return false
+ const wash=kind==='washer'&&kFits(c),basket=kind==='pull'&&w>=150&&d>=200&&h>=250
+ if(!wash&&!basket&&(c.purpose==='appliance'||c.frontStyle==='appliance'))return false
+ const T=THREE,PI=Math.PI,V=T.Vector3;
+const mat=(color,r=.32,m=.04)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m});
+const ss=mat(0xbac0c2,.29,.88),edge=mat(0xe4e7e7,.19,.95),grey=mat(0x667079,.36,.8),dark=mat(0x191d20,.48,.42),cast=mat(0x202124,.66,.42),glass=mat(0x101719,.15,.35),white=mat(0xe4e2dc,.38),gold=mat(0xb8874c,.31,.81),ink=mat(0x090d0f),cyan=new T.MeshBasicMaterial({color:0xc2eff0});
+let root;
+function put(g,m,x,y,z){let a=new T.Mesh(g,m);a.castShadow=a.receiveShadow=true;a.position.set(x,y,z);root.add(a);return a}
+function box(w,h,d,x,y,z,m,r=2){
+ r=Math.min(r,w*.48,h*.48,d*.48)
+ const g=new T.BoxGeometry(w,h,d,r?6:1,r?6:1,r?6:1);
+ if(r){let p=g.attributes.position,n=g.attributes.normal;
+ for(let i=0;i<p.count;i++){
+  let a=new V().fromBufferAttribute(p,i),c=new V()
+  ;['x','y','z'].forEach((k,j)=>{const half=[w,h,d][j]/2;let u=a[k]/half;c[k]=Math.sign(u)*(half-r);a[k]=Math.abs(u)<.15?0:c[k]+Math.sign(u)*r*(Math.abs(u)-1/3)*1.5;if(!a[k])c[k]=0})
+  let v=a.sub(c).normalize();c.addScaledVector(v,r);p.setXYZ(i,c.x,c.y,c.z);n.setXYZ(i,v.x,v.y,v.z)
+ }}
+ return put(g,m,x,y,z)
+}
+function cyl(r,h,x,y,z,m,axis='y',top=r){let a=put(new T.CylinderGeometry(top,r,h,56),m,x,y,z);if(axis==='z')a.rotation.x=PI/2;if(axis==='x')a.rotation.z=PI/2;return a}
+function ring(r,t,x,y,z,m){let a=put(new T.TorusGeometry(r,t,8,80),m,x,y,z);a.rotation.x=PI/2;return a}
+function wire(coords,r=2,m=ss){put(new T.TubeGeometry(new T.CatmullRomCurve3(coords.map(a=>new V(...a))),coords.length*5,r,8),m,0,0,0)}
+function rect(w,d,r){let s=new T.Shape(),x=w/2,z=d/2;s.moveTo(x-r,z);s.lineTo(-x+r,z);s.absarc(-x+r,z-r,r,PI/2,PI);s.lineTo(-x,-z+r);s.absarc(-x+r,-z+r,r,PI,PI*1.5);s.lineTo(x-r,-z);s.absarc(x-r,-z+r,r,PI*1.5,PI*2);s.lineTo(x,z-r);s.absarc(x-r,z-r,r,0,PI/2);s.closePath();return s}
+function extrude(s,y,h,m){let g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:16});g.rotateX(-PI/2);put(g,m,0,y,0)}
+// 同一個圓角盆從上緣向下收分。以多道截面連續建立盆壁與內圓角。
+function sink(e,mounted=false){
+ let f=rect(710,450,41);f.holes.push(rect(670,410,23));extrude(f,0,4,edge)
+ let surf=new T.BufferGeometry(),verts=[],idx=[],last;
+ for(let [off,y] of [[0,4],[1,1],[2,-4],[7,-175],[10,-185],[16,-191],[23,-194],[31,-195]]){
+ let pts=rect(670-off*2,410-off*2,Math.max(15,23-off*.22)).getPoints(18),base=verts.length/3;
+ pts.forEach(({x,y:z},j)=>{verts.push(x,y,-z);if(last!==undefined&&j)idx.push(last+j-1,base+j-1,base+j,last+j-1,base+j,last+j)})
+ last=base
+ }
+ surf.setAttribute('position',new T.Float32BufferAttribute(verts,3));surf.setIndex(idx);surf.computeVertexNormals()
+ const skin=ss.clone();skin.side=T.DoubleSide;put(surf,skin,0,0,0)
+ let bottom=rect(611,351,16);let hole=new T.Path();hole.absarc(0,42,47,0,2*PI);bottom.holes.push(hole);extrude(bottom,-198,3,ss)
+ cyl(49,30,0,-213-e*75,-42,grey);cyl(45,5,0,-195-e*75,-42,ink)
+ ring(50,4,0,-193,-42,edge);let y=-191+e*195;cyl(42,4,0,y,-42,grey);ring(39,3,0,y+2,-42,edge)
+ for(let j=0;j<20;j++){let a=PI*j/10;box(4,1,14,26*Math.sin(a),y+2.5,-42+26*Math.cos(a),ink,0).rotation.y=a}
+ cyl(14,9,0,y+5,-42,ss);cyl(8,8,0,y+12,-42,edge)
+ box(82,22,9,0,-40,-200,edge,4);box(65,7,5,0,-40,-194,ink)
+ if(!mounted)for(const x of [-260,260])for(const z of [-215,215])box(26,24,11,x,-12-e*50,z,grey)
+}
+function stove(e){
+ box(612,65,358,0,-34-e*95,0,grey,14);box(705,9,412,0,0,0,glass,6);
+ for(let x of [-175,175]){
+ let y=5+e*60; cyl(95,6,x,y,0,grey);ring(94,2,x,y+4,0,edge);cyl(74,14,x,y+10,0,ink);
+ cyl(61,15,x,y+20+e*29,0,gold);cyl(60,6,x,y+30+e*29,0,cast);cyl(40,3,x,y+34+e*29,0,ink)
+ for(let i=0;i<52;i++){let a=PI*i/26;box(3,11,5,x+60*Math.sin(a),y+23+e*29,60*Math.cos(a),ink,0).rotation.y=a}
+ cyl(24,6,x,y+38+e*29,0,dark)
+ let h=11+e*178;ring(131,7,x,h,0,cast);ring(120,4,x,h,0,cast)
+ for(let i=0;i<5;i++){let a=PI*i*.4;for(let [l,k,b,t] of [[126,21,23,42],[90,43,95,12]])box(13,t,b,x+l*Math.sin(a),h+k,l*Math.cos(a),cast,3).rotation.y=a}
+ }
+ for(let x of [-42,42]){beginPart("knob"+x);let y=6+e*49;cyl(23,4,x,y,148,grey);cyl(19,25,x,y+14,148,ss,'y',17);cyl(16,2,x,y+27,148,edge);box(3,1,11,x,y+29,139,ink,0);endPart()}
+}
+function control(y,z,w){
+ box(w,48,8,0,y,z,glass)
+ for(let i=-2;i<=2;i++){cyl(5,1,i*30-w*.23,y,z+4.4,ss,'z');cyl(3.8,1,i*30-w*.23,y,z+5,glass,'z')}
+ box(83,27,1,w*.24,y,z+4.4,ink,0)
+ for(let [i,d] of [[-24,'bc'],[-4,'abcdef'],[13,'abcdg'],[30,'abcdef']]){
+ for(let [ch,x,t,v] of [['a',0,9,0],['b',6,4,1],['c',6,-4,1],['d',0,-9,0],['e',-6,-4,1],['f',-6,4,1],['g',0,0,0]])
+ if(d.includes(ch))box(v?1:10,v?7:1,1,w*.24+i+x,y+t,z+5.2,cyan,0)}
+ for(let t of [-3,3])box(2,2,1,w*.24+4.5,y+t,z+5.2,cyan,0)
+}
+function rack(w,d,y,z){
+ for(let i=-9;i<=9;i++){let x=w*i/19;wire([[x,y+81,z-d/2],[x,y+8,z-d/2+6],[x,y,z-d/2+28],[x,y,z+d/2-28],[x,y+8,z+d/2-6],[x,y+81,z+d/2]],2.3,ss)}
+ for(let i of [0,42,79]){for(let s of [-1,1]){box(w,5,5,0,y+i,z+s*d/2,edge,1);box(5,5,d,s*w/2,y+i,z,edge,1)}}
+ for(let j=-4;j<=4;j++)box(w,4,4,0,y,z+j*d/10,grey,0)
+ for(let s of [-1,1])for(let i=-6;i<=6;i++)wire([[i*27,y,z+s*d*.27],[i*27+9,y+72,z+s*d*.27]],2)
+}
+function washer(e){
+ box(584,100,487,0,56,-25,dark);box(530,75,32,0,42,213,ink)
+ for(let s of [-1,1]){box(26,710,542,284*s,464,0,ss,5);for(let y of [201,492])box(15,17,500,s*263,y,0,grey)}
+ box(588,22,542,0,810,0,ss);box(546,704,24,0,454,-252,grey);box(546,24,527,0,111,0,ss)
+ box(395,8,41,0,140,0,grey).rotation.y=.4;cyl(40,18,0,141,0,ss)
+ groupParts("bottom",()=>rack(491,440,212,14));groupParts("top",()=>rack(491,440,510,14));beginPart("door")
+ let z=294;box(590,699,36,0,467,z,ss,5);control(773,z+22,585)
+ box(351,46,6,0,705,z+19,dark)
+ box(380,14,37,0,723,z+34,edge,5);endPart()
+}
+function dryer(e){
+ box(794,404,15,0,202,-162,grey);for(let s of [-1,1])box(23,404,328,385*s,202,5,ss)
+ for(let y of [15,389])box(758,30,318,0,y,5,ss)
+ for(let s of [-1,1])box(11,320,320,s*373,199,14,ss)
+ rack(708,269,69,14+e*216);rack(708,269,217,14+e*204)
+ groupParts("tray",()=>box(723,10,300,0,37,14,ss));beginPart("door");let z=190;
+ let m=glass.clone();m.transparent=true;m.opacity=.45;m.depthWrite=false
+ box(776,326,8,0,211,z,m);for(let x of [-388,388])box(14,330,21,x,210,z,edge)
+ box(791,32,18,0,388,z,ss);control(25,z+6,790);box(373,12,32,0,61,z+13,edge);endPart()
+}
+function hood(e){
+ box(645,229,282,0,163,-16,grey,16)
+ for(let x of [-159,159]){cyl(74,40,x,295,-20,ss);cyl(69,2,x,315,-20,dark)}
+ box(765,51,333,0,41,0,ss,5);beginPart("slide");box(760,26,173,0,18,155,grey);
+ control(32,245+e*107,765);endPart();
+ for(let s of [-1,1]){
+ let y=-4-e*140,x=166*s;
+ box(310,9,228,x,y,-23,dark);for(let i=-14;i<=14;i++)box(5,6,212,x+i*10,y-6,-23,ss,1)
+ for(let z of [-132,86])box(311,15,8,x,y-3,z,edge)
+ box(47,5,17,x,y-11,66,grey);
+ groupParts("light"+s,()=>{cyl(25,6,x*1.72,3,146,edge);cyl(22,4,x*1.72,0,146,new T.MeshBasicMaterial({color:0xffefcc}))})
+ }}
+function model(i,e=0,side='right'){
+ root=new T.Group();
+ if(!i)root.add(modelTap(T,side,e,true))
+ if(i===1)sink(e);if(i===2)stove(e);if(i===3)washer(e);if(i===4)dryer(e);if(i===5)hood(e)
+ if(i===6){
+ sink(0,true);let slab=rect(870,600,6);slab.holes.push(rect(670,410,23));let x=side==='left'?-224:224
+ let bore=new T.Path();bore.absarc(x,260,17,0,PI*2);slab.holes.push(bore);extrude(slab,4,34,white)
+ let tap=modelTap(T,side,0,true);tap.position.set(x,38,-260);root.add(tap)
+ for(let s of [-1,1]){box(19,227,550,s*386,-110,-23,white);box(395,219,19,s*199,-112,263,mat(0x997452))}
+ box(773,225,12,0,-110,-294,white)
+ }
+ return root
+}
+
+
+ const $=id=>document.getElementById(id),deg=PI/180;
+let stack=[];
+function beginPart(id){stack.push(root);let p=new T.Group();root.add(p);root=p;p.name=id}
+function endPart(){root=stack.pop()}
+function groupParts(id,f){beginPart(id);f();endPart()}
+function joint(node,parent,x,y,z){let p=new T.Group();parent.add(p);p.position.set(x,y,z);p.attach(node);return p}
+
+ function section(x,w,y,pts,material){
+ // 在 Z、Y 平面繪製截面，沿著正 X 延伸為整段型材。
+ let s=new T.Shape();pts.forEach(([z,t],i)=>s[i?'lineTo':'moveTo'](-z,t));s.closePath()
+ let g=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.rotateY(PI/2)
+ return put(g,material,x-w/2,y,0)
+}
+function adjustFoot(x,z){
+ // 腳座固定於櫃底，展示時可隱藏前方踢腳板。沒有改動櫃高。
+ cyl(37,9,x,115.5,z,ink);cyl(22,51,x,86,z,dark);cyl(15,39,x,43,z,grey)
+ cyl(27,15,x,59,z,ink);cyl(29,20,x,17,z,dark);cyl(35,7,x,3.5,z,ink)
+ for(let j=0;j<8;j++)cyl(16,1.8,x,28+3*j,z,dark)
+ for(let j=0;j<12;j++){let a=j*PI/6;box(6,16,5,x+29*Math.sin(a),16,z+29*Math.cos(a),ink,0).rotation.y=a}
+}
+
+ let m={actions:{}}
+ function action(id,label,max,unit,ms,apply,nodes=[],lock=null){
+ let a={id,label,max,unit,ms,apply,t:0,goal:0,lock};m.actions[id]=a
+ for(const n of nodes)n.userData.key=id
+ return a
+}
+function busy(k){let a=m.actions[k];return a.t>0||a.goal>0}
+function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
+
+ // 活動軸在設備本身的座標系設定。先建立轉軸再放到牆上，鏡射牆仍向室內開啟。
+ function machine(i,obj){
+  root=obj
+  let get=n=>obj.getObjectByName(n)
+   if(i===1||i===2){
+  const wash=i===1,door=joint(get('door'),obj,0,wash?117.5:404,wash?312:202)
+  const racks=wash?['bottom','top']:['tray']
+  action('door',wash?'下翻門':'上掀門',90,'°',wash?710:530,v=>door.rotation.x=(wash?1:-1)*v*deg,[door],on=>{
+   if(on&&busy('power'))return '運轉示意中，請先停機再開門。'
+   if(!on&&racks.some(busy))return wash?'碗籃尚未收回。請先收籃，或按「全部收合」。':'請先收回集水盤，再關玻璃門。'
+  })
+  for(let id of racks){let a=get(id);action(id,{bottom:'下碗籃',top:'上碗籃',tray:'集水盤'}[id],{bottom:405,top:345,tray:245}[id],' mm',490,v=>a.position.z=v,[a],on=>on&&!full('door')?'請先將門開至 90°，再拉出。':'')}
+  // 保留固定控制區的位置，在門群組上增設示意燈，運轉狀態不可和開門同時成立。
+  let led=mat(0x223232);get('door').add(new T.Mesh(new T.SphereGeometry(6,16,10),led))
+  let light=get('door').children.at(-1);light.position.set(wash?220:310,wash?773:25,wash?324:202)
+  get('door').traverse(o=>{if(o.material===cyan)o.material=led})
+  action('power',wash?'洗程示意':'烘乾示意',1,'',220,v=>led.emissive.setRGB(.15*v,.96*v,.72*v),[light],on=>on&&(busy('door')||racks.some(busy))?'請先收好內件並關門，再啟動運轉示意。':'')
+ }
+ if(i===3){
+  let slide=get('slide'),lights=[get('light-1'),get('light1')]
+  for(let a of lights){slide.attach(a);a.children[1].material=new T.MeshBasicMaterial()}
+  let indicator=mat(0x182524);slide.traverse(o=>{if(o.material===cyan)o.material=indicator})
+  action('slide','集煙板',130,' mm',430,v=>slide.position.z=v,[slide])
+  action('lamp','工作燈',1,'',200,v=>lights.forEach(a=>a.children[1].material.color.setRGB(.16+v*2,.16+v*1.6,.15+v)),lights)
+  action('fan','風機指示',1,'',300,v=>indicator.emissive.setRGB(.13*v,.96*v,.76*v))
+ }
+ if(i===4){
+  let stem=get('lever'),p=joint(stem,stem.parent,(obj.userData.side==="left"?-43:43),84,0),arm=get('gooseneck').parent
+  let water=new T.Mesh(new T.CylinderGeometry(5,7,1,20),new T.MeshBasicMaterial({color:0x3799be,transparent:true,opacity:.72,toneMapped:false}))
+  arm.add(water)
+  action('water','把手出水',32,'°',310,v=>{p.rotation.x=v*deg;let len=(190+sinkSpecForCabinet(c).bowlDepth)*v/32;water.visible=v>0;water.scale.y=len;water.position.set(0,189-len/2,210)},[p,get('handle'),get('mixer')])
+  action('arm','轉動彎管',30,'°',490,v=>arm.rotation.y=(obj.userData.side==="left"?1:-1)*(45-v)*deg,[arm])
+ }
+ if(i===5){
+  for(let s of [-1,1]){
+   let id=s<0?'a':'b',x=s*42,p=joint(get('knob'+x),obj,x,6,148),blue=new T.MeshBasicMaterial({color:0x157bef,transparent:true,opacity:.9,toneMapped:false})
+   groupParts('flame'+id,()=>{for(let j=0;j<36;j++){let a=j*PI/18;put(new T.ConeGeometry(4,25,8),blue,175*s+67*Math.sin(a),12.5,67*Math.cos(a))}})
+   let band=get('flame'+id)
+   action(id,s<0?'左爐旋鈕':'右爐旋鈕',85,'°',340,v=>{p.rotation.y=-v*deg;band.visible=v>20;band.scale.y=Math.max(.05,(v-20)/65);band.position.y=30},[p,band])
+  }
+ }
+
+ }
+ const base=lower?sizes.toeKickHeight:upperBottom(),x=c.x+w/2,group=new T.Group()
+ parent.add(group);group.name='K1 '+c.name;group.userData.cabinetId=c.id
+ function device(i,number,y,z,sx,sy,sz){
+  const obj=model(number);machine(i,obj);obj.scale.set(sx,sy,sz);obj.position.set(x,y,z);group.add(obj)
+ }
+ if(wash)device(1,3,0,d*.485,(w-4)/594,(sizes.lowerHeight-sizes.counterThickness)/821,d/560)
+ else{
+  const bottom=base+(spec?spec.height+5:0),H=base+h-bottom,t=17.5
+  const body=mat(projectMaterialColor('body',0xeeeae5),.73),paint=mat(shadeThreeColor(projectMaterialColor('door',0xf5f4f0),.84),.65)
+  body.userData.s2Role='body';paint.userData.s2Role='door'
+  root=group
+  // 第 13 頁兩側共扣 35，前後兩支直立橫桿。上櫃另有頂板，空櫃不臆加活動層板。
+  for(let s of [-1,1]){
+   box(t,H,d,x+s*(w-t)/2,bottom+H/2,d/2,body,0).userData.s2Move=['側板',s*240,0,0]
+   if(lower){
+    let rail=Math.min(80,H-t)
+    box(w-35,rail,t,x,bottom+H-rail/2,s<0?t/2:d-(c.handleStyle==='c-channel'?46:10),body,0).userData.s2Move=['橫桿',0,180,s*105]
+   }
+  }
+  box(w-35,t,d,x,bottom+t/2,d/2,body,0).userData.s2Move=['底板',0,-165,0]
+  if(!lower)box(w-35,t,d,x,bottom+H-t/2,d/2,body,0).userData.s2Move=['頂板',0,160,0]
+  const bh=lower?Math.max(1,H-100):H-35
+  box(w-20,bh,8,x,bottom+t+bh/2,6,body,0).userData.s2Move=['背板',0,40,-250]
+  if(lower&&w>=160&&d>200)for(let a of [-1,1])for(let b of [-1,1]){
+   let foot=new T.Group();group.add(foot);root=foot;foot.userData.s2Move=['調整腳',0,-280,0];foot.scale.y=base/120;adjustFoot(x+a*(w/2-53),d/2+b*(d/2-92))
+  }
+  root=group
+  const face={x:c.x,y:bottom,width:w,height:H}
+  let panels=frontPanelRects(basket?{...c,frontStyle:'single-door'}:c,face)
+  const slide=basket||['two-small-one-large','two-drawer','three-drawer'].includes(c.frontStyle)
+  panels.forEach((panel,index)=>{
+   const W=panel.width,B=panel.height,Y=bottom+H-(panel.y-bottom)-B,X=panel.x+W/2
+   const s=index?1:-1,front=d+sizes.doorThickness
+   const a=new T.Group();group.add(a);root=a
+   // G 與斜把手跟隨前板，崁 C 鋁料固定在桶身。沿用既有面板切分，避免各視圖的分割線不同。
+   let type=c.handleStyle,offset=type==='bar'?19:type==='c-channel'?32:0
+   if(B<50){type='none';offset=0}
+   const edgeGroup=new T.Group();a.add(edgeGroup);root=edgeGroup
+   edgeGroup.userData={s2Face:true,slot:index,sweep:W,s2Move:['面板',0,0,360]}
+   edgeGroup.position.set(X,lower?Y:Y+B,d);if(!lower)edgeGroup.rotation.z=Math.PI
+   if(type==='bevel')section(0,W,0,[[0,0],[20,0],[20,B-9],[16,B-9],[0,B-25]],paint)
+   else box(W,B-offset,20,0,(B-offset)/2,10,paint,0)
+   const door=root.children[0];door.userData.doorPanel=true;addEdges(root,door.geometry,door.position,0x646565)
+   if(type==='bar')section(0,W,B,[[0,-19],[0,-1],[20,-1],[20,-6],[18,-6],[18,-3],[2,-3],[2,-17],[20,-17],[20,-19]],ss)
+   if(type==='c-channel'){
+    const fixed=new T.Group();group.add(fixed);fixed.position.copy(edgeGroup.position);fixed.rotation.copy(edgeGroup.rotation);fixed.userData.s2Move=["崁 C",0,0,115];root=fixed
+    section(0,W,B,[[-1,0],[-31,0],[-31,-32],[-1,-32],[-1,-29],[-28,-29],[-28,-3],[-1,-3]],grey).userData.s2Role="handle" 
+   }
+   root=a
+   if(slide){
+    const L=Math.max(35,d-75),z=d-L/2-5,span=Math.max(12,w-85),rise=Math.max(22,B-70)
+    for(let r of [-1,1]){
+     root=group;box(6,20,L,X+r*(w/2-22),Y+34,z,grey,0).userData.s2Move=['',r*240,0,0]
+     root=a;box(6,18,L,X+r*(w/2-28),Y+34,z,ss,0)
+    }
+    if(basket){
+     for(let r of [-1,1])for(let f of [-1,1])box(7,B*.82,9,X+r*(span/2-4),Y+B*.48,z+f*(L/2-9),ss,0)
+     for(let y of [Y+47,Y+B*.56]){
+      box(span,6,L,X,y,z,grey,0)
+      for(let r of [-1,1])for(let v of [29,69]){
+       box(span,5,5,X,y+v,z+r*(L/2-5),ss,0);box(5,5,L,X+r*(span/2-3),y+v,z,ss,0)
+      }
+     }
+    }else{
+     box(span,12,L,X,Y+27,z,body,0)
+     for(let r of [-1,1])box(12,rise,L,X+r*(span/2+6),Y+22+rise/2,z,body,0)
+     box(span,rise,12,X,Y+22+rise/2,z-L/2+6,body,0)
+    }
+    a.userData.s2Move=['抽拉組',0,0,165];action('slide'+index,basket?'側拉籃':'抽屜 '+(index+1),L*.85,' mm',490,v=>a.position.z=v,[a])
+   }else{
+    let axis=X+s*W/2
+    if(W>=90&&B>=180)for(let y of [Y+B*.2,Y+B*.8]){
+     root=a;box(30,49,4,axis-s*27,y,d-2,ss,0).userData.s2Move=['鉸鍊',0,0,306];cyl(15,7,axis-s*27,y,d-5,grey,'z').userData.s2Move=['',0,0,306]
+     root=group;box(8,42,36,c.x+(s===1?w-22:22),y,d-28,ss,0).userData.s2Move=['',s*240,0,0]
+    }
+    let pivot=joint(a,group,axis,Y+B/2,front)
+    action('leaf'+index,panels.length===1?'開門':index?'右門':'左門',90,'°',470,v=>pivot.rotation.y=s*v*deg,[pivot])
+   }
+  })
+  if(spec)device(c.purpose==='hood'?3:2,c.purpose==='hood'?5:4,base,c.purpose==='hood'?d*.48:d*.49,(w-6)/(c.purpose==='hood'?765:794),c.purpose==='hood'?spec.height/67:spec.height/404,d/(c.purpose==='hood'?360:350))
+  if(c.purpose==='stove')device(5,2,sizes.lowerHeight+4,sizes.counterDepth/2,Math.min(1,(w-35)/705),1,Math.min(1,sizes.counterDepth/500))
+  if(c.purpose==='sink'){
+   let spec=sinkSpecForCabinet(c),layout=tapLayout(wall,c)
+   let bowl=new T.Group();root=bowl;sink(0,true)
+   bowl.scale.set(spec.length/710,spec.bowlDepth/195,spec.depth/450)
+   bowl.position.set(x,sizes.lowerHeight-(c.sinkMount==='undermount'?sizes.counterThickness+4:c.sinkMount==='flush'?4:0),sizes.counterDepth/2)
+   group.add(bowl)
+   if(layout.land>=60){
+    let tap=modelTap(T,layout.side);machine(4,tap);tap.position.set(c.x+layout.localX,sizes.lowerHeight,layout.z);group.add(tap)
+   }
+  }
+ }
+ const ops=Object.values(m.actions)
+ for(const a of ops)a.apply(0)
+ group.traverse(o=>{if(o.userData.key)Object.defineProperty(o.userData,'kAction',{value:m.actions[o.userData.key],enumerable:false})})
+ if(ops.length)kParts.push({wall:state.walls.indexOf(wall)+1,c,ops})
+ return true
+}
+
+let kParts=[],kFrame=0,kLast=0,kClosing=false,kToe=false
+function kReset(){
+ cancelAnimationFrame(kFrame);kFrame=0;kLast=0;kParts=[];kClosing=kToe=false
+}
+function kRun(a){
+ if(S2.inspect)return
+ if(kClosing)return
+ const err=a.lock?.(!a.goal)
+ if(err){showKitchenToast(err,'warning');kText(kEl('kInfo'),err);return}
+ a.goal=+!a.goal
+ kText(kEl('kInfo'),'雙擊門板或下方按鈕。機型及行程為示意。')
+ kStartFrame()
+}
+function kStartFrame(){if(!kFrame){kLast=performance.now();kFrame=requestAnimationFrame(kTick)}}
+function kTick(now){
+ let dt=matchMedia('(prefers-reduced-motion:reduce)').matches?1000:Math.min(80,now-kLast),more=false
+ kLast=now;kFrame=0
+ for(let {ops} of kParts)for(let a of ops){
+  // 等內籃實際回到原點才允許關門，不以固定延遲猜測動畫是否完成。
+  if(kClosing&&!a.lock?.(false))a.goal=0
+  if(a.goal!==a.t){
+   a.t=a.goal?Math.min(1,a.t+dt/a.ms):Math.max(0,a.t-dt/a.ms)
+   a.apply(a.max*a.t*a.t*(3-2*a.t))
+  }
+  if(a.button){a.button.classList.toggle('active',!!a.goal);a.button.setAttribute('aria-pressed',!!a.goal)}
+  if(a.goal!==a.t||kClosing&&a.t)more=true
+ }
+ requestThreePaint()
+ if(more)kFrame=requestAnimationFrame(kTick)
+ else kClosing=false
+}
+function kCloseAll(){
+ kClosing=true
+ if(three.group){
+  if(three.blindCornerDoorAnimation!==null){cancelAnimationFrame(three.blindCornerDoorAnimation);three.blindCornerDoorAnimation=null}
+  three.openBlindCornerDoors.clear()
+  three.group.traverse(o=>{if(o.userData.blindCornerOpeningSign)o.rotation.y=0})
+ }
+ kStartFrame()
+}
+function kPanel(){
+ const box=kEl('kOps');box.replaceChildren()
+ kText(kEl('kInfo'),'雙擊門板或使用下方按鈕。機型及行程為示意。')
+ for(let {wall,c,ops} of kParts){
+  box.appendChild(kText(document.createElement('b'),'牆 '+wall+'　'+c.name+' · '+c.width))
+  for(let a of ops)a.button=kBtn(box,a.label,()=>kRun(a))
+ }
+ three.group.traverse(p=>{
+  if(!p.userData.blindCornerOpeningSign)return
+  const c=state.walls.flatMap(w=>w.cabinets).find(c=>c.id===p.userData.cabinetId)
+  kBtn(box,c?.name||'盲角門',()=>toggleBlindCornerDoor3D(p))
+ })
+ kText(kEl('kToe'),'顯示調整腳')
+ if(!box.children.length)kText(box,'請先在工作台建立櫃體。')
+}
+kEl('kToggle').onclick=()=>{if(S2.inside)studioToggleInside(false);kEl('kPanel').hidden=false}
+kEl('kHide').onclick=()=>kEl('kPanel').hidden=true
+kEl('kShut').onclick=kCloseAll
+kEl('kToe').onclick=()=>{
+ kToe=!kToe
+ three.group?.traverse(o=>{if(o.userData.toeKickVisual)o.visible=!kToe})
+ kText(kEl('kToe'),kToe?'恢復踢腳板':'顯示調整腳');requestThreePaint()
+}
+// 只在 3D 副本切出可看見盆底的示意孔。L 形兩支使用同一組世界座標，原始出圖與 DAE 保持既有輪廓。
+function kCounter(placements){
+ const cuts=[]
+ for(let {wall,originX,originZ,directionX:dx,directionZ:dz} of placements){
+  for(let c of wall.cabinets.filter(c=>c.purpose==='sink'&&c.type==='lower'&&c.width>=70&&cabinetDepth(c)>=95)){
+   const s=sinkSpecForCabinet(c),t=c.sinkMount==='flush'?0:c.sinkMount==='undermount'?30:15
+   const w=s.length/2-t,h=s.depth/2-t,u=c.x+c.width/2,v=sizes.counterDepth/2
+   const x=originX+dx*u-dz*v,z=originZ+dz*u+dx*v,a=Math.abs(dx)*w+Math.abs(dz)*h,b=Math.abs(dx)*h+Math.abs(dz)*w
+   cuts.push({x1:x-a,x2:x+a,z1:z-b,z2:z+b})
+  }
+ }
+ const rectangles = placements.slice(0, 2).map(({ wall, originX, originZ, directionX, directionZ }) => {
+        const span = layerSpan(wall, "lower");
+        if (span.width <= 0) return null;
+        const x1 = originX + directionX * span.start;
+        const z1 = originZ + directionZ * span.start;
+        const x2 = originX + directionX * span.end - directionZ * sizes.counterDepth;
+        const z2 = originZ + directionZ * span.end + directionX * sizes.counterDepth;
+        return { x1: Math.min(x1, x2), x2: Math.max(x1, x2), z1: Math.min(z1, z2), z2: Math.max(z1, z2) };
+      });
+      if (rectangles.some(rectangle => !rectangle)) return null;
+
+      // 兩段檯面在內角取平面聯集，重疊處只保留一層板，內部接縫不產生側面。
+      const xs = [...new Set(rectangles.concat(cuts).flatMap(rect => [rect.x1, rect.x2]))].sort((a, b) => a - b);
+      const zs = [...new Set(rectangles.concat(cuts).flatMap(rect => [rect.z1, rect.z2]))].sort((a, b) => a - b);
+      const bottom = sizes.toeKickHeight + sizes.lowerBodyHeight;
+      const top = bottom + sizes.counterThickness;
+      const vertices = [];
+      const indices = [];
+      const vertexKeys = new Map();
+      const vertex = (x, y, z) => {
+        const key = `${x},${y},${z}`;
+        if (!vertexKeys.has(key)) {
+          vertexKeys.set(key, vertices.length / 3);
+          vertices.push(x, y, z);
+        }
+        return vertexKeys.get(key);
+      };
+      const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
+      const occupied = (i, j) => i >= 0 && j >= 0 && i < xs.length - 1 && j < zs.length - 1 &&
+        !cuts.some(rect=>xs[i]>=rect.x1 && xs[i+1]<=rect.x2 && zs[j]>=rect.z1 && zs[j+1]<=rect.z2) && rectangles.some(rect => xs[i] >= rect.x1 && xs[i + 1] <= rect.x2 && zs[j] >= rect.z1 && zs[j + 1] <= rect.z2);
+      for (let i = 0; i < xs.length - 1; i++) {
+        for (let j = 0; j < zs.length - 1; j++) {
+          if (!occupied(i, j)) continue;
+          const corners = [[xs[i], zs[j]], [xs[i], zs[j + 1]], [xs[i + 1], zs[j + 1]], [xs[i + 1], zs[j]]];
+          const upper = corners.map(([x, z]) => vertex(x, top, z));
+          const lower = corners.map(([x, z]) => vertex(x, bottom, z));
+          quad(...upper);
+          quad(...lower.slice().reverse());
+          const neighbors = [[i - 1, j], [i, j + 1], [i + 1, j], [i, j - 1]];
+          neighbors.forEach(([otherI, otherJ], edge) => {
+            if (occupied(otherI, otherJ)) return;
+            const next = (edge + 1) % corners.length;
+            quad(lower[edge], lower[next], upper[next], upper[edge]);
+          });
+        }
+      }
+      return { vertices, indices };
+}
+function kSlab(data){
+ const g=new THREE.BufferGeometry()
+ g.setAttribute('position',new THREE.Float32BufferAttribute(data.vertices,3));g.setIndex(data.indices)
+ let flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();return flat
+}
+
     function render3D() {
       // 首次載入引擎時，畫布改尺寸和切圖都可能要求預覽。合併為同一次工作，避免引擎回來後重建兩個場景。
       if (!threeRenderTask) {
@@ -6421,9 +7462,10 @@
 
       if (!isThreePaneVisible()) return;
       // 簽章包含會影響幾何及材質的資料。選取、鏡頭和畫布尺寸不重建網格，顯示開關直接改既有物件。
-      const sceneKey = JSON.stringify([state.walls, sizes, state.renderMode, state.materialPalette]);
+      const sceneKey = JSON.stringify([state.walls, sizes]);
       const reuseRenderer = Boolean(three.renderer) && three.rendererLowPower === lowPowerMobileMode;
       if (reuseRenderer && three.sceneKey === sceneKey) {
+        if(!S2.edit)studioApply();
         resize3DRenderer();
         requestThreePaint();
         return;
@@ -6441,20 +7483,25 @@
       if (!reuseRenderer) {
         container.replaceChildren();
         try {
-          three.renderer = new THREE.WebGLRenderer({ antialias: !lowPowerMobileMode, preserveDrawingBuffer: true });
+          three.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
         } catch (_error) {
           three.unavailable = true;
           drawFallback3D();
           return;
         }
         three.rendererLowPower = lowPowerMobileMode;
-        three.renderer.shadowMap.enabled = !lowPowerMobileMode;
+        three.renderer.shadowMap.enabled = true;
         three.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         three.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         three.renderer.toneMappingExposure = 0.78;
         if ("outputEncoding" in three.renderer) three.renderer.outputEncoding = THREE.sRGBEncoding;
         container.appendChild(three.renderer.domElement);
         bind3DControls(three.renderer.domElement);
+        const currentRenderer = three.renderer;
+        three.previewWatch = MODUDRAFTMobileCore.watchPreview(currentRenderer.domElement, () => {
+          if (three.renderer !== currentRenderer || !three.camera || !container.offsetWidth) return;
+          resize3DRenderer(); requestThreePaint();
+        });
       }
 
       three.scene = new THREE.Scene();
@@ -6470,8 +7517,8 @@
       three.scene.add(hemi);
       const light = new THREE.DirectionalLight(0xffd7a6, 0.9);
       light.position.set(1800, 4200, 2600);
-      light.castShadow = !lowPowerMobileMode;
-      light.shadow.mapSize.set(lowPowerMobileMode ? 512 : 2048, lowPowerMobileMode ? 512 : 2048);
+      light.castShadow = true;
+      light.shadow.mapSize.set(lowPowerMobileMode ? 1024 : 2048, lowPowerMobileMode ? 1024 : 2048);
       light.shadow.bias = -0.00025;
       three.scene.add(light);
       const fillLight = new THREE.DirectionalLight(0xdde8ea, 0.2);
@@ -6482,11 +7529,12 @@
       three.scene.add(three.group);
 
       build3DWalls();
+      kPanel();
       restoreBlindCornerDoors3D();
       three.group.traverse((object) => {
         if (!object.isMesh) return;
-        object.castShadow = !lowPowerMobileMode;
-        object.receiveShadow = !lowPowerMobileMode;
+        object.castShadow = true;
+        object.receiveShadow = true;
       });
       if (previousCamera) {
         three.target = previousCamera.target;
@@ -6498,6 +7546,7 @@
       } else {
         fit3DCamera();
       }
+      studioBuild(light,hemi,fillLight);
       three.cornerViewSide = cornerViewSide;
       three.sceneKey = sceneKey;
       update3DWallVisibility();
@@ -6511,7 +7560,13 @@
       container.innerHTML = "";
 
       const canvas = document.createElement("canvas");
-      canvas.setAttribute("aria-label", "離線 3D 預覽");
+      canvas.setAttribute("aria-label", "靜態預覽");
+      // WebGL 初始化失敗時仍可重試，避免將靜態圖誤認為可操作模型。
+      const notice=document.createElement("div");
+      notice.className="md-retry";
+      notice.innerHTML="目前為靜態預覽。請確認瀏覽器已開啟 WebGL 與硬體加速。<button>重試 3D</button>";
+      notice.querySelector("button").onclick=()=>{three.unavailable=false;threeLoadPromise=null;void render3D()};
+      container.append(notice);
       container.appendChild(canvas);
 
       const dpr = window.devicePixelRatio || 1;
@@ -6607,6 +7662,7 @@
     }
 
     function dispose3D({ keepRenderer = false } = {}) {
+      studioDispose(keepRenderer);
       if (three.animationId) {
         cancelAnimationFrame(three.animationId);
         three.animationId = null;
@@ -6622,7 +7678,7 @@
         if (object.material) [].concat(object.material).forEach((material) => resources.add(material));
         if (object.shadow?.map) resources.add(object.shadow.map);
       });
-      resources.forEach((resource) => resource.dispose());
+      const retained=new Set(studioCache.values());resources.forEach(resource=>{if(!retained.has(resource))resource.dispose()});
       three.renderer?.renderLists.dispose();
       if (three.renderer && !keepRenderer) {
         three.renderer.dispose();
@@ -6661,11 +7717,12 @@
     }
 
     function build3DWalls() {
+      kReset();
       const totalWidth = state.walls.reduce((sum, wall) => sum + wall.width, 0);
       const maxHeight = Math.max(...state.walls.map((wall) => wall.height), 2300);
 
       const placements = wallPlacements();
-      const joinedCounter = joinedCornerCountertop(placements);
+      const joinedCounter = linkedKitchenWalls()?kCounter(placements):null;
       placements.forEach(({ wall, wallIndex, originX, originZ, angleRadians }) => {
         const wallGroup = new THREE.Group();
         wallGroup.name = `wall-set-${wallIndex + 1}`;
@@ -6708,7 +7765,7 @@
           );
         }
 
-        wall.cabinets.forEach((cabinet) => addCabinet3D(wallGroup, cabinet, wall));
+        wall.cabinets.forEach(c=>studioUnit(wallGroup,c,wall));
 
         const lowerSpan = layerSpan(wall, "lower");
         const lowerUsed = lowerSpan.width;
@@ -6716,23 +7773,18 @@
           const toeDepth = sizes.lowerDepth - 20;
           const toeSpan = physicalLayerSpan(wall, "lower", true);
           if (toeSpan.width > 0) {
-            const toeGeometry = new THREE.BoxGeometry(toeSpan.width, sizes.toeKickHeight, toeDepth);
+            const toeGeometry = new THREE.BoxGeometry(toeSpan.width, sizes.toeKickHeight, 15);
             const toeMaterial = new THREE.MeshStandardMaterial({ color: 0xbdb8b0, roughness: 0.72 });
             const toe = new THREE.Mesh(toeGeometry, toeMaterial);
-            toe.position.set(toeSpan.start + toeSpan.width / 2, sizes.toeKickHeight / 2, toeDepth / 2);
+            toe.position.set(toeSpan.start + toeSpan.width / 2, sizes.toeKickHeight / 2, toeDepth - 7.5);
             toe.userData.toeKickVisual = true;
             wallGroup.add(toe);
-            addEdges(wallGroup, toeGeometry, toe.position, 0x625f5a);
+            addEdges(wallGroup, toeGeometry, toe.position, 0x625f5a).userData.toeKickVisual=true;
           }
 
           if (!joinedCounter || wallIndex >= 2) {
-            const geometry = new THREE.BoxGeometry(lowerUsed, sizes.counterThickness, sizes.counterDepth);
+            const geometry = kSlab(kCounter([{wall,originX:0,originZ:0,directionX:1,directionZ:0}]));
             const counter = new THREE.Mesh(geometry, countertopMaterial3D());
-            counter.position.set(
-              lowerSpan.start + lowerUsed / 2,
-              sizes.toeKickHeight + sizes.lowerBodyHeight + sizes.counterThickness / 2,
-              sizes.counterDepth / 2
-            );
             counter.userData.countertopVisual = true;
             wallGroup.add(counter);
             addEdges(wallGroup, geometry, counter.position, 0x68645e);
@@ -6837,8 +7889,10 @@
           cabinetId: cabinet.id, layer: cabinet.type
         };
         if (part.role !== "door") {
-          parent.add(mesh);
-          addEdges(parent, geometry, mesh.position, 0x4c5660);
+          mesh.userData.s2Role=part.role==='filler'?'door':'body'
+          const move=({'left-side':['側板',-230,0,0],'right-side':['側板',230,0,0],bottom:['底板',0,-160,0],back:['背板',0,0,-240],top:['頂板',0,160,0],'front-rail':['橫桿',0,155,80],'rear-rail':['橫桿',0,155,-80]})[part.name]||(part.role==='filler'?['補板',0,0,125]:['層板',0,0,35])
+          mesh.userData.s2Move=move;parent.add(mesh);
+          addEdges(parent, geometry, mesh.position, 0x4c5660).userData.s2Move=['',...move.slice(1)];
           continue;
         }
 
@@ -6846,7 +7900,7 @@
         const openingSign = structure.cornerHanding === "right" ? 1 : -1;
         const pivot = new THREE.Group();
         pivot.name = "blind-corner-door-pivot";
-        pivot.userData = { cabinetId: cabinet.id, blindCornerOpeningSign: openingSign };
+        pivot.userData = { cabinetId: cabinet.id, blindCornerOpeningSign: openingSign,s2Face:true,slot:0,s2Move:['盲角門',0,0,370] };
         pivot.position.set(part.x + openingSign * part.width / 2, part.y, depth + sizes.doorThickness);
         mesh.position.sub(pivot.position);
         mesh.userData.doorPanel = true;
@@ -6861,6 +7915,7 @@
       }
     }
 
+    function kShown(o){for(;o;o=o.parent)if(!o.visible)return false;return true}
     function blindCornerDoorAtPointer(event, canvas) {
       const bounds = canvas.getBoundingClientRect();
       const pointer = new THREE.Vector2(
@@ -6871,7 +7926,8 @@
       three.group.updateMatrixWorld(true);
       three.camera.updateMatrixWorld(true);
       ray.setFromCamera(pointer, three.camera);
-      const hit = ray.intersectObject(three.group, true).find(({ object }) => object.isMesh && object.visible);
+      const hit = ray.intersectObject(three.group, true).find(({ object }) => object.isMesh && object.visible && kShown(object));
+      for(let p=hit?.object;p;p=p.parent)if(p.userData.kAction)return p.userData.kAction;
       const pivot = hit?.object.parent;
       return pivot?.userData.blindCornerOpeningSign ? pivot : null;
     }
@@ -6965,6 +8021,7 @@
         addBlindCornerCabinet3D(parent, cabinet, wall);
         return;
       }
+      if(cabinet.purpose!=="filler"&&kModel3D(parent,cabinet,wall))return;
       const isLower = cabinet.type === "lower";
       const isFinishedEnd = cabinet.purpose === "filler" && cabinet.sideTreatment === "finished-end";
       const isWallFiller = cabinet.purpose === "filler" && cabinet.sideTreatment === "wall-filler";
@@ -7201,25 +8258,14 @@
           cabinet.sinkMount
         );
 
-        const faucetMaterial = new THREE.MeshStandardMaterial({ color: 0xaeb8bf, roughness: 0.18, metalness: 0.82 });
-        const faucetSide = faucetSideForSink(wall, cabinet);
-        const faucetX = cabinet.x + cabinet.width * (faucetSide === "right" ? 0.78 : 0.22);
-        const faucetGroup = new THREE.Group();
-        faucetGroup.position.set(faucetX, 0, Math.max(95, centerZ - sinkDepth / 2 + 30));
-        faucetGroup.rotation.y = faucetSide === "right" ? Math.PI / 4 : -Math.PI / 4;
-        faucetGroup.userData.equipment = "faucet";
-        faucetGroup.userData.side = faucetSide;
-        faucetGroup.userData.angleDegrees = 45;
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(17, 19, 185, 24), faucetMaterial);
-        stem.position.set(0, sizes.lowerHeight + 92, 0);
-        stem.userData.equipment = "faucet";
-        faucetGroup.add(stem);
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(94, 13, 14, 36, Math.PI), faucetMaterial);
-        arch.position.set(faucetSide === "right" ? -94 : 94, sizes.lowerHeight + 184, 0);
-        if (faucetSide === "left") arch.rotation.y = Math.PI;
-        arch.userData.equipment = "faucet";
-        faucetGroup.add(arch);
-        parent.add(faucetGroup);
+        const layout=tapLayout(wall,cabinet);
+        // 龍頭放在盆後方的實面中線。未取得原廠圖時不加工實孔，也不變動檯面輪廓。
+        if(layout.land>=60) {
+          const faucetGroup=modelTap(THREE,layout.side);
+          faucetGroup.position.set(cabinet.x+layout.localX,sizes.lowerHeight,layout.z);
+          parent.add(faucetGroup);
+        }
+
       }
 
       const machineSpec = upperMachineSpec(cabinet);
@@ -7345,7 +8391,8 @@
       const height = Math.max(1, el.threeContainer.offsetHeight);
       // 預覽尺寸必須同時更新 WebGL 像素與 canvas 的 CSS 尺寸。
       // 若只更新像素，手機旋轉後會沿用上一個方向的 style 寬高而被拉伸。
-      const ratio = Math.min(lowPowerMobileMode ? 1.25 : 2, window.devicePixelRatio || 1);
+      // 只變更顯示緩衝，避免縮放影響工程座標與出圖尺寸。
+      const ratio = MODUDRAFTMobileCore.previewRatio(width,height,three.previewWatch?.moving);
       const size = three.renderer.getSize(new THREE.Vector2());
       if (three.renderer.getPixelRatio() !== ratio) three.renderer.setPixelRatio(ratio);
       if (size.x !== width || size.y !== height || !three.renderer.domElement.style.width) {
@@ -7367,7 +8414,7 @@
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
       const maxSize = Math.max(size.x, size.y, size.z, 1000);
-      const distance = maxSize * 2.22;
+      const distance = maxSize * Math.max(linkedKitchenWalls()?1.72:1.52,1.6/three.camera.aspect);
 
       three.target = center.clone();
       if (linkedKitchenWalls()) {
@@ -7378,6 +8425,8 @@
       }
       three.orbitElevation = 0.34;
       applyOrbit3D(distance);
+      // 手機直向利用左右可用視野，不挪動任何實際板件。桌面保留原始 K3 鏡頭。
+      if (document.body.classList.contains("mobile-workbench")) MODUDRAFTMobileCore.frameModel(three.camera,three.group,three.target);
     }
 
     function applyOrbit3D(distance = null) {
@@ -7499,8 +8548,9 @@
 
       canvas.addEventListener("dblclick", (event) => {
         if (!three.group || !three.camera) return;
+        if(S2.inspect||S2.inside||S2.edit)return;
         const pivot = blindCornerDoorAtPointer(event, canvas);
-        if (pivot) toggleBlindCornerDoor3D(pivot);
+        if(pivot?.apply)kRun(pivot);else if (pivot) toggleBlindCornerDoor3D(pivot);
         else fit3DCamera();
       });
     }
@@ -7961,11 +9011,13 @@
       el.editHandleStyle.value = cabinet.handleStyle;
       el.editSideTreatment.value = cabinet.sideTreatment;
       el.editSinkMount.value = cabinet.sinkMount;
+      kEl("kModel").value=cabinet.kModel||"auto";
+      document.getElementById("tapSide").value = cabinet.faucetSide || "auto";
       const currentSinkSpec = sinkSpecForCabinet(cabinet);
       el.editSinkOuterLength.value = String(Math.round(cabinet.sinkOuterLength || currentSinkSpec.length));
       el.editSinkOuterDepth.value = String(Math.round(cabinet.sinkOuterDepth || currentSinkSpec.depth));
       el.editSinkBowlDepth.value = String(Math.round(cabinet.sinkBowlDepth || currentSinkSpec.bowlDepth));
-      el.editMaterialId.value = cabinet.materialId;
+      el.editMaterialId.value = state.materialPalette?.parts?.['cab/'+cabinet.id+'/'+cabinet.type+'Door']||'';
       el.editNotes.value = cabinet.notes || "";
       el.editIncludeInQuote.checked = cabinet.includeInQuote !== false;
       updateSideTreatmentField();
@@ -7988,6 +9040,7 @@
       const cabinet = wall?.cabinets[state.selectedIndex];
       const linked = isLinkedCorner(wall, cabinet);
       el.editSideTreatmentField.classList.toggle("hidden", !isFiller);
+      document.getElementById("tapField").classList.toggle("hidden", el.editPurpose.value !== "sink" || el.editType.value !== "lower");
       el.editSinkMountField.classList.toggle("hidden", el.editPurpose.value !== "sink");
       el.editSinkSpecFields?.classList.toggle("hidden", el.editPurpose.value !== "sink");
       el.editBlindCornerFields.classList.toggle("hidden", !isBlindCorner);
@@ -8044,57 +9097,13 @@
       el.tutorialModal.classList.remove("open");
     }
 
-    async function openInstallModal() {
-      el.installModal.classList.add("open");
-      const url = await currentProjectShareUrlAsync();
-      const softwareUrl = currentSoftwareShareUrl();
-      if (el.softwareShareUrl) el.softwareShareUrl.textContent = softwareUrl;
-      setShareQrImage(el.softwareShareQr, softwareUrl, "分享草圖魔方軟體的 QR Code");
-      const projectCard = el.mobileAccessUrl?.closest(".project-share-card");
-      if (url) {
-        el.mobileAccessUrl.textContent = url.length > 260 ? `${url.slice(0, 260)}...` : url;
-        setShareQrImage(el.projectShareQr, url, "分享目前專案的 QR Code");
-        el.installStatus.textContent = `專案連結會載入目前配置的一份可編輯副本。${projectShareLengthHint(url)}`;
-        projectCard?.classList.remove("is-disabled");
-        el.copyMobileUrlBtn.disabled = false;
-        el.copyProjectJsonBtn.disabled = false;
-        el.installNowBtn.disabled = false;
-      } else {
-        el.mobileAccessUrl.textContent = "尚未建立配置，請先建立櫃體後再分享專案。";
-        setShareQrImage(el.projectShareQr, "", "尚未建立專案 QR Code");
-        el.installStatus.textContent = "目前可先分享軟體網址；建立配置後可分享目前專案。";
-        projectCard?.classList.add("is-disabled");
-        el.copyMobileUrlBtn.disabled = true;
-        el.copyProjectJsonBtn.disabled = true;
-        el.installNowBtn.disabled = true;
-      }
-    }
-
-    function closeInstallModal() {
-      el.installModal.classList.remove("open");
-    }
-
-    async function copyMobileAccessUrl() {
-      const url = await currentProjectShareUrlAsync();
-      if (!url) {
-        el.installStatus.textContent = "尚未建立配置，請先建立櫃體後再分享專案。";
-        return;
-      }
-      await copyTextToClipboard(url);
-      el.copyMobileUrlBtn.textContent = "已複製專案連結";
-      el.installStatus.textContent = url.length > 7000
-        ? "專案連結已複製；若通訊軟體截斷網址，請改用 JSON 備份。"
-        : `專案連結已複製，對方開啟後可查看並繼續修改。${projectShareLengthHint(url)}`;
-      window.setTimeout(() => {
-        el.copyMobileUrlBtn.textContent = "複製專案連結";
-      }, 1600);
-    }
-
+    function openInstallModal(){K3Share.open()}
+    function closeInstallModal(){document.getElementById('mdSend').close()}
     async function copySoftwareAccessUrl() {
       const url = currentSoftwareShareUrl();
       await copyTextToClipboard(url);
       if (el.softwareShareUrl) el.softwareShareUrl.textContent = url;
-      setShareQrImage(el.softwareShareQr, url, "分享草圖魔方軟體的 QR Code");
+
       if (el.copySoftwareUrlBtn) {
         el.copySoftwareUrlBtn.textContent = "已複製軟體網址";
         window.setTimeout(() => {
@@ -8105,25 +9114,12 @@
       setStartShareStatus("軟體網址已複製。");
     }
 
-    async function copyProjectJsonBackup() {
-      if (!hasShareableProject()) {
-        el.installStatus.textContent = "尚未建立配置，請先建立櫃體後再複製 JSON 備份。";
-        return;
-      }
-      const project = kitchenProjectSnapshot();
-      const text = JSON.stringify(project, null, 2);
-      await copyTextToClipboard(text);
-      el.copyProjectJsonBtn.textContent = "JSON 已複製";
-      el.installStatus.textContent = "JSON 備份已複製；對方可用專案中心的匯入功能載入。";
-      window.setTimeout(() => {
-        el.copyProjectJsonBtn.textContent = "複製 JSON 備份";
-      }, 1600);
-    }
-
     async function importSharedProjectFromText() {
       try {
         const project = await projectFromSharedText(el.startSharedProjectInput?.value || "");
-        importKitchenProject(project);
+        if(project.type!=='kitchen')throw Error('請開啟系統櫃工作台')
+        importKitchenProject(ShareCodec.fork(project));
+        if(/(?:[?&]view=client|[&#]client=1)/.test(el.startSharedProjectInput.value)) setKitchenReadOnly(true)
         setStartShareStatus("已載入分享專案，可以查看並繼續修改。");
         showKitchenToast("已載入分享專案，可查看並繼續修改。");
       } catch (error) {
@@ -8131,33 +9127,6 @@
         setStartShareStatus("無法讀取分享專案，請確認連結或 JSON 是否完整。", true);
         showKitchenToast("無法讀取分享專案，請確認連結或 JSON 是否完整。", "error");
       }
-    }
-
-    async function shareApp() {
-      const url = await currentProjectShareUrlAsync();
-      if (!url) {
-        el.installStatus.textContent = "尚未建立配置，已改為複製軟體網址。";
-        await copySoftwareAccessUrl();
-        return;
-      }
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "草圖魔方廚具配置",
-            text: "開啟這份草圖魔方廚具配置，可查看目前方案並繼續修改。",
-            url
-          });
-          el.installStatus.textContent = "分享面板已開啟。";
-          return;
-        } catch (error) {
-          if (error?.name === "AbortError") {
-            el.installStatus.textContent = "已取消分享。";
-            return;
-          }
-        }
-      }
-      await copyMobileAccessUrl();
-      el.installStatus.textContent = "此瀏覽器不支援系統分享，網址已複製。";
     }
 
     function saveCabinet() {
@@ -8217,6 +9186,9 @@
         cabinet.handleStyle = el.editHandleStyle.value;
         cabinet.sideTreatment = el.editSideTreatment.value;
         cabinet.sinkMount = el.editSinkMount.value;
+        // 和編輯櫃體同一次提交，取消及復原都沿用原有歷史紀錄。
+        cabinet.kModel=kEl("kModel").value;
+        if(cabinet.purpose === "sink") cabinet.faucetSide = document.getElementById("tapSide").value;
         if (cabinet.purpose === "sink") {
           const fallbackSinkSpec = sinkSpecForCabinet(cabinet);
           cabinet.sinkOuterLength = clampNumber(
@@ -8238,11 +9210,19 @@
             fallbackSinkSpec.bowlDepth
           );
         } else {
-          delete cabinet.sinkOuterLength;
+          delete cabinet.faucetSide;
+        delete cabinet.sinkOuterLength;
           delete cabinet.sinkOuterDepth;
           delete cabinet.sinkBowlDepth;
         }
-        cabinet.materialId = el.editMaterialId.value || "door-mist-white";
+        const pk='cab/'+cabinet.id+'/'+cabinet.type+'Door'
+        if(el.editMaterialId.value!==(state.materialPalette?.parts?.[pk]||'')){
+         const palette=studioPalette()
+         if(el.editMaterialId.value)palette.parts[pk]=el.editMaterialId.value
+         else delete palette.parts[pk]
+         state.materialPalette=palette;state.renderMode='material'
+         cabinet.materialId=el.editMaterialId.value||palette[cabinet.type+'Door']
+        }
         cabinet.notes = el.editNotes.value.trim();
         cabinet.includeInQuote = el.editIncludeInQuote.checked;
         if (isBlindCorner) {
@@ -8300,12 +9280,21 @@
 
     function applyBeginnerKitchenPlan(config, plan) {
       if (!plan?.walls?.length) throw new Error("無法產生廚具配置，請檢查輸入尺寸。");
+      config = { ...(config || {}) };
+      // 新手流程可能收到尚未經 sanitizeConfig 的舊 v3 設定，先在套用前遷移深度，
+      // 避免 370 被當成吊櫃桶身、580 被當成檯面而再次生成 390/580 標註。
+      if ((Number(config.workflowVersion) || 0) < 4) {
+        if (Number(config.upperDepth) === 370) config.upperDepth = kitchenDimensions.upperDepth || 350;
+        if (Number(config.lowerDepth) === 580) config.lowerDepth = kitchenDimensions.lowerDepth || 560;
+      }
+      config.workflowVersion = 4;
       const sharedHeight = clampNumber(config.ceilingHeight, 2000, 4200, 2400);
       sizes.lowerHeight = clampNumber(config.lowerHeight, 720, 1000, kitchenDimensions.lowerHeight || 860);
       sizes.lowerDepth = clampNumber(config.lowerDepth, 500, 700, kitchenDimensions.lowerDepth || 560);
       sizes.upperHeight = clampNumber(config.upperHeight, 400, 1000, kitchenDimensions.upperHeight || 700);
       sizes.upperDepth = clampNumber(config.upperDepth, 280, 450, kitchenDimensions.upperDepth || 350);
-      sizes.counterDepth = clampNumber(config.counterDepth, sizes.lowerDepth, 750, kitchenDimensions.counterDepth || 600);
+      normalizeKitchenDepthSizes();
+      Object.assign(config, { lowerDepth: sizes.lowerDepth, upperDepth: sizes.upperDepth, counterDepth: sizes.counterDepth });
       sizes.lowerBodyHeight = Math.max(500, sizes.lowerHeight - sizes.toeKickHeight - sizes.counterThickness);
 
       state.walls = plan.walls.map((wallPlan, wallIndex) => {
@@ -8605,11 +9594,6 @@
         }
       });
       el.globalHandleStyle.addEventListener("change", applyGlobalHandleStyle);
-      document.getElementById("closeInstallBtn").addEventListener("click", closeInstallModal);
-      el.installNowBtn.addEventListener("click", shareApp);
-      el.copySoftwareUrlBtn?.addEventListener("click", copySoftwareAccessUrl);
-      el.copyMobileUrlBtn.addEventListener("click", copyMobileAccessUrl);
-      el.copyProjectJsonBtn.addEventListener("click", copyProjectJsonBackup);
       el.startShareSoftwareBtn?.addEventListener("click", copySoftwareAccessUrl);
       el.startOpenSharedProjectBtn?.addEventListener("click", importSharedProjectFromText);
       el.startSharedProjectInput?.addEventListener("keydown", (event) => {
@@ -8715,9 +9699,6 @@
         document.fonts.addEventListener("loadingdone", render2D);
       }
 
-      if ("serviceWorker" in navigator && location.protocol !== "file:") {
-        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-      }
 
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
@@ -8787,6 +9768,7 @@
             hasCountertop: cabinet.hasCountertop !== false && !isUpper && !isFiller,
             isSinkCabinet: cabinet.purpose === "sink",
             isCooktopCabinet: cabinet.purpose === "stove",
+            kModel:cabinet.kModel, faucetSide: cabinet.faucetSide,
             sinkOuterLength: cabinet.sinkOuterLength,
             sinkOuterDepth: cabinet.sinkOuterDepth,
             sinkBowlDepth: cabinet.sinkBowlDepth,
@@ -8815,7 +9797,7 @@
       });
       const appliances = cabinets.filter((cabinet) => cabinet.isSinkCabinet || cabinet.isCooktopCabinet || ["hood", "dish-dryer", "appliance"].includes(cabinet.usage)).map((cabinet) => ({
         id: `${cabinet.id}-equipment`,
-        type: cabinet.isSinkCabinet ? "sink" : cabinet.isCooktopCabinet ? "cooktop" : cabinet.usage === "hood" ? "hood" : cabinet.usage === "dish-dryer" ? "dishwasher" : (cabinet.applianceType || "appliance"),
+        type: cabinet.isSinkCabinet ? "sink" : cabinet.isCooktopCabinet ? "cooktop" : cabinet.usage === "hood" ? "hood" : cabinet.usage === "dish-dryer" ? "dish-dryer" : (cabinet.applianceType || "appliance"),
         name: cabinet.name,
         cabinetId: cabinet.id,
         wallId: cabinet.wallId,
@@ -8870,12 +9852,49 @@
       }));
     }
 
+    function restoreKitchenCornerSpacing(source, savedConfig) {
+      const walls = linkedKitchenWalls();
+      if (!walls) return;
+      // 既有案只校正與舊預設相符的角櫃。個別改過深度的角櫃以其自身桶身為準。
+      for (const wall of walls) {
+        for (const item of wall.cabinets) {
+          if (item.cornerStandard !== "finished-depth" || item.purpose !== "blind-corner") continue;
+          const key = item.type === "upper" ? "upperDepth" : "lowerDepth";
+          const oldDepth = Number(source.sizes?.[key]);
+          if ((Number(savedConfig?.workflowVersion) || 0) < 4 && cabinetDepth(item) === oldDepth && oldDepth !== sizes[key]) {
+            item.depth = item.customDepth = sizes[key];
+          }
+        }
+      }
+      // 匯入時縮短預留，不可把已存的水槽、爐台往內角拉。將釋出的毫米數記為未配置，
+      // 不產生櫃體或估價。再存檔時預留已更新，下一次匯入不會重複增加。
+      const previous = new Map(walls.flatMap(wall => wall.cabinets.filter(isCornerReserve).map(item => [item, item.width])));
+      syncKitchenCornerReserves();
+      for (const wall of walls) {
+        if (!wall.layoutIndependent) continue;
+        for (const reserve of wall.cabinets.filter(isCornerReserve)) {
+          const delta = previous.get(reserve) - reserve.width;
+          if (delta <= 0 || !wall.cabinets.some(item => item.type === reserve.type && !isLinkedCorner(wall, item))) continue;
+          const idx = wall.cabinets.indexOf(reserve) + 1;
+          const next = wall.cabinets[idx];
+          if (next?.type === reserve.type && next.layoutGapKind === "corner-transition") {
+            next.width += delta;
+          } else {
+            const gap = makeCabinet("未配置區段", delta, reserve.type, "layout-gap");
+            gap.layoutGapKind = "corner-transition";
+            wall.cabinets.splice(idx, 0, gap);
+          }
+        }
+      }
+    }
+
     function importKitchenProject(project) {
       const core = window.MODUDRAFTCore;
       if (!core || !project) return;
       const source = project.sourceState?.kitchen;
       if (!source?.walls?.length) throw new Error("此專案缺少可編輯的廚具配置資料");
       Object.assign(sizes, source.sizes || {});
+      migrateKitchenDepthSizes(source.sizes, source.workflowConfig || project.workflowState);
       state.walls = core.cleanData(source.walls).map(restoreKitchenWall);
       state.activeWallIndex = clampNumber(source.activeWallIndex, 0, state.walls.length - 1, 0);
       state.currentLayer = source.currentLayer === "upper" ? "upper" : "lower";
@@ -8887,7 +9906,10 @@
       state.renderMode = source.renderMode === "material" ? "material" : "white";
       state.renderStyle = source.renderStyle || state.projectStyle || "nordic";
       state.editorMode = source.editorMode === "beginner" || project.editorMode === "beginner" ? "beginner" : "pro";
-      state.workflowConfig = source.workflowConfig || project.workflowState || null;
+      const savedConfig = source.workflowConfig || project.workflowState;
+      restoreKitchenCornerSpacing(source, savedConfig);
+      state.workflowConfig = savedConfig ? { ...savedConfig, workflowVersion: Math.max(4, Number(savedConfig.workflowVersion) || 0),
+        lowerDepth: sizes.lowerDepth, upperDepth: sizes.upperDepth, counterDepth: sizes.counterDepth } : null;
       kitchenProductProject = core.createProject(project);
       core.storageSet("modudraft:kitchen:active-project", kitchenProductProject.id);
       el.startOverlay.style.display = "none";
@@ -9233,7 +10255,7 @@
     }
 
     function applyKitchenStyle(preset, assignments) {
-      state.materialPalette = assignments;
+      state.materialPalette = {...assignments,parts:state.materialPalette?.parts||{},scheme:preset.name};
       state.projectStyle = preset.id;
       state.renderStyle = preset.id;
       state.renderMode = "material";
@@ -9502,6 +10524,7 @@
       kitchenHelpController = window.MODUDRAFTHelp?.mount({
         mode: "kitchen",
         assetBase: "./",
+
         buttonTarget: ".toolbar .actions",
         autoOpen: false,
         onTeachingModeChange: (enabled) => {
@@ -9567,15 +10590,18 @@
         toggleWalls: () => el.wallVisibilityToggle.click(),
         toggleTopFiller: () => el.topFillerVisibilityToggle.click(),
         setLowPowerMode: (enabled) => {
-          const next = Boolean(enabled);
+          // 高像素密度或偏好減少動畫不代表效能不足。只在記憶體或核心數受限時降低陰影解析度。
+          const next = MODUDRAFTMobileCore.getDeviceMode().mode !== "tabletDesktop" && MODUDRAFTMobileCore.compactGraphics();
           if (lowPowerMobileMode === next) return;
           lowPowerMobileMode = next;
           if (isThreePaneVisible()) void render3D();
         },
         onLayout: scheduleKitchenViewRedraw
       }) || null;
+      K3Share.mount({kind:'kitchen',snapshot:kitchenProjectSnapshot,legacy:legacyKitchenUrl,load:importKitchenProject,readOnly:setKitchenReadOnly})
       await initializeKitchenProductSuite();
       initializeKitchenWorkflow();
+      if(location.hash.includes('mdk=')&&(/[?&]view=client/.test(location.search)||location.hash.includes('&client=1')))setKitchenReadOnly(true)
       document.getElementById("startLoadStatus").hidden = true;
       document.querySelectorAll("[data-startup-control]").forEach((control) => { control.disabled = false; });
     }
@@ -9587,5 +10613,66 @@
       showKitchenStartupError("啟動時發生錯誤。請重新載入，或改用下載的廚具單檔版。");
     });
   </script>
+<style>
+#k4Hub {padding:0;margin:auto;border:0;max-width:none;max-height:none;width:min(1440px,96vw);height:94dvh;background:#f6f5f0;overflow:hidden;border-radius:14px}
+#k4Hub::backdrop{background:#10252bb3}#k4Hub iframe{width:100%;height:100%;border:0;display:block}
+#k4Hub .k4close{position:absolute!important;right:0;bottom:0;font:13px system-ui;color:#395052;background:#fff;padding:3px 8px;border:1px solid #d5d9d6;min-height:22px;border-radius:6px 0 0}
+#k4Hub.ready .k4close{display:none}
+#k4Start{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+#k4Start button,#k4Tools{background:#e8f2ef!important;border:1px solid #c5d7ce!important;border-radius:7px!important;font:600 14px system-ui!important;color:#21544e!important;padding:8px 12px!important;width:auto!important;white-space:nowrap;cursor:pointer}
+#k4Start button:hover,#k4Tools:hover{background:#d8e7dd!important}
+#k4Start button{flex:1 0 auto}
+@media(max-width:750px){#k4Hub{width:100vw;height:100dvh;border-radius:0}#k4Start button{padding:8px!important;font-size:13px!important}}
+#systemShare{white-space:nowrap;min-width:50px}.header-actions .home-command{display:none!important}.header-actions #k4Tools{padding:6px 8px!important;font-size:13px!important}
+@media(max-width:1380px){.header-actions{gap:4px!important}.header-actions #k4Tools{white-space:normal!important;min-width:44px;max-width:48px;line-height:1.2!important;padding:2px!important}}
+</style>
+<dialog id="k4Hub" aria-label="工作台與設計資源"><button class="k4close" type="button">關閉 ×</button></dialog>
+<script>
+;(()=>{
+ // 全螢幕只改變容器。鏡頭沿用 K3 的轉角方向，相機重新取景不寫入櫃體尺寸。
+ const full=document.getElementById('k3Full'),ws=document.getElementById('workspace')
+ function expand(on){
+  ws.classList.toggle('md-expanded',on)
+  full.textContent=on?'退出全螢幕':'全螢幕'
+  full.setAttribute('aria-pressed',String(on))
+  requestAnimationFrame(()=>{
+   if(!three.camera || !el.threeContainer.offsetWidth)return
+   resize3DRenderer()
+   if(!S2.inspect)fit3DCamera()
+   requestThreePaint()
+  })
+ }
+ full.onclick=()=>expand(!ws.classList.contains('md-expanded'))
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&ws.classList.contains('md-expanded')&&!document.querySelector('dialog[open]'))expand(false)
+ })
+ new MutationObserver(()=>{
+  if(ws.classList.contains('md-expanded')&&!ws.classList.contains('three-only'))expand(false)
+ }).observe(ws,{attributes:true,attributeFilter:['class']})
+
+ const box=document.getElementById('k4Hub')
+ // 從編輯器查圖不跳離本頁，保留未儲存設定、視角與復原紀錄。
+ function open(page){
+  if(box.open)return
+  const f=document.createElement('iframe')
+  f.src='./index.html?tools'+'#'+page;f.title='設計資源'
+  box.append(f);box.showModal()
+ }
+ box.querySelector('button').onclick=()=>box.close()
+ box.onclose=()=>{box.querySelector('iframe')?.remove();box.classList.remove('ready')}
+ box.addEventListener('keydown',e=>e.stopPropagation())
+ addEventListener('message',e=>{
+  if(!box.open||e.source!==box.querySelector('iframe')?.contentWindow)return
+  if(e.data?.type==='ready')box.classList.add('ready')
+  if(e.data?.type==='return')box.close()
+ })
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-k4]');if(b)open(b.dataset.k4)})
+ for(const a of document.querySelectorAll('a[href="./index.html"]')){
+  a.title='開啟工作台與設計資源'
+  a.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();open('home')}})
+ }
+})()
+</script>
+<script>if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./service-worker.js").catch(()=>{})</script>
 </body>
 </html>

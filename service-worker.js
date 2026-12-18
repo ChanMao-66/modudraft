@@ -1,7 +1,16 @@
-const CACHE_NAME = "modudraft-pwa-v65-studio";
+const CACHE_NAME = "modudraft-pwa-v66-k3";
 const CACHE_OPTIONS = { cacheName: CACHE_NAME };
 // 首頁、圖鑑、動作展示及離線版材質必須來自同一版本。
 const APP_ASSETS = [
+  "./shared/k3/controls.js",
+  "./shared/k3/modudraft-core.js",
+  "./shared/k3/product-suite.js",
+  "./shared/k3/render-workflow.js",
+  "./shared/k4/codec.js",
+  "./shared/k4/fflate.js",
+  "./shared/k4/qrcode.js",
+  "./shared/k4/share.js",
+
   "./projects.html",
   "./motion.html",
   "./shared/k4/hub.css",
@@ -140,7 +149,7 @@ self.addEventListener("fetch", (event) => {
       if (cached) return cached;
       // 檔名的版本參數用於瀏覽器快取，安裝時已抓取同一版的無參數資產。
       const url = new URL(event.request.url);
-      if (url.search === "?v=k4-20261218" || (url.origin===self.location.origin && /\/(mobile-workbench|kitchen-mobile|mobile|app|render-workflow)\.(js|css)$/.test(url.pathname))) {
+      if (url.search === "?v=k3-v66" || url.search === "?v=k4-20261218" || (url.origin===self.location.origin && /\/(mobile-workbench|kitchen-mobile|mobile|app|render-workflow)\.(js|css)$/.test(url.pathname))) {
         const hit = matchPrecachedAsset(event.request);
         if (hit) return hit.then(response => response || fetch(event.request));
       }

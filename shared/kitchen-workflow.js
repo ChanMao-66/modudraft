@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "modudraft:kitchen-workflow:v1";
-  const CONFIG_VERSION = 3;
+  const CONFIG_VERSION = 4;
   const START_DISMISSED_KEY = "modudraft:kitchen-start-dismissed";
   const START_MODE_KEY = "modudraft:kitchen-start-mode";
   const CORE_RULES = global.MODUDRAFTCore?.KITCHEN_RULES || {};
@@ -13,6 +13,12 @@
     upperDepth: 350,
     counterDepth: 600
   };
+  // 毫米。外伸從門片完成面另量，不能用門厚代替，也不能計入另一排的轉角預留。
+  const COUNTER_OVERHANG = 20;
+  function counterDepthFor(bodyDepth, doorThickness = DIMENSIONS.doorThickness || 20) {
+    return Number(bodyDepth) + Number(doorThickness) + COUNTER_OVERHANG;
+  }
+
   const STRAIGHT_RULES = CORE_RULES.straight || {
     minWallWidth: 1200,
     minimumSinkWidth: 600,
@@ -164,12 +170,19 @@
     next.layoutVariant = Math.max(0, Math.floor(Number(next.layoutVariant) || 0));
     next.confirmedDefaultDimensions = next.confirmedDefaultDimensions === true;
 
+    // v3 曾把「吊櫃含門 370」誤當成吊櫃桶身，並把檯面 580 當成獨立值；只遷移舊版資料，
+    // 新版使用者若日後輸入特殊深度則保留其桶身值，再由公式推導檯面。
+    if (loadedVersion < CONFIG_VERSION) {
+      if (Number(raw.upperDepth) === 370) next.upperDepth = DIMENSIONS.upperDepth;
+      if (Number(raw.lowerDepth) === 580) next.lowerDepth = DIMENSIONS.lowerDepth;
+    }
+
     ["mainWallWidth", "sideWallWidth", "ceilingHeight", "lowerHeight", "lowerDepth", "upperHeight", "upperDepth", "counterDepth"].forEach((key) => {
       next[key] = safeNumber(next[key], DEFAULT_CONFIG[key], 1, 30000);
     });
     // 廚具尺寸規則：檯面不是獨立猜測值，而是下櫃桶身深度加門片厚度後再外加 20 mm。
     // 以標準下櫃 560 + 門片 20 = 580，再由檯面 580 + 20 = 600；避免匯入舊案時三者互相矛盾。
-    next.counterDepth = Math.round(next.lowerDepth + (DIMENSIONS.doorThickness || 20));
+    next.counterDepth = counterDepthFor(next.lowerDepth);
 
     if (next.kitchenType === "straight") {
       if (loadedVersion < CONFIG_VERSION && next.sinkPosition === "middle" && next.stovePosition === "right") {
@@ -414,7 +427,7 @@
     const errors = [];
     const assumptions = [
       `下櫃完成高採 ${DIMENSIONS.lowerHeight} mm（踢腳 ${global.MODUDRAFTCore?.KITCHEN_RULES?.dimensions?.toeKickHeight || 120} / 桶身 ${global.MODUDRAFTCore?.KITCHEN_RULES?.dimensions?.lowerBodyHeight || 700} / 檯面 ${global.MODUDRAFTCore?.KITCHEN_RULES?.dimensions?.counterThickness || 40}）。`,
-      `下櫃深度採 ${DIMENSIONS.lowerDepth} mm，檯面深度採 ${DIMENSIONS.counterDepth} mm。`
+      `下櫃桶身深度採 ${config.lowerDepth} mm，檯面深度採 ${config.counterDepth} mm。`
     ];
 
     let fridgeWidth = config.fridgePosition === "none" ? 0 : 600;
@@ -545,9 +558,9 @@
       ? Math.min(config.upperHeight, config.ceilingHeight - config.lowerHeight - (DIMENSIONS.middleGap || 700))
       : config.lowerHeight;
     const common = { depth, height, hasCountertop: !upper, hasToeKick: false };
-    // 占位只保留垂直一排的成品深度，計入排長。下層由共用檯面蓋過轉角。
+    // 另一排從桶身邊開始排櫃。盲角櫃本身的門片仍需避開相鄰門厚，兩者分開計算。
     if (wall.role !== config.cornerOwner) {
-      return cabinet(upper ? "吊櫃（轉角空櫃）" : "轉角空櫃", finishedDepth, layer, "corner-reserve", "open", {
+      return cabinet(upper ? "吊櫃（轉角空櫃）" : "轉角空櫃", depth, layer, "corner-reserve", "open", {
         ...common, isCornerReserve: true, includeInQuote: false, canResize: false, canMove: false
       });
     }
@@ -699,7 +712,7 @@
     config.upperHeight = Math.round(safeNumber(config.upperHeight, DIMENSIONS.upperHeight, 400, 1000));
     config.upperDepth = Math.round(safeNumber(config.upperDepth, DIMENSIONS.upperDepth, 280, 450));
     // 以完成尺寸規則重新推導檯面深度，確保 L 型兩面與直線型共用同一個 560/20/580/20/600 邏輯。
-    config.counterDepth = Math.round(config.lowerDepth + (DIMENSIONS.doorThickness || 20));
+    config.counterDepth = counterDepthFor(config.lowerDepth);
     const walls = [
       { role: "main", width: Math.round(safeNumber(config.mainWallWidth, DEFAULT_CONFIG.mainWallWidth, L_RULES.minWallWidth, 12000)), cornerSide: config.turnDirection },
       { role: "side", width: Math.round(safeNumber(config.sideWallWidth, DEFAULT_CONFIG.sideWallWidth, L_RULES.minWallWidth, 8000)), cornerSide: config.turnDirection === "right" ? "left" : "right" }
@@ -711,7 +724,7 @@
     const requested = config.lEquipmentPositions;
     const errors = invalidLEquipmentPositions(input?.lEquipmentPositions);
     const warnings = [];
-    const assumptions = [`盲角櫃設在${config.cornerOwner === "main" ? "主牆" : "側牆"}。兩排從完成內角起算，另一排先保留相交櫃體的含門深。`];
+    const assumptions = [`盲角櫃設在${config.cornerOwner === "main" ? "主牆" : "側牆"}。兩排從完成內角起算，另一排按桶身深度預留，下櫃 ${config.lowerDepth} mm${config.upperMode === 'none' ? '' : `、吊櫃 ${config.upperDepth} mm`}。`];
     const layout = { type: "L", layoutIndependent: true, turnDirection: config.turnDirection, cornerOwner: config.cornerOwner, walls, warnings, errors, assumptions };
     const fridgeWidths = config.fridgePosition === "none" ? [0] : [600, 0];
     let accepted = null;
@@ -1029,10 +1042,10 @@
         </div>
         <details class="md-kw-advanced"><summary>進階尺寸</summary><div class="md-kw-form-grid">
           <label>下櫃高度<span><input data-kw-field="lowerHeight" type="number" inputmode="decimal" value="${displayLength(config.lowerHeight)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.lowerHeight)}</small></label>
-          <label>下櫃深度<span><input data-kw-field="lowerDepth" type="number" inputmode="decimal" value="${displayLength(config.lowerDepth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.lowerDepth)}</small></label>
+          <label>下櫃桶身深度<span><input data-kw-field="lowerDepth" type="number" inputmode="decimal" value="${displayLength(config.lowerDepth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.lowerDepth)}</small></label>
           <label>吊櫃高度<span><input data-kw-field="upperHeight" type="number" inputmode="decimal" value="${displayLength(config.upperHeight)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.upperHeight)}</small></label>
           <label>吊櫃桶身深度<span><input data-kw-field="upperDepth" type="number" inputmode="decimal" value="${displayLength(config.upperDepth)}"><b>${currentUnitLabel()}</b></span><small>桶身 ${formatLength(config.upperDepth)}；含門 ${formatLength(config.upperDepth + (DIMENSIONS.doorThickness || 20))}</small></label>
-          <label>檯面深度（自動）<span><input data-kw-field="counterDepth" type="number" inputmode="decimal" value="${displayLength(config.counterDepth)}" disabled><b>${currentUnitLabel()}</b></span><small>下櫃含門 ${formatLength(config.lowerDepth + (DIMENSIONS.doorThickness || 20))} ＋ 20 = ${formatLength(config.counterDepth)}</small></label>
+          <label>檯面深度（自動）<span><input data-kw-field="counterDepth" type="number" inputmode="decimal" value="${displayLength(config.counterDepth)}" disabled><b>${currentUnitLabel()}</b></span><small>下櫃含門 ${formatLength(config.lowerDepth + (DIMENSIONS.doorThickness || 20))} ＋ 外伸 ${formatLength(COUNTER_OVERHANG)} = ${formatLength(config.counterDepth)}</small></label>
         </div></details><p class="md-kw-note">預設尺寸只適合快速試用；實際案件請輸入丈量後的牆寬與天花高度。</p><div class="md-kw-errors" aria-live="polite"></div>`;
     }
 
@@ -1279,5 +1292,5 @@
     };
   }
 
-  global.MODUDRAFTKitchenWorkflow = Object.freeze({ mount, buildPlan, buildStraightPlan, buildLPlan, sanitizeLEquipmentPositions, summarizePlan, cabinetList, listToText, listToCsv, STANDARD_CABINETS, DEFAULT_CONFIG, KITCHEN_RULES: CORE_RULES });
+  global.MODUDRAFTKitchenWorkflow = Object.freeze({ mount, counterDepthFor, buildPlan, buildStraightPlan, buildLPlan, sanitizeLEquipmentPositions, summarizePlan, cabinetList, listToText, listToCsv, STANDARD_CABINETS, DEFAULT_CONFIG, KITCHEN_RULES: CORE_RULES });
 })(window);
