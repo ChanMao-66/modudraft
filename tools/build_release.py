@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_FILES = ("index.html", "modudraft_fixed.html", "manifest.webmanifest", "service-worker.js")
+APP_FILES = ("projects.html", "motion.html", "index.html", "modudraft_fixed.html", "manifest.webmanifest", "service-worker.js")
 APP_DIRS = ("assets", "icons", "shared", "system-cabinet-prototype", "docs")
 THREE_SRC = "tools/vendor/three-r128.min.js"
 THREE_LICENSE = "tools/vendor/three-r128-LICENSE.txt"

@@ -1,6 +1,48 @@
-const CACHE_NAME = "modudraft-pwa-v59-kitchen-l-corner-v1";
+const CACHE_NAME = "modudraft-pwa-v62-k4-20261218";
 const CACHE_OPTIONS = { cacheName: CACHE_NAME };
+// 首頁、圖鑑、動作展示及離線版材質必須來自同一版本。
 const APP_ASSETS = [
+  "./projects.html",
+  "./motion.html",
+  "./shared/k4/hub.css",
+  "./shared/k4/hub.js",
+  "./shared/k4/resources.js",
+  "./shared/k4/swatch0.js",
+  "./shared/k4/swatch1.js",
+  "./shared/k4/swatch2.js",
+  "./shared/k4/swatch3.js",
+  "./shared/k4/swatch4.js",
+  "./assets/k4/00.jpg",
+  "./assets/k4/01.jpg",
+  "./assets/k4/02.jpg",
+  "./assets/k4/03.jpg",
+  "./assets/k4/10.jpg",
+  "./assets/k4/11.jpg",
+  "./assets/k4/12.jpg",
+  "./assets/k4/13.jpg",
+  "./assets/k4/20.jpg",
+  "./assets/k4/21.jpg",
+  "./assets/k4/22.jpg",
+  "./assets/k4/23.jpg",
+  "./assets/k4/30.jpg",
+  "./assets/k4/31.jpg",
+  "./assets/k4/32.jpg",
+  "./assets/k4/33.jpg",
+  "./assets/k4/40.jpg",
+  "./assets/k4/41.jpg",
+  "./assets/k4/42.jpg",
+  "./assets/k4/43.jpg",
+  "./assets/k4/50.jpg",
+  "./assets/k4/51.jpg",
+  "./assets/k4/52.jpg",
+  "./assets/k4/53.jpg",
+  "./assets/k4/64.jpg",
+  "./assets/k4/65.jpg",
+  "./assets/k4/66.jpg",
+  "./assets/k4/67.jpg",
+  "./assets/k4/closet.svg",
+  "./assets/k4/kitchen.svg",
+  "./assets/k4/move.jpg",
   "./",
   "./index.html",
   "./modudraft_fixed.html",
@@ -69,7 +111,7 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith("modudraft-pwa-") && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -96,6 +138,12 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request, CACHE_OPTIONS).then((cached) => {
       if (cached) return cached;
+      // 檔名的版本參數用於瀏覽器快取，安裝時已抓取同一版的無參數資產。
+      const url = new URL(event.request.url);
+      if (url.search === "?v=k4-20261218") {
+        const hit = matchPrecachedAsset(event.request);
+        if (hit) return hit.then(response => response || fetch(event.request));
+      }
 
       return fetch(event.request)
         .then((response) => cacheResponse(event, response))

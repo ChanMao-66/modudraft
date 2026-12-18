@@ -1,0 +1,479 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="./icons/modudraft-192-refined.png"><title>MODUDRAFT K4｜櫃門與設備動作實驗室</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f2;color:#203031;margin:0;font:15px/1.65 system-ui,"Microsoft JhengHei",sans-serif}header{background:#162f30;color:white}header div,main{max-width:1320px;margin:auto;padding:0 4vw}header div,.line,.bar,nav{display:flex;justify-content:space-between;align-items:center;gap:8px}header div{height:58px;letter-spacing:.09em}header b{font-size:16px}header span{color:#efae6e}a{color:#b7e5d9;text-decoration:none;font-size:14px}h1,h2,p,h3{margin:0}h1{font-size:clamp(25px,2.6vw,36px);font-weight:650;letter-spacing:.02em}h2{font-size:23px}small,.muted{color:#607170;font-size:13px}main{padding-bottom:58px}.line{margin:22px 0 16px}.line b,.over{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1px;color:#99532a}
+button{border:0;cursor:pointer;color:inherit;background:transparent;font:600 14px/1.4 inherit;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;padding:10px;border-radius:7px;min-height:40px}button:hover{background:#e4e8e4}button:focus-visible{outline:3px solid #cf7135}nav{background:#eaeae5;padding:4px;border-radius:10px;gap:3px;margin-bottom:15px;display:grid;grid-template-columns:repeat(6,1fr)}nav button[aria-pressed=true],#close{background:#21665d;color:#fff}#close:hover{background:#174c45}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 322px;background:white;border:1px solid #dedfd8;border-radius:14px;overflow:hidden}#stage{position:relative;min-width:0;background:#f1f1ee}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#stage .bar{position:absolute;bottom:13px;right:14px;background:#fff;border:1px solid #dde1dc;border-radius:9px;gap:0}#stage button{min-width:40px}#stage small{position:absolute;top:16px;left:18px;pointer-events:none;color:#4b6160}#fail{padding:65px 22px;position:absolute;inset:0}aside{padding:23px;border-left:1px solid #ddded8}#keys{display:grid;gap:7px;margin:14px 0}#keys button{display:flex;justify-content:space-between;align-items:center;border:1px solid #d8ded9;padding:11px 13px;position:relative;overflow:hidden}#keys b{font:600 14px monospace}#keys button[aria-pressed=true]{color:#195d55;background:#e9f4ef}#keys button:after{content:'';position:absolute;height:2px;background:#43877b;bottom:0;left:0;width:var(--p)}#status{min-height:62px;font-size:14px;color:#435e5c;margin:11px 0 14px}#status.warn{color:#98431f;background:#fcf0e5;padding:9px;border-radius:6px}input{accent-color:#21665d;vertical-align:-2px;margin:0 6px 0 0;width:15px;height:15px}label{cursor:pointer}#close{width:100%}aside .bar{font-size:13px;margin-top:14px;color:#4e5f60}#spec{margin-top:32px;max-width:1080px}section>p{margin:8px 0 18px;color:#516260}details{border-top:1px solid #d8dcd6;padding:16px 0}summary{cursor:pointer;font-size:18px;font-weight:650}details[open] summary{margin-bottom:16px}table{font-size:14px;width:100%;text-align:left;border-collapse:collapse}td,th{vertical-align:top;padding:12px;border-bottom:1px solid #dfe1db}th{background:#e8ebe5}td:first-child{font-weight:bold;width:17%}td:nth-child(2){width:30%}details p{margin:10px 0}code{background:#ecece6;padding:2px 4px;overflow-wrap:anywhere}li{margin:8px 0}footer{font-size:13px;color:#5f6868;border-top:1px solid #d5dad6;padding-top:14px}
+@media(max-width:850px){header div{height:48px}header b{font-size:13px}.line{margin:14px 0}.line b{display:none}nav{grid-template-columns:repeat(3,1fr);margin-bottom:10px}nav button{font-size:13px;padding:6px 1px}.workspace{grid-template-columns:1fr}#stage{height:clamp(263px,74vw,430px)}#stage small{top:7px;left:10px;font-size:11px}#stage .bar{right:6px;bottom:6px}#stage button{font-size:12px;padding:5px;min-height:34px;min-width:34px}aside{padding:14px;border-left:0}aside h2{font-size:19px}#keys{grid-template-columns:1fr 1fr;margin:8px 0;gap:6px}#keys button{padding:9px;font-size:13px}#keys b{font-size:12px}#status{min-height:0;margin:8px 0}.over{display:none}td,th{padding:6px}td:first-child{width:20%}article{overflow:auto}table{min-width:570px}summary{font-size:16px}#spec{margin-top:20px}}
+select{padding:9px 4px;color:#234748;background:white;border:1px solid #c4d3cb;border-radius:6px;min-width:0;width:49%;font-size:14px}#test label{display:block;margin-top:9px;font-size:14px}#keys{grid-template-columns:1fr 1fr}#keys button{padding:9px 6px;gap:4px}#keys b{font-size:12px}#keys span{font-size:13px}#stage{overflow:hidden}
+</style>
+<style>body{background:#f6f5f0}main{max-width:none;padding:0}#stage{min-height:300px}@media(min-width:851px){.workspace{min-height:480px}}@media(max-width:850px){#stage{min-height:240px}}</style>
+<main><nav id="tabs" aria-label="試作場景"></nav>
+<div class="workspace"><div id="stage"><small>拖曳旋轉　·　點選活動零件或用按鈕操作</small>
+<div id="fail">若 3D 未顯示，請用支援 WebGL 的 Chrome 或 Edge 開啟。也可回設備圖鑑查看靜態圖。</div>
+<div class="bar"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="放大">＋</button><button id="home">重設視角</button></div></div>
+<aside><div class="over">PARTS　/　活動部件</div><h2 id="which"></h2><div id="keys"></div><div id="test"><div class="bar"><select id="grip" aria-label="把手形式"><option value="G">G 型把手</option><option value="C">桶身嵌 C</option><option value="B">斜把手</option></select><select id="detail" aria-label="五金近看"><option value="none" disabled selected>五金近看</option><option value="hinge">鉸鏈</option><option value="rail">抽屜與把手</option><option value="basket">側拉籃</option><option value="foot">調整腳</option><option value="home">整座下櫃</option></select></div><label><input id="feet" type="checkbox">隱藏踢腳板，查看調整腳</label></div><div id="status" role="status"></div><button id="close">全部收合</button><div class="bar"><label><input type="checkbox" id="slow">慢動作</label><label><input type="checkbox" id="skip">略過動畫</label></div></aside></div>
+</main><script src="./tools/vendor/three-r128.min.js?v=k4-20261218"></script><script>// 模型使用櫃體局部座標，Y 朝上，Z 指向操作者。龍頭頭部與把手左右相反，避免出水落在盆外。
+// 不用整組負縮放，以免匯出時法線反向。分解量只在展示圖生效，試用版一律為 0。
+function modelTap(T,side,expanded=0,studio=false) {
+ const root=new T.Group(),sign=side==='left'?-1:1;
+ const steel=new T.MeshStandardMaterial({color:0xd6dbdd,roughness:.23,metalness:studio?.92:.44});
+ const satin=new T.MeshStandardMaterial({color:0xaab0b4,roughness:.37,metalness:studio?.86:.38});
+ const gasket=new T.MeshStandardMaterial({color:0x212526,roughness:.53});
+ function part(p,g,m,x,y,z,name){
+  const a=new T.Mesh(g,m);a.position.set(x,y,z);a.name=name;a.castShadow=true;a.receiveShadow=true;a.userData.equipment='faucet';p.add(a);return a
+ }
+ const round=(p,r,h,x,y,z,m,n,t=r)=>part(p,new T.CylinderGeometry(t,r,h,40),m,x,y,z,n)
+ const e=expanded;
+ round(root,29,3,0,1.5,0,gasket,'seal')
+ round(root,30,6,0,6,0,steel,'escutcheon',29)
+ round(root,27,5,0,11,0,satin,'base',24)
+ const body=new T.Group();root.add(body);body.position.y=35*e
+ round(body,23,124,0,75,0,steel,'mixer',22)
+ round(body,21.5,2,0,138,0,gasket,'pivot-gasket')
+ round(body,22,15,0,146,0,satin,'pivot',19)
+ round(body,18,10,0,158,0,steel,'collar',14)
+ for(let [x,r,h,m,n] of [[24,18,19,steel,'cartridge'],[34,16,2,gasket,'seal'],[42+e*36,18,14,satin,'handle']])
+ round(body,r,h,sign*x,84,0,m,n).rotation.z=Math.PI/2
+ const stem=round(body,5,73,sign*(43+e*36),131,9,steel,'lever',4);stem.rotation.x=.19
+ const arch=new T.Group();root.add(arch);arch.position.y=100*e
+ // 只旋轉出水臂，閥體仍與櫃面平行。210 mm 的伸距為造型示意。
+ arch.rotation.y=-sign*Math.PI/4
+ const v=T.Vector3,path=new T.CurvePath()
+ path.add(new T.LineCurve3(new v(0,161,0),new v(0,273,0)))
+ path.add(new T.CubicBezierCurve3(new v(0,273,0),new v(0,414,0),new v(0,414,210),new v(0,273,210)))
+ path.add(new T.LineCurve3(new v(0,273,210),new v(0,264,210)))
+ part(arch,new T.TubeGeometry(path,80,13,24,false),steel,0,0,0,'gooseneck')
+ round(arch,15,8,0,265,210,satin,'dock')
+ const head=new T.Group();arch.add(head);head.position.set(0,-60*e,210)
+ round(head,13,3,0,260,0,gasket,'joint')
+ round(head,17,64,0,227,0,steel,'pull-out',14)
+ round(head,17,5,0,193,0,satin,'nozzle')
+ round(head,14,2,0,190,0,gasket,'aerator')
+ for(let i=0;i<13;i++)round(head,1,2,10*Math.sin(i*2*Math.PI/13),188.8,10*Math.cos(i*2*Math.PI/13),satin,'jet')
+ part(head,new T.SphereGeometry(5,16,12),gasket,0,227,15,'selector').scale.set(1,2.6,.5)
+ root.userData={equipment:'faucet',side,angleDegrees:45};return root
+}
+
+// 展示用幾何，以毫米建模，e=1 時拉開功能模組供檢視。材質及示意尺寸不代表市售型號。
+const T=THREE,PI=Math.PI,V=T.Vector3;
+const mat=(color,r=.32,m=.04)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m});
+const ss=mat(0xbac0c2,.29,.88),edge=mat(0xe4e7e7,.19,.95),grey=mat(0x667079,.36,.8),dark=mat(0x191d20,.48,.42),cast=mat(0x202124,.66,.42),glass=mat(0x101719,.15,.35),white=mat(0xe4e2dc,.38),gold=mat(0xb8874c,.31,.81),ink=mat(0x090d0f),cyan=new T.MeshBasicMaterial({color:0xc2eff0});
+let root;
+function put(g,m,x,y,z){let a=new T.Mesh(g,m);a.castShadow=a.receiveShadow=true;a.position.set(x,y,z);root.add(a);return a}
+function box(w,h,d,x,y,z,m,r=2){
+ r=Math.min(r,w*.48,h*.48,d*.48)
+ const g=new T.BoxGeometry(w,h,d,r?6:1,r?6:1,r?6:1);
+ if(r){let p=g.attributes.position,n=g.attributes.normal;
+ for(let i=0;i<p.count;i++){
+  let a=new V().fromBufferAttribute(p,i),c=new V()
+  ;['x','y','z'].forEach((k,j)=>{const half=[w,h,d][j]/2;let u=a[k]/half;c[k]=Math.sign(u)*(half-r);a[k]=Math.abs(u)<.15?0:c[k]+Math.sign(u)*r*(Math.abs(u)-1/3)*1.5;if(!a[k])c[k]=0})
+  let v=a.sub(c).normalize();c.addScaledVector(v,r);p.setXYZ(i,c.x,c.y,c.z);n.setXYZ(i,v.x,v.y,v.z)
+ }}
+ return put(g,m,x,y,z)
+}
+function cyl(r,h,x,y,z,m,axis='y',top=r){let a=put(new T.CylinderGeometry(top,r,h,56),m,x,y,z);if(axis==='z')a.rotation.x=PI/2;if(axis==='x')a.rotation.z=PI/2;return a}
+function ring(r,t,x,y,z,m){let a=put(new T.TorusGeometry(r,t,8,80),m,x,y,z);a.rotation.x=PI/2;return a}
+function wire(coords,r=2,m=ss){put(new T.TubeGeometry(new T.CatmullRomCurve3(coords.map(a=>new V(...a))),coords.length*5,r,8),m,0,0,0)}
+function rect(w,d,r){let s=new T.Shape(),x=w/2,z=d/2;s.moveTo(x-r,z);s.lineTo(-x+r,z);s.absarc(-x+r,z-r,r,PI/2,PI);s.lineTo(-x,-z+r);s.absarc(-x+r,-z+r,r,PI,PI*1.5);s.lineTo(x-r,-z);s.absarc(x-r,-z+r,r,PI*1.5,PI*2);s.lineTo(x,z-r);s.absarc(x-r,z-r,r,0,PI/2);s.closePath();return s}
+function extrude(s,y,h,m){let g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:16});g.rotateX(-PI/2);put(g,m,0,y,0)}
+// 同一個圓角盆從上緣向下收分。以多道截面連續建立盆壁與內圓角。
+function sink(e,mounted=false){
+ let f=rect(710,450,41);f.holes.push(rect(670,410,23));extrude(f,0,4,edge)
+ let surf=new T.BufferGeometry(),verts=[],idx=[],last;
+ for(let [off,y] of [[0,4],[1,1],[2,-4],[7,-175],[10,-185],[16,-191],[23,-194],[31,-195]]){
+ let pts=rect(670-off*2,410-off*2,Math.max(15,23-off*.22)).getPoints(18),base=verts.length/3;
+ pts.forEach(({x,y:z},j)=>{verts.push(x,y,-z);if(last!==undefined&&j)idx.push(last+j-1,base+j-1,base+j,last+j-1,base+j,last+j)})
+ last=base
+ }
+ surf.setAttribute('position',new T.Float32BufferAttribute(verts,3));surf.setIndex(idx);surf.computeVertexNormals()
+ const skin=ss.clone();skin.side=T.DoubleSide;put(surf,skin,0,0,0)
+ let bottom=rect(611,351,16);let hole=new T.Path();hole.absarc(0,42,47,0,2*PI);bottom.holes.push(hole);extrude(bottom,-198,3,ss)
+ cyl(49,30,0,-213-e*75,-42,grey);cyl(45,5,0,-195-e*75,-42,ink)
+ ring(50,4,0,-193,-42,edge);let y=-191+e*195;cyl(42,4,0,y,-42,grey);ring(39,3,0,y+2,-42,edge)
+ for(let j=0;j<20;j++){let a=PI*j/10;box(4,1,14,26*Math.sin(a),y+2.5,-42+26*Math.cos(a),ink,0).rotation.y=a}
+ cyl(14,9,0,y+5,-42,ss);cyl(8,8,0,y+12,-42,edge)
+ box(82,22,9,0,-40,-200,edge,4);box(65,7,5,0,-40,-194,ink)
+ if(!mounted)for(const x of [-260,260])for(const z of [-215,215])box(26,24,11,x,-12-e*50,z,grey)
+}
+function stove(e){
+ box(612,65,358,0,-34-e*95,0,grey,14);box(705,9,412,0,0,0,glass,6);
+ for(let x of [-175,175]){
+ let y=5+e*60; cyl(95,6,x,y,0,grey);ring(94,2,x,y+4,0,edge);cyl(74,14,x,y+10,0,ink);
+ cyl(61,15,x,y+20+e*29,0,gold);cyl(60,6,x,y+30+e*29,0,cast);cyl(40,3,x,y+34+e*29,0,ink)
+ for(let i=0;i<52;i++){let a=PI*i/26;box(3,11,5,x+60*Math.sin(a),y+23+e*29,60*Math.cos(a),ink,0).rotation.y=a}
+ cyl(24,6,x,y+38+e*29,0,dark)
+ let h=11+e*178;ring(131,7,x,h,0,cast);ring(120,4,x,h,0,cast)
+ for(let i=0;i<5;i++){let a=PI*i*.4;for(let [l,k,b,t] of [[126,21,23,42],[90,43,95,12]])box(13,t,b,x+l*Math.sin(a),h+k,l*Math.cos(a),cast,3).rotation.y=a}
+ }
+ for(let x of [-42,42]){beginPart("knob"+x);let y=6+e*49;cyl(23,4,x,y,148,grey);cyl(19,25,x,y+14,148,ss,'y',17);cyl(16,2,x,y+27,148,edge);box(3,1,11,x,y+29,139,ink,0);endPart()}
+}
+function control(y,z,w){
+ box(w,48,8,0,y,z,glass)
+ for(let i=-2;i<=2;i++){cyl(5,1,i*30-w*.23,y,z+4.4,ss,'z');cyl(3.8,1,i*30-w*.23,y,z+5,glass,'z')}
+ box(83,27,1,w*.24,y,z+4.4,ink,0)
+ for(let [i,d] of [[-24,'bc'],[-4,'abcdef'],[13,'abcdg'],[30,'abcdef']]){
+ for(let [ch,x,t,v] of [['a',0,9,0],['b',6,4,1],['c',6,-4,1],['d',0,-9,0],['e',-6,-4,1],['f',-6,4,1],['g',0,0,0]])
+ if(d.includes(ch))box(v?1:10,v?7:1,1,w*.24+i+x,y+t,z+5.2,cyan,0)}
+ for(let t of [-3,3])box(2,2,1,w*.24+4.5,y+t,z+5.2,cyan,0)
+}
+function rack(w,d,y,z){
+ for(let i=-9;i<=9;i++){let x=w*i/19;wire([[x,y+81,z-d/2],[x,y+8,z-d/2+6],[x,y,z-d/2+28],[x,y,z+d/2-28],[x,y+8,z+d/2-6],[x,y+81,z+d/2]],2.3,ss)}
+ for(let i of [0,42,79]){for(let s of [-1,1]){box(w,5,5,0,y+i,z+s*d/2,edge,1);box(5,5,d,s*w/2,y+i,z,edge,1)}}
+ for(let j=-4;j<=4;j++)box(w,4,4,0,y,z+j*d/10,grey,0)
+ for(let s of [-1,1])for(let i=-6;i<=6;i++)wire([[i*27,y,z+s*d*.27],[i*27+9,y+72,z+s*d*.27]],2)
+}
+function washer(e){
+ box(584,100,487,0,56,-25,dark);box(530,75,32,0,42,213,ink)
+ for(let s of [-1,1]){box(26,710,542,284*s,464,0,ss,5);for(let y of [201,492])box(15,17,500,s*263,y,0,grey)}
+ box(588,22,542,0,810,0,ss);box(546,704,24,0,454,-252,grey);box(546,24,527,0,111,0,ss)
+ box(395,8,41,0,140,0,grey).rotation.y=.4;cyl(40,18,0,141,0,ss)
+ groupParts("bottom",()=>rack(491,440,212,14));groupParts("top",()=>rack(491,440,510,14));beginPart("door")
+ let z=294;box(590,699,36,0,467,z,ss,5);control(773,z+22,585)
+ box(351,46,6,0,705,z+19,dark)
+ box(380,14,37,0,723,z+34,edge,5);endPart()
+}
+function dryer(e){
+ box(794,404,15,0,202,-162,grey);for(let s of [-1,1])box(23,404,328,385*s,202,5,ss)
+ for(let y of [15,389])box(758,30,318,0,y,5,ss)
+ for(let s of [-1,1])box(11,320,320,s*373,199,14,ss)
+ rack(708,269,69,14+e*216);rack(708,269,217,14+e*204)
+ groupParts("tray",()=>box(723,10,300,0,37,14,ss));beginPart("door");let z=190;
+ let m=glass.clone();m.transparent=true;m.opacity=.45;m.depthWrite=false
+ box(776,326,8,0,211,z,m);for(let x of [-388,388])box(14,330,21,x,210,z,edge)
+ box(791,32,18,0,388,z,ss);control(25,z+6,790);box(373,12,32,0,61,z+13,edge);endPart()
+}
+function hood(e){
+ box(645,229,282,0,163,-16,grey,16)
+ for(let x of [-159,159]){cyl(74,40,x,295,-20,ss);cyl(69,2,x,315,-20,dark)}
+ box(765,51,333,0,41,0,ss,5);beginPart("slide");box(760,26,173,0,18,155,grey);
+ control(32,245+e*107,765);endPart();
+ for(let s of [-1,1]){
+ let y=-4-e*140,x=166*s;
+ box(310,9,228,x,y,-23,dark);for(let i=-14;i<=14;i++)box(5,6,212,x+i*10,y-6,-23,ss,1)
+ for(let z of [-132,86])box(311,15,8,x,y-3,z,edge)
+ box(47,5,17,x,y-11,66,grey);
+ groupParts("light"+s,()=>{cyl(25,6,x*1.72,3,146,edge);cyl(22,4,x*1.72,0,146,new T.MeshBasicMaterial({color:0xffefcc}))})
+ }}
+function model(i,e=0,side='right'){
+ root=new T.Group();
+ if(!i)root.add(modelTap(T,side,e,true))
+ if(i===1)sink(e);if(i===2)stove(e);if(i===3)washer(e);if(i===4)dryer(e);if(i===5)hood(e)
+ if(i===6){
+ sink(0,true);let slab=rect(870,600,6);slab.holes.push(rect(670,410,23));let x=side==='left'?-224:224
+ let bore=new T.Path();bore.absarc(x,260,17,0,PI*2);slab.holes.push(bore);extrude(slab,4,34,white)
+ let tap=modelTap(T,side,0,true);tap.position.set(x,38,-260);root.add(tap)
+ for(let s of [-1,1]){box(19,227,550,s*386,-110,-23,white);box(395,219,19,s*199,-112,263,mat(0x997452))}
+ box(773,225,12,0,-110,-294,white)
+ }
+ return root
+}
+
+// 攝影棚光箱提供金屬反射，模型的工程尺度不跟取景改變。
+const scene=new T.Scene(),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:false})
+r.outputEncoding=T.sRGBEncoding;r.setSize(1200,900);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.89
+scene.background=new T.Color(0xf2f2ef)
+let room=new T.Scene();room.background=new T.Color(.29,.31,.345);
+for(let [x,y,z,w,h,d,j] of [[-4,1,1,.05,7,3,4],[3,1,3,1,7,1,2],[0,5,0,8,.01,7,1.4],[0,0,5,1,7,.1,.01],[0,2,-4,6,2,.1,4],[-1,-3,0,8,.05,8,.05],[4,0,0,.1,5,3,.005],[-4,0,-2,.1,6,1,.02]]){
+ const light=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(j,j,j*.99)}));light.position.set(x,y,z);room.add(light)}
+const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(room,.025).texture;
+const L=new T.DirectionalLight(0xfff9f1,1.4);L.position.set(-900,1350,550);scene.add(L)
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;L.castShadow=true;Object.assign(L.shadow.camera,{left:-920,right:920,bottom:-920,top:920,near:1,far:3400});L.shadow.camera.updateProjectionMatrix();L.shadow.mapSize.set(1024,1024);L.shadow.normalBias=1.4;L.shadow.bias=-.00023
+scene.add(new T.HemisphereLight(0xf3f7ff,0xdfc6ab,.32))
+const floor=new T.Mesh(new T.PlaneGeometry(8000,8000),new T.ShadowMaterial({opacity:.12}));floor.rotation.x=-PI/2;floor.receiveShadow=true;scene.add(floor)
+
+// 動作只改局部座標。目錄模型以世界原點建立，掛到軸下時用 attach 保留閉合姿勢。
+const $=id=>document.getElementById(id),deg=PI/180;
+let stack=[];
+function beginPart(id){stack.push(root);let p=new T.Group();root.add(p);root=p;p.name=id}
+function endPart(){root=stack.pop()}
+function groupParts(id,f){beginPart(id);f();endPart()}
+function joint(node,parent,x,y,z){let p=new T.Group();parent.add(p);p.position.set(x,y,z);p.attach(node);return p}
+// 嵌 C 鋁料固定於桶身，斜把手為門片截面，G 型以門緣安裝試演。
+// 三類型使用不同咬合空間。以下是可動關係示意，不提供加工圖或精確五金孔距。
+let finish='G'
+const oak=mat(0xb48156,.51),cream=mat(0xe5dccb,.42),inner=mat(0xc5a889,.63)
+function section(x,w,y,pts,material){
+ // 在 Z、Y 平面繪製截面，沿著正 X 延伸為整段型材。
+ let s=new T.Shape();pts.forEach(([z,t],i)=>s[i?'lineTo':'moveTo'](-z,t));s.closePath()
+ let g=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.rotateY(PI/2)
+ return put(g,material,x-w/2,y,0)
+}
+function fronts(x,w,y,h,paint){
+ const top=y+h/2,bottom=y-h/2
+ groupParts('G',()=>{
+  box(w,h-19,20,x,y-9.5,290,paint,1)
+  section(x,w,top,[[280,-19],[280,-3],[283,-1],[300,-1],[300,-6],[298,-6],[298,-3],[283,-3],[283,-17],[300,-17],[300,-19]],ss)
+ })
+ groupParts('C',()=>box(w,h-32,20,x,y-16,290,paint,1))
+ groupParts('B',()=>section(x,w,bottom,[[280,0],[300,0],[300,h-9],[296,h-9],[280,h-25]],paint))
+}
+function adjustFoot(x,z){
+ // 腳座固定於櫃底，展示時可隱藏前方踢腳板。沒有改動櫃高。
+ cyl(37,9,x,115.5,z,ink);cyl(22,51,x,86,z,dark);cyl(15,39,x,43,z,grey)
+ cyl(27,15,x,59,z,ink);cyl(29,20,x,17,z,dark);cyl(35,7,x,3.5,z,ink)
+ for(let j=0;j<8;j++)cyl(16,1.8,x,28+3*j,z,dark)
+ for(let j=0;j<12;j++){let a=j*PI/6;box(6,16,5,x+29*Math.sin(a),16,z+29*Math.cos(a),ink,0).rotation.y=a}
+}
+function cabinet(){
+ root=new T.Group()
+ for(let [x,w] of [[-250,800],[400,500],[750,200]]){
+  for(let s of [-1,1]){
+   box(17.5,700,560,x+s*(w/2-8.75),470,0,inner)
+   box(w-35,80,17.5,x,780,s>0?230:-270,inner)
+   for(let f of [-1,1])adjustFoot(x+s*(w/2-49),f*174)
+  }
+  box(w-35,18,560,x,129,0,inner);box(w-35,582,10,x,429,-274,inner)
+  groupParts('fixedC',()=>{
+   for(let top of x===400?[818,638,404]:[818]){
+    section(x,w-35,top,[[277,0],[244,0],[244,-35],[277,-35],[277,-32],[247,-32],[247,-3],[277,-3]],grey)
+   }
+  })
+ }
+ let toe=box(1500,120,15,100,60,227,dark);toe.name='toe'
+ box(1500,40,600,100,840,20,white,4)
+ // 展示普通收納櫃搭一片層板，不改空櫃預設。
+ box(765,18,500,-250,456,0,inner)
+ for(let s of [-1,1]){
+  let x=-250+s*199.5
+  groupParts(s<0?'left':'right',()=>{
+   fronts(x,396,470,696,cream)
+   for(let y of [224,704]){
+    // 杯座隨門片旋轉。固定座留在桶身，連桿只表達連接關係。
+    let cx=x+s*164
+    box(25,56,4,cx,y,278,ss)
+    cyl(17.5,6,cx,y,275,grey,'z')
+    for(let dy of [-23,23])cyl(3,2,cx,y+dy,275,grey,'z')
+    box(18,22,8,cx,y,271,edge)
+   }
+  })
+  for(let y of [224,704]){
+   let ax=-250+s*378
+   box(9,49,38,ax,y,242,ss);box(11,20,36,ax-s*6,y,247,grey)
+   for(let dy of [-17,17])cyl(3,3,ax-s*5,y+dy,241,grey,'x')
+   for(let j of [0,1])box(10,14,41,0,y,0,ss,2).name='link'+s+'_'+y+'_'+j
+   cyl(6,16,0,y,0,grey).name='pin'+s+'_'+y
+  }
+ }
+ for(let i=0;i<3;i++){
+  let h=[176,230,278][i],y=[730,523,265][i]
+  groupParts('drawer'+i,()=>{
+   fronts(400,496,y,h,oak);box(422,12,470,400,y-h/2+29,45,white)
+   for(let s of [-1,1]){box(14,h-78,470,400+s*218,y-10,45,white);box(6,24,461,400+s*228,y-h/2+43,46,ss)}
+   box(422,h-78,12,400,y-10,-184,white)
+  })
+  for(let s of [-1,1])box(7,28,469,400+s*235,y-h/2+43,44,grey)
+ }
+ // 側拉籃的兩層籃框、前板和活動軌屬於同一滑動組。左右固定軌不跟著移動。
+ for(let s of [-1,1])box(9,35,474,750+s*76,165,33,grey)
+ groupParts('pull',()=>{
+  fronts(750,196,470,696,cream)
+  for(let s of [-1,1]){
+   box(9,25,475,750+s*65,165,36,ss)
+   for(let z of [-177,263])box(9,515,12,750+s*60,431,z,ss)
+  }
+  for(let y of [189,502]){
+   box(127,7,457,750,y,43,grey)
+   for(let s of [-1,1]){
+    box(5,42,457,750+62*s,y+21,43,ss)
+    for(let dy of [45,99]){
+     box(6,6,460,750+62*s,y+dy,43,edge)
+     box(126,6,6,750,y+dy,43+s*227,edge)
+    }
+    box(124,41,5,750,y+21,43+s*226,ss)
+   }
+  }
+  for(let y of [215,529])box(125,58,8,750,y,276,ss)
+ })
+ return root
+}
+function hinge(p,s,v){
+ p.rotation.y=s*v*deg;p.updateMatrix()
+ for(let y of [224,704]){
+  const a=new V(-250+s*372,y,255)
+  const b=new V(-34.5*s,y-470,-29).applyMatrix4(p.matrix)
+  // 用等長連桿表達折疊，避免把五金拉長。只示意運動方向，不推導真實四連桿的軌跡。
+  const axis=b.clone().sub(a),height=Math.sqrt(Math.max(0,41*41-axis.lengthSq()/4))
+  const elbow=a.clone().lerp(b,.5).addScaledVector(new V(-s*axis.z,0,s*axis.x).normalize(),height)
+  p.parent.getObjectByName('pin'+s+'_'+y).position.copy(elbow)
+  for(let [j,q] of [a,b].entries()){
+   const arm=p.parent.getObjectByName('link'+s+'_'+y+'_'+j)
+   arm.position.lerpVectors(q,elbow,.5)
+   arm.quaternion.setFromUnitVectors(new V(0,0,1),elbow.clone().sub(q).normalize())
+  }
+ }
+}
+function showHardware(){
+ const c=cache[0];if(!c)return
+ c.obj.traverse(o=>{if(['C','B','G','fixedC'].includes(o.name))o.visible=o.name===finish||(o.name==='fixedC'&&finish==='C')})
+ c.obj.getObjectByName('toe').visible=!$('feet').checked
+ draw()
+}
+
+const names=['下櫃與側拉籃','嵌入洗碗機','吊掛烘碗機','抽拉排油煙機','龍頭與水槽','雙口瓦斯爐']
+const tips=['切換把手後，觀察上緣是否隨門移動。側拉籃的兩層籃框隨前板同步拉出。','先放平門板才能抽出籃架。試試拉出下籃後直接關門。','試作採上掀玻璃門。集水盤未收回時，門板不能關閉。','集煙板帶著面板一起拉出。照明與風量指示可分別切換。','本例固定靠右。扳動把手出水，轉動彎管時水柱跟著移動。','兩側旋鈕分開控制。藍色火圈只用於表達點火狀態。']
+let cache=[],m,idx=-1,allClosing=false,angle=0,tilt=0,zoom=1,dirty=true,timer=0,old=0,speed=1,fast=matchMedia('(prefers-reduced-motion: reduce)').matches
+const ease=t=>t*t*(3-2*t)
+function action(id,label,max,unit,ms,apply,nodes=[],lock=null){
+ let a={id,label,max,unit,ms,apply,t:0,goal:0,lock};m.actions[id]=a
+ for(const n of nodes)n.userData.key=id
+ return a
+}
+function create(i){
+ let obj=i===0?cabinet():model([0,3,4,5,6,2][i])
+ root=obj;m={obj,actions:{}}
+ let get=n=>obj.getObjectByName(n)
+ if(i===0){
+  for(let s of [-1,1]){
+   let id=s<0?'left':'right',p=joint(get(id),obj,-250+s*398,470,300)
+   action(id,s<0?'左門':'右門',90,'°',470,v=>hinge(p,s,v),[p])
+  }
+  let pull=get('pull');action('pull','側拉籃',420,' mm',600,v=>pull.position.z=v,[pull])
+  for(let j=0;j<3;j++){let d=get('drawer'+j);action(d.name,['上抽屜','中抽屜','下抽屜'][j],410,' mm',510,v=>d.position.z=v,[d])}
+ }
+ if(i===1||i===2){
+  const wash=i===1,door=joint(get('door'),obj,0,wash?117.5:404,wash?312:202)
+  const racks=wash?['bottom','top']:['tray']
+  action('door',wash?'下翻門':'上掀門',90,'°',wash?710:530,v=>door.rotation.x=(wash?1:-1)*v*deg,[door],on=>{
+   if(on&&busy('power'))return '運轉示意中，請先停機再開門。'
+   if(!on&&racks.some(busy))return wash?'碗籃尚未收回。請先收籃，或按「全部收合」。':'請先收回集水盤，再關玻璃門。'
+  })
+  for(let id of racks){let a=get(id);action(id,{bottom:'下碗籃',top:'上碗籃',tray:'集水盤'}[id],{bottom:405,top:345,tray:245}[id],' mm',490,v=>a.position.z=v,[a],on=>on&&!full('door')?'請先將門開至 90°，再拉出。':'')}
+  // 保留固定控制區的位置，在門群組上增設示意燈，運轉狀態不可和開門同時成立。
+  let led=mat(0x223232);get('door').add(new T.Mesh(new T.SphereGeometry(6,16,10),led))
+  let light=get('door').children.at(-1);light.position.set(wash?220:310,wash?773:25,wash?324:202)
+  get('door').traverse(o=>{if(o.material===cyan)o.material=led})
+  action('power',wash?'洗程示意':'烘乾示意',1,'',220,v=>led.emissive.setRGB(.15*v,.96*v,.72*v),[light],on=>on&&(busy('door')||racks.some(busy))?'請先收好內件並關門，再啟動運轉示意。':'')
+ }
+ if(i===3){
+  let slide=get('slide'),lights=[get('light-1'),get('light1')]
+  for(let a of lights){slide.attach(a);a.children[1].material=new T.MeshBasicMaterial()}
+  let indicator=mat(0x182524);slide.traverse(o=>{if(o.material===cyan)o.material=indicator})
+  action('slide','集煙板',130,' mm',430,v=>slide.position.z=v,[slide])
+  action('lamp','工作燈',1,'',200,v=>lights.forEach(a=>a.children[1].material.color.setRGB(.16+v*2,.16+v*1.6,.15+v)),lights)
+  action('fan','風機指示',1,'',300,v=>indicator.emissive.setRGB(.13*v,.96*v,.76*v))
+ }
+ if(i===4){
+  let stem=get('lever'),p=joint(stem,stem.parent,43,84,0),arm=get('gooseneck').parent
+  let water=new T.Mesh(new T.CylinderGeometry(5,7,1,20),new T.MeshBasicMaterial({color:0x3799be,transparent:true,opacity:.72,toneMapped:false}))
+  arm.add(water)
+  action('water','把手出水',32,'°',310,v=>{p.rotation.x=v*deg;let len=421*v/32;water.visible=v>0;water.scale.y=len;water.position.set(0,189-len/2,210)},[p,get('handle'),get('mixer')])
+  action('arm','轉動彎管',30,'°',490,v=>arm.rotation.y=(-45+v)*deg,[arm])
+ }
+ if(i===5){
+  for(let s of [-1,1]){
+   let id=s<0?'a':'b',x=s*42,p=joint(get('knob'+x),obj,x,6,148),blue=new T.MeshBasicMaterial({color:0x157bef,transparent:true,opacity:.9,toneMapped:false})
+   groupParts('flame'+id,()=>{for(let j=0;j<36;j++){let a=j*PI/18;put(new T.ConeGeometry(4,25,8),blue,175*s+67*Math.sin(a),12.5,67*Math.cos(a))}})
+   let band=get('flame'+id)
+   action(id,s<0?'左爐旋鈕':'右爐旋鈕',85,'°',340,v=>{p.rotation.y=-v*deg;band.visible=v>20;band.scale.y=Math.max(.05,(v-20)/65);band.position.y=30},[p,band])
+  }
+ }
+ obj.traverse(o=>{if(o.isMesh&&o.material.transparent)o.castShadow=false})
+ return m
+}
+function busy(k){let a=m.actions[k];return a.t>0||a.goal>0}
+function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
+function note(s,warn=false){$('status').textContent=s;$('status').classList.toggle('warn',warn)}
+function toggle(k){
+ let a=m.actions[k];if(!a)return
+ if(allClosing){note('正在依序收合，完成後即可操作。',true);return}
+ let on=!a.goal,reason=a.lock?.(on)
+ if(reason){note(reason,true);return}
+ a.goal=+on
+ note(tips[idx])
+ draw()
+}
+function sequence(){
+ // 關門前先停機、收籃。等實際位移歸零，不依賴定時器猜測動作結束。
+ for(let a of Object.values(m.actions))if(a.id!=='door'||!a.lock?.(false))a.goal=0
+ if(!Object.keys(m.actions).some(busy)){allClosing=false;note('已全部收合，運轉示意已停止。')}
+}
+function display(a){
+ const value=a.max*ease(a.t)
+ a.apply(value)
+ let out=a.unit?(a.unit==='°'?Math.round(value*10)/10:Math.round(value))+a.unit:(a.goal?'開':'關')
+ a.button.querySelector('b').textContent=out
+ a.button.setAttribute('aria-pressed',!!a.goal)
+ a.button.style.setProperty('--p',ease(a.t)*100+'%')
+}
+function draw(){dirty=true;if(!timer)timer=requestAnimationFrame(frame)}
+function frame(now){
+ timer=0;let dt=old?Math.min(now-old,240):0;old=now
+ if(allClosing)sequence()
+ let running=false
+ for(let a of Object.values(m.actions)){
+  if(a.t!==a.goal){
+   let delta=fast?1:dt*speed/a.ms
+   a.t+=Math.sign(a.goal-a.t)*Math.min(delta,Math.abs(a.goal-a.t));dirty=true
+  }
+  if(dirty)display(a)
+  if(a.t!==a.goal)running=true
+ }
+ if(dirty)r.render(scene,camera)
+ dirty=false
+ if(running||allClosing)draw();else old=0
+}
+const stage=$('stage'),camera=new T.OrthographicCamera(-1,1,1,-1,1,7000)
+r.domElement.style.removeProperty('width');r.domElement.style.removeProperty('height')
+stage.prepend(r.domElement)
+const views=[[-.42,.36,135,442,110,2080,1310],[.68,.39,0,445,255,1490,1360],[.61,.32,0,209,160,1250,800],[.5,-.48,0,89,90,1120,810],[.35,.64,0,100,-12,1290,961],[.26,.85,0,20,0,959,652]]
+let focus=null
+let lastSize=''
+function fit(){
+ const w=stage.clientWidth,h=stage.clientHeight,v=focus||views[idx],size=Math.max(v[5]*h/w,v[6])/zoom
+ // 拖曳只更新相機，避免在每個指標事件重設繪圖緩衝。
+ const ratio=Math.min(1.4,devicePixelRatio),sig=[w,h,ratio].join('/')
+ if(lastSize!==sig){r.setPixelRatio(ratio);r.setSize(w,h,false);lastSize=sig}
+ let center=new V(...v.slice(2,5));camera.position.setFromSphericalCoords(3400,PI/2-tilt,angle).add(center);camera.lookAt(center)
+ Object.assign(camera,{top:size/2,bottom:-size/2,left:-size*w/h/2,right:size*w/h/2});camera.updateProjectionMatrix();draw()
+}
+function home(){focus=null;[angle,tilt]=views[idx];zoom=1;fit()}
+function select(i){
+ if(m)scene.remove(m.obj)
+ idx=i;parent.postMessage({type:"scene",id:i},"*");allClosing=false;m=cache[i]??=create(i);scene.add(m.obj);floor.visible=i===0||i===1
+ $('keys').replaceChildren();$('which').textContent=names[i];$('test').hidden=i!==0;if(!i)showHardware()
+ for(let a of Object.values(m.actions)){
+  let el=document.createElement('button');el.innerHTML='<span>'+a.label+'</span><b></b>';el.id='part-'+a.id;el.onclick=()=>toggle(a.id);$('keys').appendChild(el);a.button=el
+ }
+ for(let [n,b] of Array.from($('tabs').children).entries())b.setAttribute('aria-pressed',n===i)
+ note(tips[i]);home()
+}
+names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>select(i);$('tabs').appendChild(b)})
+$('grip').onchange=e=>{finish=e.target.value;showHardware();note({G:'G 型示意掛在門緣，跟著門板或抽面一起走。',C:'C 型鋁料固定在桶身。開門後看上緣，鋁槽留在原地。',B:'斜面直接做在板邊，沒有另外加一條把手。'}[finish])}
+$('feet').onchange=()=>{showHardware();note($('feet').checked?'只隱藏踢腳板，調整腳固定於底板下方。':tips[0])}
+$('detail').onchange=e=>{
+ const key=e.target.value;e.target.selectedIndex=0
+ if(allClosing)return
+ if(key==='home'){home();return}
+ focus={hinge:[.56,.24,-590,708,321,370,305],rail:[.67,.44,407,755,602,755,458],foot:[.31,.07,582,75,180,508,290],basket:[.75,.36,733,427,437,997,946]}[key]
+ if(!focus)return
+ if(key==='foot'){$('feet').checked=true;showHardware()}
+ for(let a of Object.values(m.actions))a.goal=+(a.id===({hinge:'left',rail:'drawer0',basket:'pull'})[key])
+ ;[angle,tilt]=focus;zoom=1;fit()
+ note({hinge:'杯座跟門走、底座固定。連桿僅示意，實際位移依鉸鏈規格。',rail:'抽屜前板、抽盒、活動軌同步，固定軌留在櫃內。',basket:'兩層籃架共用一個行程，前板不繞鉸鏈旋轉。',foot:'調整腳固定在桶身底部。此處展示構造，未改櫃體標高。'}[key])
+}
+$('close').onclick=()=>{allClosing=true;draw()}
+$('home').onclick=home;$('slow').onchange=e=>speed=e.target.checked?.32:1
+$('skip').checked=fast;$('skip').onchange=e=>fast=e.target.checked
+$('plus').onclick=()=>{zoom=Math.min(2,zoom*1.16);fit()};$('minus').onclick=()=>{zoom=Math.max(.55,zoom/1.16);fit()}
+const canvas=r.domElement;let drag
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:angle,t:tilt}}
+canvas.onpointermove=e=>{if(!drag)return;let x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.abs(x)+Math.abs(y)>5)drag.moved=true;if(!drag.moved)return;angle=drag.a-x*.008;tilt=Math.max(-1.25,Math.min(1.35,drag.t+y*.008));fit()}
+canvas.onpointercancel=()=>drag=null
+canvas.onpointerup=e=>{
+ if(!drag||drag.moved){drag=null;return}drag=null
+ let b=canvas.getBoundingClientRect(),ray=new T.Raycaster()
+ ray.setFromCamera(new T.Vector2((e.clientX-b.left)*2/b.width-1,1-2*(e.clientY-b.top)/b.height),camera)
+ for(let hit of ray.intersectObject(m.obj,true)){
+  let o=hit.object,key=null,ok=true;while(o){if(!o.visible)ok=false;key=key||o.userData.key;o=o.parent}
+  if(!ok)continue;if(key)toggle(key);break
+ }
+}
+select(0);for(let id of ['left','pull'])m.actions[id].t=m.actions[id].goal=1
+note('先看側拉籃，再選「五金近看」。各項行程只供看動作。')
+new ResizeObserver(fit).observe(stage);$('fail').hidden=true
+</script><script>
+const initialIndex=Number(new URLSearchParams(location.search).get('item'))
+if(initialIndex>0&&initialIndex<6)document.querySelectorAll('#tabs button')[initialIndex]?.click()
+new ResizeObserver(()=>parent.postMessage({type:'height',h:document.querySelector('main').offsetHeight+2},'*')).observe(document.querySelector('main'))
+addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({type:'escape'},'*')})
+</script></html>
