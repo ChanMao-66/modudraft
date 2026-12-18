@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id), embedded=window!==parent&&new URLSearc
 const notify=type=>{if(embedded)parent.postMessage({type},'*')}
 // 離線檔案沒有共同網域。只傳固定的導覽事件，絕不跨視窗傳遞專案內容。
 if(embedded){
- el('back').hidden=false;el('back').onclick=()=>notify('return')
+ el('back').hidden=false;notify('ready');el('back').onclick=()=>notify('return')
  document.querySelectorAll('.app,a[href="projects.html"]').forEach(a=>{a.target='_blank';a.rel='noopener';if(a.classList.contains('app'))a.querySelector('b').textContent='另開工作台　↗'})
 }
 for(let b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close()

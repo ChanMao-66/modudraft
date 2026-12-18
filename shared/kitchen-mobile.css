@@ -934,3 +934,41 @@ body.low-power-mobile *::after {
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
 }
+/* 手機 3D 工作區用可視範圍的實際高度。舊版繼承桌機高度，底部會多出一整段空白。 */
+body.mobile-workbench #workspace.three-only {
+  height:auto!important;max-height:none!important;margin:0!important;transition:none!important;
+}
+body.mobile-workbench #workspace.three-only #threeView.mobile-active,
+body.mobile-workbench #threeCanvasContainer {position:absolute!important; inset:0!important; width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
+body.mobile-workbench #threeView .view-label,
+body.system-mobile-workbench #drawingStage:has(.md-studio) .stage-badge,
+body.system-mobile-workbench #drawingStage:has(.md-studio) .scale-stamp {display:none!important}
+body.mobile-workbench #workspace.md-expanded.three-only,body.system-mobile-workbench .app-shell.md-expanded{
+  position:fixed!important;inset:0!important;z-index:3000!important;height:100dvh!important;max-height:none!important;width:100vw!important;padding:0!important;margin:0!important
+}
+body .md-studio {
+  position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;
+  z-index:11;gap:2px;padding:4px;background:#1d292bef;border:1px solid #ffffff38;box-shadow:0 3px 14px #1e262938;border-radius:15px;
+}
+body .md-studio button {display:flex!important;align-items:center;justify-content:center;gap:5px;border-radius:11px!important;font:600 13px/1.2 system-ui!important;white-space:nowrap;background:none!important;color:#fff!important;border:0!important;box-shadow:none!important;padding:0 10px!important;min-height:42px!important}
+body .md-studio button[aria-pressed=true] {background:#b5eadb!important;color:#123f39!important}
+body .md-studio button svg{display:block!important;width:17px!important;height:17px!important}
+@media(orientation:landscape){
+ body .md-studio {left:auto;right:max(10px,env(safe-area-inset-right));transform:none;top:50%;translate:0 -50%;bottom:auto;flex-direction:column}
+ body .md-studio button {width:62px!important;flex-direction:column;gap:1px;padding:4px!important;font-size:11px!important}
+}
+@media(max-width:365px) and (orientation:portrait){
+ body .md-studio button{padding:0 7px!important;gap:3px}
+}
+@media(max-height:320px) and (orientation:landscape){
+ body .md-studio button{min-height:36px!important}
+ body .md-studio button svg{display:none!important}
+}
+/* 橫握時讓視圖切換與專案名稱共用一列，保留系統安全區。 */
+@media(orientation:landscape) and (min-width:560px){
+ body.mobile-workbench.modudraft-kitchen .mobile-view-switcher{top:calc(var(--mobile-safe-top) + 5px)!important;right:max(8px,env(safe-area-inset-right))!important}
+ body.mobile-workbench.modudraft-kitchen #workspace.three-only:not(.md-expanded){top:calc(var(--mobile-safe-top) + 58px)!important}
+}
+body:is(.mobile-workbench,.system-mobile-workbench) .md-render-style.active {background:#d5ede8!important;color:#184b40!important;border:2px solid #27685c!important}
+body:is(.mobile-workbench,.system-mobile-workbench) .md-render-style.active :is(b,small){color:#184b40!important}
+body:is(.mobile-workbench,.system-mobile-workbench) .md-render-style:not(.active) small{color:#555d61!important}

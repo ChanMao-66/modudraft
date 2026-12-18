@@ -8,12 +8,13 @@
     let device = core.getDeviceMode();
     let frame = 0;
     let lastMode = "";
-    const lowPower = core.detectLowEndMobile();
+    const lowPower = core.compactGraphics();
     const shell = document.createElement("div");
     shell.className = "system-mobile-shell";
     shell.innerHTML = `
       <header class="system-mobile-status">
         <div><strong>MODUDRAFT</strong><span>系統櫃配置</span></div>
+        <button type="button" data-system-mobile-action="resources" aria-label="設計資源" title="設計資源">▧</button>
         <button type="button" data-system-mobile-action="help" aria-label="開啟教學模式" data-help-ui="true">?</button>
       </header>
       <nav class="system-mobile-view-switcher" aria-label="切換視圖" data-help-id="view-switch">
@@ -95,6 +96,7 @@
       if (action === "more") document.body.classList.toggle("system-mobile-more-open");
     });
 
+    shell.querySelector('[data-system-mobile-action="resources"]').onclick = () => global.openDesignResources();
     shell.querySelector('[data-system-mobile-action="help"]').addEventListener("click", () => {
       const helpButton = document.querySelector(".md-help-button");
       helpButton?.click();

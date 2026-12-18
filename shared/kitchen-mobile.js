@@ -40,6 +40,75 @@
     let activationState = false;
     const gestureManager = core?.createGestureManager?.() || null;
 
+    // 3D 主畫布由廚具工作台非同步建立。手機工具只在畫布可見時接上目前的場景，
+    // 尺寸調整和更換材質會沿用 canvas，必須再比對 scene 才知道是否已有新模型。
+    const previewHost=document.getElementById("threeCanvasContainer");
+    let previewScene=null, previewTools=null, previewCanvas=null, touchQuality=null, previewFrame=0;
+    function sizePreview(){
+      if(!previewHost?.clientWidth || !previewHost.clientHeight || !isMobile() || !three.renderer || !three.camera)return;
+      const w=previewHost.clientWidth,h=previewHost.clientHeight;
+      const ratio=core.previewRatio(w,h,touchQuality?.moving);
+      const canvas=three.renderer.domElement;
+      // 只在工作台的正常顯示尺寸下調整密度，匯出時固定的 4:3 大圖由原輸出程序管理。
+      const current=three.renderer.getSize(new THREE.Vector2());
+      if(three.renderer.getPixelRatio()===1 && (current.x!==w || current.y!==h) && canvas.width>=1280 && canvas.height===Math.round(canvas.width*.75))return;
+      if(current.x===w && current.y===h && Math.abs(three.renderer.getPixelRatio()-ratio)<.0001)return;
+      three.renderer.setDrawingBufferSize(w,h,ratio);
+      canvas.style.width=w+"px";canvas.style.height=h+"px";
+      three.camera.aspect=w/h;three.camera.updateProjectionMatrix();
+      requestThreePaint();
+    }
+    function fitPreview(){
+      if(!three.camera||!three.group)return;
+      fit3DCamera();
+      core.frameModel(three.camera,three.group,three.target);
+      requestThreePaint();
+    }
+    function refreshPreview(){
+      previewFrame=0;
+      if(!isMobile()||!previewHost?.clientWidth||typeof three==="undefined"||!three.renderer||!three.target||!three.scene||!three.camera)return;
+      const canvas=three.renderer.domElement;
+      if(!previewHost.contains(canvas))return;
+      const newCanvas=previewCanvas!==canvas;
+      if(newCanvas){
+        previewCanvas=canvas;
+        touchQuality=core.watchPreview(canvas,sizePreview);
+      }
+      sizePreview();
+      if(previewScene===three.scene)return;
+      previewTools?.dispose();
+      previewScene=three.scene;
+      const lights=previewScene.children.filter(o=>o.isDirectionalLight);
+      if(!lights.length)return;
+      if(newCanvas)fitPreview();
+      const paletteData=state.renderMode==="material"?state.materialPalette:null;
+      // 只辨識現有材質工廠的基色與明度組合。辨識不到的家電、門片或客製材質一律保留。
+      if(paletteData){
+        const colors=new Map();
+        for(const [role,factor] of [["door",.84],["body",.76],["countertop",1],["floor",.7]]){
+          const def=global.MODUDRAFTCore?.materialById(paletteData[role]);
+          if(def)colors.set(new THREE.Color(def.color).multiplyScalar(factor).getHex(),role);
+        }
+        three.group.traverse(obj=>{
+          const mat=obj.material;
+          if(obj.isMesh&&mat?.isMeshStandardMaterial&&!mat.name&&mat.metalness<.1)mat.name=colors.get(mat.color.getHex())||"";
+        });
+      }
+      previewTools=core.mountStudio({...three,paletteData,key:lights[0],fill:lights[1],
+        hemi:previewScene.children.find(o=>o.isHemisphereLight),ambient:previewScene.children.find(o=>o.isAmbientLight),
+        reset:fitPreview,paint:requestThreePaint,resize:sizePreview});
+      requestThreePaint();
+    }
+    function queuePreview(){
+      if(previewFrame || !previewHost || !isMobile())return;
+      previewFrame=requestAnimationFrame(refreshPreview);
+    }
+    // 合併同一幀的尺寸、場景和畫布通知。靜止時不輪詢，也不重建 WebGL。
+    if(previewHost && core?.mountStudio){
+      const changes=new MutationObserver(queuePreview);
+      changes.observe(previewHost,{childList:true,subtree:true,attributes:true,attributeFilter:["width","height"]});
+    }
+
     const shell = document.createElement("div");
     shell.dataset.mobileUi = "true";
     shell.innerHTML = `
@@ -217,7 +286,7 @@
           keyboardHeight: keyboardOpen ? keyboardHeight : 0,
           avoidRects: [topRect, viewRect, bottomRect, externalPanel?.getBoundingClientRect?.()].filter(Boolean)
         };
-        if (phoneMode) config.onLayout?.(lastLayout);
+        if (phoneMode) {config.onLayout?.(lastLayout);queuePreview();}
         if (previousMode !== deviceSnapshot.mode) {
           if (phoneMode && !activationState) activateMobile(false);
           else if (!phoneMode && activationState) deactivateMobile(false);
@@ -247,6 +316,7 @@
     }
 
     function updateContext() {
+      queuePreview();
       const context = config.getContext?.() || {};
       const layer = context.layer === "upper" ? "upper" : "lower";
       nodes.topView.textContent = VIEW_LABELS[activeView] || "平面圖";
@@ -274,7 +344,7 @@
       if (options.apply !== false) config.setView?.(activeView);
       updateContext();
       closeSheet();
-      if (activeView === "three") showModeNotice("3D 模式：單指旋轉，雙指縮放與移動。", 4200);
+      if (activeView === "three") nodes.notice.classList.remove("visible");
       updateViewportAndCanvasLayout("view-change");
     }
 
@@ -405,6 +475,7 @@
         ${toolCard("material-render", "◉", "普通材質渲染", "套用內建材質並輸出目前視角。", "normal-render")}
         ${toolCard("ai-render", "✦", "AI 進階渲染", "截圖後交給 ChatGPT 或 Gemini 精緻渲染。", "ai-render")}
         ${toolCard("export", "⇧", "匯出", "輸出平面、立面、3D 或相容 3D 檔。", "export")}
+        ${toolCard("resources", "▧", "設計資源", "設備圖鑑、動作實驗室與材質配色。", "more-tools")}
         ${toolCard("share", "⌁", "分享", "複製網址、QR Code 或系統分享。", "share")}
         ${toolCard("reset-view", "↺", "重設視圖", "恢復圖面與 3D 的安全視角。", "reset-view")}
         ${toolCard("full-guide", "?", "使用說明", "開啟完整章節式操作指南。", "full-guide")}
@@ -479,6 +550,7 @@
       else if (action === "material-render") triggerOriginal("materialRenderBtn");
       else if (action === "ai-render") triggerOriginal("renderViewBtn");
       else if (action === "export") triggerOriginal("exportBtn");
+      else if (action === "resources") { closeSheet(); global.openDesignResources(); }
       else if (action === "share") triggerOriginal("installAppBtn");
       else if (action === "reset-view") triggerOriginal("resetViewBtn");
       else if (action === "clear-wall") triggerOriginal("clearWallBtn");
@@ -555,7 +627,8 @@
     function setLowPowerMode(enabled) {
       lowPowerMobileMode = Boolean(enabled);
       document.body.classList.toggle("low-power-mobile", lowPowerMobileMode);
-      config.setLowPowerMode?.(lowPowerMobileMode);
+      // 2D 標註仍用省電模式。3D 的像素預算另計，保留硬體抗鋸齒。
+      config.setLowPowerMode?.(false);
     }
 
     function activateMobile(refreshLayout = true) {
