@@ -46,6 +46,7 @@
       type: "kitchen",
       getProject: () => core.createProject({ type: "kitchen" }),
       importProject: null,
+      onProjectSaved: null,
       applyStyle: null,
       getRenderMode: () => "white",
       setRenderMode: null,
@@ -66,8 +67,8 @@
     const backdrop = document.createElement("div");
     backdrop.className = "md-suite-backdrop";
     backdrop.innerHTML = `
-      <section class="md-suite-panel" role="dialog" aria-modal="true" aria-label="MODUDRAFT 專案中心">
-        <header class="md-suite-head"><div><small>MODUDRAFT PRODUCT CORE</small><h2>專案中心</h2></div><button class="md-suite-close" type="button" aria-label="關閉">×</button></header>
+      <section class="md-suite-panel" role="dialog" aria-modal="true" aria-label="${global.MODUDRAFTBrand.display} 專案中心">
+        <header class="md-suite-head"><div><h2>專案中心</h2></div><button class="md-suite-close" type="button" aria-label="關閉">×</button></header>
         <nav class="md-suite-tabs" aria-label="專案功能">
           <button type="button" data-md-tab="project" data-help-id="project-center" class="active">專案</button>
           <button type="button" data-md-tab="materials" data-help-id="material-library">材質</button>
@@ -147,6 +148,7 @@
         currentProject = snapshot();
         currentProject.name = projectView.querySelector("#mdProjectName").value.trim() || currentProject.name;
         const saved = core.saveProject(currentProject);
+        if (saved) adapter.onProjectSaved?.(saved);
         showToast(saved ? "專案已儲存在這台裝置" : "儲存空間不足，請先匯出 JSON 備份");
         renderProject();
       };
@@ -178,9 +180,9 @@
         }
         const url = new URL(location.href);
         url.searchParams.set("view", "client");
-        url.searchParams.delete("project");url.hash = "mdk="+payload;
+        url.searchParams.delete("project");url.searchParams.delete("practice");url.hash = "mdk="+payload;
         await copyText(location.protocol==="file:" ? "#mdk="+payload+"&client=1" : url.toString());
-        showToast("K4 客戶展示連結已複製，僅供展示，無存取保護");
+        showToast("客戶展示連結已複製，僅供展示，無存取保護");
       };
       projectView.querySelectorAll("[data-md-project]").forEach((item) => {
         item.onclick = async () => {

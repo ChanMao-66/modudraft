@@ -4,6 +4,7 @@
 import argparse
 import base64
 import io
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -35,9 +36,21 @@ def release_label(value):
     return value
 
 
+def brand_manifest(files):
+    # brand.js 的設定物件使用 JSON 語法，可在不執行瀏覽器程式的情況下同步 PWA。
+    source = files["shared/brand.js"].decode("utf-8-sig")
+    brand = json.loads(re.search(r"const brand = Object.freeze\((\{.*?\})\);", source, re.DOTALL).group(1))
+    manifest = json.loads(files["manifest.webmanifest"])
+    manifest["name"] = brand["display"] + " 廚具與系統櫃工作台"
+    manifest["short_name"] = brand["chinese"]
+    for icon, size in zip(manifest["icons"], ("icon", "largeIcon")):
+        icon["src"] = "./" + brand[size]
+    return json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+
+
 def snapshot():
     # 直接讀取工作目錄，收錄尚未提交的本版變更，也讓解壓後可離線重建。
-    paths = [ROOT / name for name in (*APP_FILES, "tools/build_release.py", THREE_SRC, THREE_LICENSE)]
+    paths = [ROOT / name for name in (*APP_FILES, "tools/build_release.py", "tools/review-smoke.cjs", THREE_SRC, THREE_LICENSE)]
     paths.extend(path for path in ROOT.glob("*.md") if path.name != "修改紀錄.md")
     for directory in APP_DIRS:
         paths.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
@@ -50,7 +63,7 @@ def data_url(content, mime_type):
 
 
 def make_standalone(files):
-    markup = files["modudraft_fixed.html"].decode("utf-8")
+    markup = files["modudraft_fixed.html"].decode("utf-8").replace("\r\n", "\n")
 
     def inline_resource(match, tag):
         filename = match[1]
@@ -60,7 +73,7 @@ def make_standalone(files):
         return f"<{tag}>\n/* {filename} */\n{contents}\n</{tag}>"
 
     # 保留網頁的 CSS、JS 順序，並將圖示和教學預覽一起放入同一份 HTML。
-    markup = markup.replace("廚具設計工作台</title>", "廚具設計工作台（單檔版）</title>")
+    markup = markup.replace("廚具設計工作台｜", "廚具設計工作台（單檔版）｜", 1)
     markup = re.sub(
         r'^  <link[^\n]*(?:fonts\.(?:googleapis|gstatic)\.com|rel="manifest")[^\n]*>\n',
         "",
@@ -94,6 +107,8 @@ def make_standalone(files):
         markup,
         flags=re.MULTILINE,
     )
+    # 新版頁尾以單行註冊 PWA；獨立 HTML 無相鄰 service-worker.js。
+    markup = re.sub(r'<script>if\("serviceWorker" in navigator[^<]+serviceWorker\.register\("[^"]+"\)[^<]*</script>', "", markup)
     if markup.count(THREE_URL) != 1:
         raise ValueError("廚具的 Three.js 載入位置已變更，請同步調整打包方式")
     markup = markup.replace(THREE_URL, data_url(files[THREE_SRC], "text/javascript"))
@@ -125,6 +140,7 @@ def main():
     args = parser.parse_args()
 
     files = snapshot()
+    files["manifest.webmanifest"] = brand_manifest(files)
     release_notes = files.get(f"docs/releases/{args.date}.md")
     if release_notes:
         files["修改紀錄.md"] = release_notes

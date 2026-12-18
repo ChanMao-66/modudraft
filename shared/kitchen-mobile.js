@@ -243,8 +243,8 @@
     shell.innerHTML = `
       <header class="mobile-top-bar" aria-label="手機工作台狀態列">
         <div class="mobile-top-project">
-          <strong>MODUDRAFT 廚具配置</strong>
-          <div class="mobile-top-meta"><span id="mobileTopView">平面圖</span><span>·</span><span id="mobileTopWall">牆 1</span><span>·</span><span id="mobileSaveState">已儲存</span></div>
+          <strong>${global.MODUDRAFTBrand.display} 廚具配置</strong>
+          <div class="mobile-top-meta"><span id="mobileTopView">平面圖</span><span>·</span><span id="mobileTopWall">牆 1</span><span>·</span><span id="mobileSaveState">尚未儲存</span></div>
         </div>
         <button id="mobileLayerChip" class="mobile-layer-chip" type="button" data-layer="lower" data-help-id="cabinet-layer">下櫃</button>
         <button id="mobileTeachingBtn" class="mobile-teaching-button" type="button" aria-label="開啟教學模式" data-help-ui="true">?</button>
@@ -441,7 +441,7 @@
     }
 
     function setSaveState(label) {
-      nodes.saveState.textContent = label || "已儲存";
+      nodes.saveState.textContent = label || "尚未儲存";
     }
 
     function updateContext() {

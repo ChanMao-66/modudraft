@@ -23,7 +23,7 @@ function show(){
  choose('equipment',item,n=>item=n);choose('views',view,n=>view=n)
  choose('hand',hand,n=>hand=n);choose('angle',angle,n=>angle=n)
  const name=items[item][1],label=el('views').children[view].textContent
- el('photo').src=el('save').href='assets/k4/'+item+view+'.jpg';el('photo').alt=name+'・'+label;el('save').download='MODUDRAFT-'+name+'-'+label+'.jpg'
+ el('photo').src=el('save').href='assets/k4/'+item+view+'.jpg';el('photo').alt=name+'・'+label;el('save').download=MODUDRAFTBrand.filePrefix+'-'+name+'-'+label+'.jpg'
  el('code').textContent='0'+(item+1)+'　/　06'
  ;['name','desc','part','metal','check'].forEach((k,i)=>el(k).textContent=items[item][i+1])
  el('hands').hidden=item>1

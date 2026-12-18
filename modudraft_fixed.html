@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ModuDraft K3 · v66 材質與模型工作台｜草圖魔方 廚具設計工作台</title>
+  <title>廚具設計工作台｜草圖魔方 ModuDraft</title>
+<script src="./shared/brand.js"></script>
+
   <meta name="theme-color" content="#151a22">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1648,7 +1650,7 @@ body #threeView #kDock button{white-space:nowrap}
 <button type="button" id="k4Tools" data-k4="home" title="設備圖鑑、動作實驗室與材質配色">設計資源</button>
 <div id="startOverlay" class="start-overlay">
     <section class="start-card" aria-labelledby="startTitle">
-      <span class="start-mode-badge">MODUDRAFT　K4 · 2026.12.18　</span>
+      <span class="start-mode-badge" data-brand="display">草圖魔方 ModuDraft</span>
       <div id="k4Start"><button data-k4="atlas">設備圖鑑</button><button data-k4="lab">櫃門與設備動作實驗室</button><button data-k4="palette">材質配色</button></div><h1 id="startTitle">開始建立廚具配置</h1>
       <p>請選擇適合你的開始方式。新手可照步驟完成，熟悉廚具配置的人可直接進入精準工作台。</p>
       <p id="startLoadStatus" role="status">正在載入廚具工作台…若目前在檔案預覽中，請下載後用 Chrome 或 Edge 開啟。</p>
@@ -1671,8 +1673,8 @@ body #threeView #kDock button{white-space:nowrap}
           <small>直接進入完整工作台，自行新增櫃體、設定精準尺寸與專業配置。</small>
         </button>
         <button class="mode-btn" id="startTemplateBtn" type="button" data-help-id="kitchen-template" data-startup-control disabled>
-          <b>從範本開始</b>
-          <small>選擇一字型或 L 型常見廚房，再依現場尺寸調整。</small>
+          <b>練習第一份配置</b>
+          <small>在獨立練習案學習尺寸、櫃體與匯出。</small>
         </button>
         <button class="mode-btn" id="startImportBtn" type="button" data-help-id="import-project" data-startup-control disabled>
           <b>匯入既有專案</b>
@@ -1743,11 +1745,6 @@ body #threeView #kDock button{white-space:nowrap}
     <nav class="rail-nav">
       <a href="./index.html"><span class="rail-symbol">▦</span><b>首頁</b></a>
       <button type="button" onclick="document.getElementById('addWallBtn').click()"><span class="rail-symbol">▱</span><b>牆面</b></button>
-      <button type="button" onclick="document.getElementById('viewFloor').click()"><span class="rail-symbol">⌗</span><b>平面</b></button>
-      <button type="button" onclick="document.getElementById('viewElevation').click()"><span class="rail-symbol">▥</span><b>立面</b></button>
-      <button type="button" onclick="document.getElementById('viewThree').click()"><span class="rail-symbol">◇</span><b>3D</b></button>
-      <button type="button" onclick="document.getElementById('exportBtn').click()"><span class="rail-symbol">⇧</span><b>匯出</b></button>
-      <button type="button" onclick="document.getElementById('installAppBtn').click()"><span class="rail-symbol">⌁</span><b>分享</b></button>
     </nav>
     <a class="rail-bottom" href="./index.html" aria-label="切換工作模式">«</a>
   </aside>
@@ -1758,8 +1755,8 @@ body #threeView #kDock button{white-space:nowrap}
         <div class="brand">
           <img src="./icons/modudraft-192-refined.png" alt="">
           <div class="brand-copy">
-            <strong>草圖魔方 ModuDraft</strong>
-            <span>K3 · v66　2026.12.19</span>
+            <strong data-brand="display">草圖魔方 ModuDraft</strong>
+            <span>廚具設計工作台</span>
           </div>
         </div>
         <div class="wall-picker">
@@ -1835,10 +1832,6 @@ body #threeView #kDock button{white-space:nowrap}
         <button class="success" id="autoLayoutBtn" type="button">自動配置</button>
         <button class="assist-action" id="aiAssistBtn" type="button" title="分析目前選取層的剩餘空間，提供櫃體與補板建議">AI 輔助構圖</button>
         <button class="assist-action" id="equalizeBtn" type="button" title="依序選取連續櫃體，再重新平均分配總寬度">輔助等分</button>
-        <span class="history-actions" aria-label="操作歷史">
-          <button id="undoKitchenBtn" type="button" title="復原上一步" aria-label="復原上一步" disabled>↶</button>
-          <button id="redoKitchenBtn" type="button" title="重做上一步" aria-label="重做上一步" disabled>↷</button>
-        </span>
         <button id="materialRenderBtn" class="render-command" type="button">普通材質渲染</button>
         <button id="renderViewBtn" class="ai-render-command" type="button">AI 進階渲染</button>
         <button id="cabinetListBtn" type="button" data-help-id="cabinet-list">櫃體清單</button>
@@ -1855,7 +1848,11 @@ body #threeView #kDock button{white-space:nowrap}
         <strong id="layerContextTitle">下櫃</strong>
         <small id="layerContextHint">新增、點選與 AI 建議會套用在落地的下櫃。</small>
       </div>
-      <div class="layer-context-switch" role="group" aria-label="切換櫃體層">
+        <span class="history-actions" aria-label="操作歷史">
+          <button id="undoKitchenBtn" type="button" title="復原上一步" aria-label="復原上一步" disabled>↶ 復原</button>
+          <button id="redoKitchenBtn" type="button" title="重做上一步" aria-label="重做上一步" disabled>↷ 重做</button>
+        </span>
+      <div class="layer-context-switch" role="group" aria-label="切換櫃體層" hidden style="display:none">
         <button id="layerContextLower" class="active" type="button" title="切換到落地的下櫃配置"><span>▥</span>下櫃</button>
         <button id="layerContextUpper" type="button" title="切換到牆面上方的吊櫃配置"><span>▤</span>吊櫃</button>
       </div>
@@ -2403,6 +2400,7 @@ body #threeView #kDock button{white-space:nowrap}
   <script src="./shared/k3/controls.js?v=k3-v66"></script>
   <script src="./shared/estimate.js?v=k3-v66"></script>
   <script src="./shared/kitchen-workflow.js?v=k3-v66"></script>
+  <script src="./shared/kitchen-practice.js"></script>
   <script src="./shared/drafting-dimensions.js?v=k3-v66"></script>
   <script src="./shared/k4/swatch0.js?v=k3-v66"></script><script src="./shared/k4/swatch1.js?v=k3-v66"></script><script src="./shared/k4/swatch2.js?v=k3-v66"></script><script src="./shared/k4/swatch3.js?v=k3-v66"></script><script src="./shared/k4/swatch4.js?v=k3-v66"></script><script>
     const state = {
@@ -2453,7 +2451,7 @@ body #threeView #kDock button{white-space:nowrap}
       return LENGTH_UNITS[key] ? key : "mm";
     }
     try {
-      state.displayUnit = normalizeLengthUnitKey(localStorage.getItem(LENGTH_UNIT_STORAGE_KEY));
+      state.displayUnit = normalizeLengthUnitKey((new URLSearchParams(location.search).get("practice") === "1" ? sessionStorage : localStorage).getItem(LENGTH_UNIT_STORAGE_KEY));
     } catch (_error) {
       state.displayUnit = "mm";
     }
@@ -3039,7 +3037,7 @@ body #threeView #kDock button{white-space:nowrap}
     function setDisplayUnit(unitKey) {
       const previous = activeLengthUnit();
       state.displayUnit = normalizeLengthUnitKey(unitKey);
-      try { localStorage.setItem(LENGTH_UNIT_STORAGE_KEY, state.displayUnit); } catch (_error) {}
+      try { (new URLSearchParams(location.search).get("practice") === "1" ? sessionStorage : localStorage).setItem(LENGTH_UNIT_STORAGE_KEY, state.displayUnit); } catch (_error) {}
       syncLengthUnitUi();
       syncWallInputs();
       rebuildWallSelect();
@@ -3914,14 +3912,17 @@ function modelTap(T,side,expanded=0,studio=false) {
       if (!wall) return;
       const widthMm = displayToMm(el.wallWidthInput.value);
       const heightMm = displayToMm(el.wallHeightInput.value);
-      wall.width = clampNumber(widthMm, 300, 12000, wall.width);
-      const sharedHeight = clampNumber(heightMm, 1600, 4200, sharedWallHeight());
-      state.walls.forEach((item) => {
-        item.height = sharedHeight;
+      // 沿用既有牆面尺寸範圍，無效輸入必須保留原配置。
+      if (!Number.isFinite(widthMm) || widthMm < 300 || widthMm > 12000 || !Number.isFinite(heightMm) || heightMm < 1600 || heightMm > 4200) {
+        showKitchenToast("牆寬請輸入 300–12000 mm，天花高請輸入 1600–4200 mm。", "warning");
+        return;
+      }
+      commitKitchenMutation("修改牆面尺寸", () => {
+        wall.width = widthMm;
+        state.walls.forEach((item) => { item.height = heightMm; });
+        rebuildWallSelect();
+        renderAll();
       });
-      rebuildWallSelect();
-      renderAll();
-      kitchenEstimateController?.markStale?.();
     }
 
     function sharedWallHeight() {
@@ -3947,9 +3948,11 @@ function modelTap(T,side,expanded=0,studio=false) {
         showKitchenToast("L 型櫃列從內角起排。要改左右方向，請在新手流程選擇轉向。", "warning");
         return;
       }
-      wall.alignment = alignment === "right" ? "right" : "left";
-      syncWallInputs();
-      renderAll();
+      commitKitchenMutation("調整整排對齊", () => {
+        wall.alignment = alignment === "right" ? "right" : "left";
+        syncWallInputs();
+        renderAll();
+      });
     }
 
     function deleteActiveWall() {
@@ -4685,7 +4688,7 @@ function modelTap(T,side,expanded=0,studio=false) {
       window.requestAnimationFrame(updateMobileScrollRail);
 
       if (shouldDownload) {
-        downloadDataUrl(dataUrl, `modudraft-${viewName}-${pixelSize.longEdge}px-${exportDateToken()}.jpg`);
+        downloadDataUrl(dataUrl, `${window.MODUDRAFTBrand.filePrefix}-${viewName}-${pixelSize.longEdge}px-${exportDateToken()}.jpg`);
       }
       return dataUrl;
     }
@@ -4725,7 +4728,7 @@ function modelTap(T,side,expanded=0,studio=false) {
       if (shouldDownload) {
         downloadDataUrl(
           dataUrl,
-          `modudraft-sheet-${selectedViews.join("-")}-${longEdge}px-${exportDateToken()}.jpg`
+          `${window.MODUDRAFTBrand.filePrefix}-sheet-${selectedViews.join("-")}-${longEdge}px-${exportDateToken()}.jpg`
         );
       }
       return dataUrl;
@@ -5198,7 +5201,7 @@ function modelTap(T,side,expanded=0,studio=false) {
           downloadBlob(
             buildSketchUpDae(),
             "model/vnd.collada+xml;charset=utf-8",
-            `modudraft-sketchup-${exportDateToken()}.dae`
+            `${window.MODUDRAFTBrand.filePrefix}-sketchup-${exportDateToken()}.dae`
           );
         } else {
           const selection = el.exportView.value;
@@ -9257,10 +9260,11 @@ function kSlab(data){
         name: `${source.name} 副本`
       };
       if (!closeCabinetEditorForContextChange()) return;
-      wall.cabinets.splice(index + 1, 0, copy);
-      openEditModal(index + 1);
-      renderAll();
-      kitchenEstimateController?.markStale?.();
+      commitKitchenMutation(`複製${source.name}`, () => {
+        wall.cabinets.splice(index + 1, 0, copy);
+        openEditModal(index + 1);
+        renderAll();
+      });
     }
 
     function deleteCabinet() {
@@ -9728,8 +9732,8 @@ function kSlab(data){
       if (!core) return null;
       calculatePositions();
       if (!kitchenProductProject) {
-        const activeId = core.storageGet("modudraft:kitchen:active-project", "");
-        kitchenProductProject = core.createProject({ id: activeId || undefined, name: "我的廚具配置", type: "kitchen" });
+        // 僅明確匯入的專案沿用既有 ID；新工程不能覆蓋上次的案子。
+        kitchenProductProject = core.createProject({ name: new URLSearchParams(location.search).get("practice") === "1" ? ({"l":"L 型定位練習案","door":"門片動作練習案"}[new URLSearchParams(location.search).get("lesson")] || "一字型練習案") : "我的廚具配置", type: "kitchen" });
       }
       const walls = state.walls.map((wall, index) => core.normalizeWall({
         id: kitchenWallId(wall, index),
@@ -9893,6 +9897,15 @@ function kSlab(data){
       if (!core || !project) return;
       const source = project.sourceState?.kitchen;
       if (!source?.walls?.length) throw new Error("此專案缺少可編輯的廚具配置資料");
+      // 專案切換前先保存等待中的變更，復原歷史也只能屬於當前專案。
+      if (kitchenProductProject && kitchenProductProject.id !== project.id && state.walls.length) {
+        const current = kitchenProjectSnapshot();
+        if (!core.saveProject(current)) throw new Error("原專案儲存失敗，請先下載備份再切換專案。");
+        clearTimeout(kitchenAutosaveTimer);
+      }
+      kitchenHistory.undo = [];
+      kitchenHistory.redo = [];
+      updateHistoryButtons();
       Object.assign(sizes, source.sizes || {});
       migrateKitchenDepthSizes(source.sizes, source.workflowConfig || project.workflowState);
       state.walls = core.cleanData(source.walls).map(restoreKitchenWall);
@@ -10356,15 +10369,24 @@ function kSlab(data){
       kitchenAutosaveTimer = window.setTimeout(() => {
         const snapshot = kitchenProjectSnapshot();
         if (!snapshot) return;
-        kitchenProductProject = window.MODUDRAFTCore.saveProject(snapshot) || snapshot;
+        const saved = window.MODUDRAFTCore.saveProject(snapshot);
+        kitchenProductProject = saved || snapshot;
+        if (!saved) {
+          kitchenMobileController?.setSaveState("儲存失敗");
+          showKitchenToast("無法儲存於此裝置，請立即匯出 JSON 備份。", "error");
+          return;
+        }
         window.MODUDRAFTCore.storageSet("modudraft:kitchen:active-project", snapshot.id);
-        kitchenMobileController?.setSaveState("已儲存");
+        kitchenMobileController?.setSaveState(new URLSearchParams(location.search).get("practice") === "1" ? "暫存於練習分頁" : "已儲存於此裝置");
       }, 900);
     }
 
     async function initializeKitchenProductSuite() {
       if (!window.MODUDRAFTCore || !window.MODUDRAFTSuite) return;
-      const requestedId = new URLSearchParams(location.search).get("project");
+      const query = new URLSearchParams(location.search);
+      const requestedId = query.get("practice") === "1"
+        ? window.MODUDRAFTCore.storageGet("modudraft:kitchen:active-project", "")
+        : query.get("project");
       const sharedProject = await sharedProjectFromLocationHash();
       if (sharedProject?.type === "kitchen" || sharedProject?.sourceState?.kitchen) {
         importKitchenProject(sharedProject);
@@ -10377,6 +10399,7 @@ function kSlab(data){
         type: "kitchen",
         buttonTarget: ".toolbar .actions",
         getProject: kitchenProjectSnapshot,
+        onProjectSaved: (saved) => { kitchenProductProject = saved; },
         importProject: importKitchenProject,
         applyStyle: applyKitchenStyle,
         getRenderMode: () => state.renderMode,
@@ -10453,7 +10476,11 @@ function kSlab(data){
             scheduleKitchenAutosave();
           }
         },
-        generate: async (config, plan) => applyBeginnerKitchenPlan(config, plan),
+        generate: async (config, plan) => {
+          if (!state.walls.length) return applyBeginnerKitchenPlan(config, plan);
+          // 工作台內重新生成會替換配置，因此加入原有復原歷史。
+          return commitKitchenMutation("重新生成新手配置", () => applyBeginnerKitchenPlan(config, plan));
+        },
         validate: () => {
           const project = kitchenProjectSnapshot();
           const all = (window.MODUDRAFTCore.validateProject(project) || []).concat(kitchenExtraValidation());
@@ -10601,6 +10628,19 @@ function kSlab(data){
       K3Share.mount({kind:'kitchen',snapshot:kitchenProjectSnapshot,legacy:legacyKitchenUrl,load:importKitchenProject,readOnly:setKitchenReadOnly})
       await initializeKitchenProductSuite();
       initializeKitchenWorkflow();
+      if (new URLSearchParams(location.search).get("practice") === "1") {
+        window.MODUDRAFTPractice.mount({
+          snapshot: kitchenProjectSnapshot,
+          saved: (id) => window.MODUDRAFTCore.loadProject(id),
+          show3D: ensureKitchenThreeView,
+          has3D: () => isThreePaneVisible() && Boolean(three.renderer && three.scene),
+          hasOpenDoor: () => kParts.some(({c, ops}) => ["general", "storage", "drawer", "base"].includes(c.purpose) && ops.some((action) => action.label.includes("門") && action.t >= 0.95)),
+          hasClosedDoors: () => kParts.length > 0 && kParts.every(({ops}) => ops.every((action) => action.t === 0 && action.goal === 0)),
+          backup: (project) => window.MODUDRAFTCore.downloadJson(project),
+          exportImage: () => captureViewImage("floor", true, 1920),
+          reopenWorkflow: () => kitchenWorkflowController.open(2)
+        });
+      }
       if(location.hash.includes('mdk=')&&(/[?&]view=client/.test(location.search)||location.hash.includes('&client=1')))setKitchenReadOnly(true)
       document.getElementById("startLoadStatus").hidden = true;
       document.querySelectorAll("[data-startup-control]").forEach((control) => { control.disabled = false; });

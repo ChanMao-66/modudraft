@@ -814,15 +814,20 @@
     }));
   }
 
+  // 清單顯示與文字/CSV 匯出共用譯名，原始 JSON 仍保存既有識別碼。
+  const doorLabels = {"double-door":"對開門","single-door":"單門","two-drawer":"雙抽屜","three-drawer":"三抽屜","two-small-one-large":"兩小一大抽屜","appliance":"電器面板","open":"開放式","panel":"素面補板"};
+  const handleLabels = {"none":"無把手","bevel":"45°斜切把手","c-channel":"內嵌 C 型把手","bar":"G 型／明把手"};
+  const label = (labels, value) => labels[value] || value;
+
   function listToText(list) {
-    return ["MODUDRAFT 櫃體清單", "", ...list.map((item) => `${item.no}. ${item.name}，${Math.round(item.width)} × ${Math.round(item.height)} × ${Math.round(item.depth)} mm，${item.quantity} 座，門片：${item.door}，把手：${item.handle}${item.note ? `，備註：${item.note}` : ""}`)].join("\n");
+    return [global.MODUDRAFTBrand.display + " 櫃體清單", "", ...list.map((item) => `${item.no}. ${item.name}，${Math.round(item.width)} × ${Math.round(item.height)} × ${Math.round(item.depth)} mm，${item.quantity} 座，門片：${label(doorLabels,item.door)}，把手：${label(handleLabels,item.handle)}${item.note ? `，備註：${item.note}` : ""}`)].join("\n");
   }
 
   function listToCsv(list) {
     const quote = (value) => `"${String(value == null ? "" : value).replace(/"/g, '""')}"`;
     return [
       ["編號", "櫃體名稱", "類型", "寬度 mm", "高度 mm", "深度 mm", "數量", "材質", "門片", "把手", "備註"],
-      ...list.map((item) => [item.no, item.name, item.type, item.width, item.height, item.depth, item.quantity, item.material, item.door, item.handle, item.note])
+      ...list.map((item) => [item.no, item.name, item.type, item.width, item.height, item.depth, item.quantity, item.material, label(doorLabels,item.door), label(handleLabels,item.handle), item.note])
     ].map((row) => row.map(quote).join(",")).join("\r\n");
   }
 
@@ -871,10 +876,13 @@
     let step = 1;
     let generated = false;
     let latestPlan = null;
+    const practice = new URLSearchParams(location.search).get("practice") === "1";
+    const lesson = new URLSearchParams(location.search).get("lesson");
+    const workflowStorage = () => practice ? sessionStorage : localStorage;
     let config = sanitizeConfig();
     try {
-      config = sanitizeConfig(JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      config = sanitizeConfig(JSON.parse(workflowStorage().getItem(STORAGE_KEY) || "{}"));
+      workflowStorage().setItem(STORAGE_KEY, JSON.stringify(config));
     } catch (_error) {
       config = sanitizeConfig();
     }
@@ -882,10 +890,10 @@
     const overlay = document.createElement("div");
     overlay.className = "md-kw-overlay";
     overlay.innerHTML = `<section class="md-kw-panel" role="dialog" aria-modal="true" aria-label="廚具新手快速建立" data-help-id="beginner-workflow">
-      <header class="md-kw-head"><div><small>MODUDRAFT KITCHEN WORKFLOW</small><h2>新手快速建立</h2></div><button type="button" data-kw-action="close" aria-label="關閉">×</button></header>
+      <header class="md-kw-head"><div>${practice ? "<small>本分頁為獨立練習案</small>" : ""}<h2>新手快速建立</h2></div><button type="button" data-kw-action="close" aria-label="關閉">×</button></header>
       <nav class="md-kw-progress" aria-label="新手步驟"></nav>
       <main class="md-kw-body"></main>
-      <footer class="md-kw-foot"><button type="button" data-kw-action="back">上一步</button><span class="md-kw-save">設定會保留在這台裝置</span><button type="button" class="primary" data-kw-action="next">下一步</button></footer>
+      <footer class="md-kw-foot"><button type="button" data-kw-action="back">上一步</button><span class="md-kw-save">設定儲存於此瀏覽器</span><button type="button" class="primary" data-kw-action="next">下一步</button></footer>
     </section>`;
     document.body.appendChild(overlay);
     const body = overlay.querySelector(".md-kw-body");
@@ -927,12 +935,13 @@
 
     function persist() {
       config = sanitizeConfig(config);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_error) {}
+      try { workflowStorage().setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_error) {}
     }
 
     function fieldValue(name, value) {
       const equipment = /^l(Sink|Stove)(Wall|Reference|Center)$/.exec(name);
       if (equipment) {
+        generated = false;
         const purpose = equipment[1].toLowerCase();
         const field = equipment[2];
         const selected = { ...config.lEquipmentPositions };
@@ -950,7 +959,9 @@
         return;
       }
       const numericFields = new Set(["mainWallWidth", "sideWallWidth", "ceilingHeight", "lowerHeight", "lowerDepth", "upperHeight", "upperDepth", "counterDepth"]);
-      config[name] = numericFields.has(name) ? inputLengthToMm(value) : value;
+      const nextValue = numericFields.has(name) ? inputLengthToMm(value) : value;
+      if (config[name] !== nextValue) generated = false;
+      config[name] = nextValue;
       if (numericFields.has(name)) config.confirmedDefaultDimensions = false;
       if (["sinkPosition", "stovePosition", "cornerOwner", "turnDirection"].includes(name)) config.layoutVariant = 0;
       persist();
@@ -958,10 +969,18 @@
 
     function validateDimensions() {
       const errors = [];
-      if (!Number.isFinite(config.mainWallWidth) || config.mainWallWidth < 1200) errors.push("牆面寬度不可小於 1200 mm。");
-      if (config.kitchenType === "L" && (!Number.isFinite(config.sideWallWidth) || config.sideWallWidth < 1200)) errors.push("側牆寬度不可小於 1200 mm。");
-      if (!Number.isFinite(config.ceilingHeight) || config.ceilingHeight < 2000) errors.push("天花高度不可小於 2000 mm。");
-      if (![config.lowerHeight, config.lowerDepth, config.upperHeight, config.upperDepth, config.counterDepth].every(Number.isFinite)) errors.push("請輸入有效的數字。");
+      if (!Number.isFinite(config.mainWallWidth) || config.mainWallWidth < 1200 || config.mainWallWidth > 12000) errors.push("牆面寬度請輸入 1200–12000 mm。");
+      if (config.kitchenType === "L" && (!Number.isFinite(config.sideWallWidth) || config.sideWallWidth < 1200 || config.sideWallWidth > 8000)) errors.push("側牆寬度請輸入 1200–8000 mm。");
+      if (!Number.isFinite(config.ceilingHeight) || config.ceilingHeight < 2000 || config.ceilingHeight > 4200) errors.push("天花高度請輸入 2000–4200 mm。");
+      // 與工作台套用配置時既有的尺寸上下限一致，避免生成後才默默被截斷。
+      for (const [field, label, min, max] of [
+        ["lowerHeight", "下櫃高度", 720, 1000],
+        ["lowerDepth", "下櫃桶身深度", 500, 700],
+        ["upperHeight", "吊櫃高度", 400, 1000],
+        ["upperDepth", "吊櫃桶身深度", 280, 450]
+      ]) {
+        if (!Number.isFinite(config[field]) || config[field] < min || config[field] > max) errors.push(`${label}請輸入 ${min}–${max} mm。`);
+      }
       return errors;
     }
 
@@ -1024,17 +1043,16 @@
     }
 
     function renderStep1() {
-      body.innerHTML = `${stepHeader("STEP 1 / 7", "選擇廚房型態", "先選擇最接近現場的型態；可使用一字型或 L 型廚房。")}
+      body.innerHTML = `${stepHeader("步驟 1 / 7", "選擇廚房型態", "先選擇最接近現場的型態；目前支援一字型與 L 型廚房。")}
         <div class="md-kw-type-grid">
-          <button class="md-kw-choice ${config.kitchenType === "straight" ? "active" : ""}" data-kw-type="straight" data-help-id="kitchen-template"><b>一字型廚房</b><span>單面牆、套房與常見住宅廚房。</span><em>完整支援</em></button>
+          <button class="md-kw-choice ${config.kitchenType === "straight" ? "active" : ""}" data-kw-type="straight" data-help-id="kitchen-template"><b>一字型廚房</b><span>單面牆、套房與常見住宅廚房。</span></button>
           <button class="md-kw-choice ${config.kitchenType === "L" ? "active" : ""}" data-kw-type="L" data-help-id="kitchen-template"><b>L 型廚房</b><span>兩面牆轉角配置，增加收納與備餐空間。</span><em>含上下轉角櫃</em></button>
-          <button class="md-kw-choice disabled" disabled><b>U 型廚房</b><span>三面牆連續配置。</span><em>即將支援</em></button>
-          <button class="md-kw-choice disabled" disabled><b>中島型廚房</b><span>主牆搭配獨立中島。</span><em>即將支援</em></button>
         </div>`;
     }
 
     function renderStep2() {
-      body.innerHTML = `${stepHeader("STEP 2 / 7", "輸入空間尺寸", "請先輸入現場牆寬與天花高度。欄位內有預設值，下一步會再次確認是否要直接沿用。")}
+      body.innerHTML = `${stepHeader("步驟 2 / 7", "輸入空間尺寸", "請先輸入現場牆寬與天花高度。欄位內有預設值，下一步會再次確認是否要直接沿用。")}
+        ${practice && lesson === "l" ? `<p class="md-kw-note">練習目標：主牆 2700 mm、側牆 1800 mm，側牆接右端，盲角櫃放側牆。</p>` : practice ? `<p class="md-kw-note">練習範例：牆寬 3000 mm、天花高 2400 mm。</p>` : ""}
         <div class="md-kw-form-grid">
           <label data-help-id="wall-width">${config.kitchenType === "L" ? "主牆寬度" : "牆面寬度"}<span><input data-kw-field="mainWallWidth" type="number" inputmode="decimal" min="${displayLength(1200)}" max="${displayLength(12000)}" value="${displayLength(config.mainWallWidth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.mainWallWidth)}</small></label>
           ${config.kitchenType === "L" ? `<label>側牆寬度<span><input data-kw-field="sideWallWidth" type="number" inputmode="decimal" min="${displayLength(1200)}" max="${displayLength(8000)}" value="${displayLength(config.sideWallWidth)}"><b>${currentUnitLabel()}</b></span><small>${formatLength(config.sideWallWidth)}</small></label><label>側牆接在主牆哪一端<select data-kw-field="turnDirection"><option value="left" ${config.turnDirection === "left" ? "selected" : ""}>面向主牆的左端</option><option value="right" ${config.turnDirection === "right" ? "selected" : ""}>面向主牆的右端</option></select></label><label>盲角櫃所在面<select data-kw-field="cornerOwner"><option value="main" ${config.cornerOwner === "main" ? "selected" : ""}>主牆（牆 1）</option><option value="side" ${config.cornerOwner === "side" ? "selected" : ""}>側牆（牆 2）</option></select></label>` : ""}
@@ -1072,7 +1090,8 @@
     function renderStep3() {
       const helpByField = { sinkPosition: "sink-cabinet", stovePosition: "stove-cabinet", fridgePosition: "cabinet-purpose", upperMode: "wall-cabinet", hoodMode: "wall-cabinet", priority: "auto-layout" };
       const select = (field, label, values) => `<label data-help-id="${helpByField[field] || "beginner-workflow"}">${label}<select data-kw-field="${field}">${values.map(([value, text]) => `<option value="${value}" ${config[field] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
-      body.innerHTML = `${stepHeader("STEP 3 / 7", "設定設備與配置重點", "這裡先用預設條件快速建立。若不清楚現場水電位置，可以直接使用預設，之後仍可細修。")}
+      body.innerHTML = `${stepHeader("步驟 3 / 7", "設定設備與配置重點", "這裡先用預設條件快速建立。若不清楚現場水電位置，可以直接使用預設，之後仍可細修。")}
+        ${practice && lesson === "l" ? `<p class="md-kw-note">練習目標：水槽所在牆選側牆，爐台選主牆。展開指定設備中心，水槽中心從外端起算 400 mm。</p>` : ""}
         <div class="md-kw-form-grid">
           ${config.kitchenType === "L" ? lEquipmentFields("sink") : select("sinkPosition", "水槽位置", [["left","左側"],["middle","中間"],["right","右側"]])}
           ${config.kitchenType === "L" ? lEquipmentFields("stove") : select("stovePosition", "爐台位置", [["left","左側"],["middle","中間"],["right","右側"]])}
@@ -1092,7 +1111,7 @@
     }
 
     function renderStep4() {
-      body.innerHTML = `${stepHeader("STEP 4 / 7", "自動生成與配置摘要", "先產生一版能放進牆面的基本廚具；下一步只會顯示新手看得懂的重點檢查。")}
+      body.innerHTML = `${stepHeader("步驟 4 / 7", "自動生成與配置摘要", "先產生一版能放進牆面的基本廚具；下一步只會顯示新手看得懂的重點檢查。")}
         <button class="md-kw-generate" type="button" data-kw-action="generate" data-help-id="auto-layout">${generated ? "換一種配置" : "產生基礎配置"}</button>
         <div class="md-kw-generation">${latestPlan ? `<h4>${latestPlan.errors?.length ? "暫時無法產生可靠配置" : `已產生${latestPlan.type === "L" ? " L 型" : "一字型"}基礎廚具`}</h4>${renderSummary(latestPlan)}${latestPlan.errors?.length ? `<ul class="md-kw-errors">${latestPlan.errors.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul>` : ""}${latestPlan.warnings?.length ? `<ul>${latestPlan.warnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul>` : ""}${latestPlan.assumptions?.length ? `<details class="md-kw-advanced" open><summary>本次使用的尺寸假設</summary><ul>${latestPlan.assumptions.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul></details>` : ""}<div class="md-kw-inline-actions"><button data-kw-action="back-conditions">返回修改條件</button>${latestPlan.errors?.length ? "" : `<button data-kw-action="enter-pro">進入專業編輯</button>`}</div>` : `<p>按下產生後，平面圖、立面圖與 3D 會共用同一份櫃體資料。</p>`}</div>`;
     }
@@ -1102,14 +1121,14 @@
       const errors = issues.filter((item) => item.level === "error").length;
       const warnings = issues.filter((item) => item.level === "warning").length;
       const rows = issues.length ? issues.map((item) => `<li class="${item.level}"><b>${item.level === "error" ? "需要修正" : item.level === "warning" ? "建議注意" : "正常"}</b><span>${escapeHtml(item.message)}</span></li>`).join("") : `<li class="success"><b>正常</b><span>目前沒有發現尺寸或配置衝突。</span></li>`;
-      body.innerHTML = `${stepHeader("STEP 5 / 7", "配置重點檢查", "這裡只列出新手需要先理解的重點；完整工程檢查可進入專業模式查看。")}
+      body.innerHTML = `${stepHeader("步驟 5 / 7", "配置重點檢查", "這裡只列出新手需要先理解的重點；完整工程檢查可進入專業模式查看。")}
         <div class="md-kw-check-summary"><span><b>${errors}</b> 錯誤</span><span><b>${warnings}</b> 警告</span><span><b>${issues.length}</b> 全部</span></div><ul class="md-kw-checks">${rows}</ul>
         <button type="button" class="md-kw-secondary" data-kw-action="open-checks" data-help-id="design-check">開啟完整設計檢查</button>`;
     }
 
     function renderStep6() {
       const styles = adapter.styles || [];
-      body.innerHTML = `${stepHeader("STEP 6 / 7", "選擇外觀風格", "新手先選整體方向；門片、檯面、把手與 AI 提示詞會一起同步。")}
+      body.innerHTML = `${stepHeader("步驟 6 / 7", "選擇外觀風格", "新手先選整體方向；門片、檯面、把手與 AI 提示詞會一起同步。")}
         <div class="md-kw-style-grid">${styles.slice(0, 5).map((item) => `<button class="md-kw-style ${config.styleId === item.id ? "active" : ""}" data-kw-style="${escapeHtml(item.id)}" data-help-id="style-presets"><span>${[item.door,item.body,item.countertop,item.handle].map((id) => adapter.materialColor?.(id) || "#aaa").map((color) => `<i style="background:${color}"></i>`).join("")}</span><b>${escapeHtml(item.name)}</b><small>${escapeHtml(item.description)}</small></button>`).join("")}</div>`;
     }
 
@@ -1117,16 +1136,18 @@
       const project = adapter.getProject();
       const list = cabinetList(project);
       const prompt = adapter.getPrompt(project) || "尚未產生 AI 提示詞。";
-      body.innerHTML = `${stepHeader("STEP 7 / 7", "輸出、清單與 AI 提案", "設計資料仍以 MODUDRAFT 的尺寸與清單為準；AI 圖只作為客戶提案視覺參考。")}
+      body.innerHTML = `${stepHeader("步驟 7 / 7", "輸出、清單與 AI 提案", "設計資料仍以 MODUDRAFT 的尺寸與清單為準；AI 圖只作為客戶提案視覺參考。")}
         <div class="md-kw-output-grid">
-          <button data-kw-export="floor" data-help-id="export"><b>下載平面圖</b><span>檢查深度與左右位置</span></button><button data-kw-export="elevation" data-help-id="export"><b>下載立面圖</b><span>檢查高度與門片</span></button><button data-kw-export="three" data-help-id="export"><b>下載 3D 圖</b><span>目前相機視角</span></button>
+          <button data-kw-export="floor" data-help-id="export"><b>匯出平面圖</b><span>檢查深度與左右位置</span></button><button data-kw-export="elevation" data-help-id="export"><b>匯出立面圖</b><span>檢查高度與門片</span></button><button data-kw-export="three" data-help-id="export"><b>匯出 3D 圖</b><span>目前相機視角</span></button>
           <button data-kw-action="estimate" data-help-id="estimate"><b>查看粗估價</b><span>櫃身、檯面、設備與人工</span></button><button data-kw-action="project" data-help-id="project-center"><b>專案與材質</b><span>JSON 備份與完整檢查</span></button><button data-kw-action="enter-pro" data-help-id="pro-mode"><b>先進入查看</b><span>打開工作台看平面、立面與 3D</span></button>
         </div>
-        <section class="md-kw-list" data-help-id="cabinet-list"><header><div><span>櫃體清單</span><b>${list.length} 項</b></div><div><button data-kw-action="copy-list">複製文字</button><button data-kw-action="csv-list">CSV</button><button data-kw-action="json-list">JSON</button></div></header><div>${list.length ? list.map((item) => `<article><span>${item.no}</span><div><b>${escapeHtml(item.name)}</b><small>${Math.round(item.width)} × ${Math.round(item.height)} × ${Math.round(item.depth)} mm</small></div><em>${escapeHtml(item.door)}</em></article>`).join("") : "尚未建立櫃體"}</div></section>
+        <section class="md-kw-list" data-help-id="cabinet-list"><header><div><span>櫃體清單</span><b>${list.length} 項</b></div><div><button data-kw-action="copy-list">複製文字</button><button data-kw-action="csv-list">CSV</button><button data-kw-action="json-list">JSON</button></div></header><div>${list.length ? list.map((item) => `<article><span>${item.no}</span><div><b>${escapeHtml(item.name)}</b><small>${Math.round(item.width)} × ${Math.round(item.height)} × ${Math.round(item.depth)} mm</small></div><em>${escapeHtml(label(doorLabels,item.door))}</em></article>`).join("") : "尚未建立櫃體"}</div></section>
         <section class="md-kw-prompt" data-help-id="ai-proposal"><header><b>AI 提案助手</b><button data-kw-action="copy-prompt">複製提示詞</button></header><textarea readonly>${escapeHtml(prompt)}</textarea><p>請將下載的白模或普通材質圖與提示詞一起上傳到 ChatGPT、Gemini 或其他 AI 工具。AI 圖不可取代工程尺寸。</p></section>`;
     }
 
-    function render() {
+    function render(preservePosition = false) {
+      const scrollTop = preservePosition ? body.scrollTop : 0;
+      const expanded = preservePosition ? Array.from(body.querySelectorAll("details"), (details) => details.open) : [];
       progress.innerHTML = Array.from({ length: 7 }, (_, index) => `<button type="button" data-kw-step="${index + 1}" class="${step === index + 1 ? "active" : step > index + 1 ? "done" : ""}"><span>${index + 1}</span><b>${["型態","尺寸","設備","生成","檢查","風格","輸出"][index]}</b></button>`).join("");
       if (step === 1) renderStep1();
       if (step === 2) renderStep2();
@@ -1138,7 +1159,8 @@
       backButton.disabled = step === 1;
       nextButton.textContent = step === 7 ? "先進入查看" : "下一步";
       nextButton.disabled = step === 4 && !generated;
-      overlay.querySelector(".md-kw-body").scrollTop = 0;
+      if (preservePosition) body.querySelectorAll("details").forEach((details, index) => { if (expanded[index]) details.open = true; });
+      body.scrollTop = scrollTop;
     }
 
     function open(startStep) {
@@ -1185,7 +1207,7 @@
     });
     overlay.addEventListener("change", (event) => {
       const field = event.target.dataset.kwField;
-      if (field) { fieldValue(field, event.target.value); render(); }
+      if (field) { fieldValue(field, event.target.value); render(true); }
     });
     overlay.addEventListener("click", async (event) => {
       const type = event.target.closest("[data-kw-type]")?.dataset.kwType;
@@ -1219,8 +1241,8 @@
       const project = adapter.getProject();
       const list = cabinetList(project);
       if (action === "copy-list") { await copyText(listToText(list)); adapter.showToast("櫃體清單已複製"); }
-      if (action === "csv-list") download("MODUDRAFT-櫃體清單.csv", `\ufeff${listToCsv(list)}`, "text/csv;charset=utf-8");
-      if (action === "json-list") download("MODUDRAFT-櫃體清單.json", JSON.stringify({ projectId: project?.id || "", cabinets: list }, null, 2), "application/json;charset=utf-8");
+      if (action === "csv-list") download(global.MODUDRAFTBrand.filePrefix + "-櫃體清單.csv", `\ufeff${listToCsv(list)}`, "text/csv;charset=utf-8");
+      if (action === "json-list") download(global.MODUDRAFTBrand.filePrefix + "-櫃體清單.json", JSON.stringify({ projectId: project?.id || "", cabinets: list }, null, 2), "application/json;charset=utf-8");
       if (action === "copy-prompt") { await copyText(adapter.getPrompt(project)); adapter.showToast("AI 提案提示詞已複製"); }
     });
 
@@ -1249,27 +1271,27 @@
       };
       start.querySelector("#startBeginnerBtn")?.addEventListener("click", () => {
         const dismiss = start.querySelector("#dismissStartChoice")?.checked;
-        try { localStorage.setItem(START_MODE_KEY, "beginner"); if (dismiss) localStorage.setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
+        try { workflowStorage().setItem(START_MODE_KEY, "beginner"); if (dismiss) workflowStorage().setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
         hideStartScreen();
         open(1);
       });
       start.querySelector("#startProBtn")?.addEventListener("click", () => {
         const dismiss = start.querySelector("#dismissStartChoice")?.checked;
-        try { localStorage.setItem(START_MODE_KEY, "pro"); if (dismiss) localStorage.setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
+        try { workflowStorage().setItem(START_MODE_KEY, "pro"); if (dismiss) workflowStorage().setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
         hideStartScreen();
         adapter.enterProfessional({ blank: true });
       });
       start.querySelector("#startTemplateBtn")?.addEventListener("click", () => {
-        const dismiss = start.querySelector("#dismissStartChoice")?.checked;
-        try { localStorage.setItem(START_MODE_KEY, "beginner"); if (dismiss) localStorage.setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
-        hideStartScreen();
-        open(1);
+        const url = new URL(location.href);
+        url.search = "?practice=1";
+        url.hash = "";
+        window.open(url.href, "_blank", "noopener");
       });
       start.querySelector("#startImportBtn")?.addEventListener("click", () => adapter.openImport());
       start.querySelector("#startGuideBtn")?.addEventListener("click", () => adapter.openGuide());
       let dismissed = false;
       let lastMode = "pro";
-      try { dismissed = localStorage.getItem(START_DISMISSED_KEY) === "true"; lastMode = localStorage.getItem(START_MODE_KEY) || "pro"; } catch (_error) {}
+      try { dismissed = workflowStorage().getItem(START_DISMISSED_KEY) === "true"; lastMode = workflowStorage().getItem(START_MODE_KEY) || "pro"; } catch (_error) {}
       if (dismissed && start.style.display !== "none" && !new URLSearchParams(location.search).get("project") && !location.hash.includes("project=")) {
         hideStartScreen();
         if (lastMode === "beginner") open(1); else adapter.enterProfessional({ blank: true });
@@ -1277,6 +1299,13 @@
     }
 
     bindStartScreen();
+    if (practice && document.getElementById("startOverlay").style.display !== "none") {
+      config = sanitizeConfig({ kitchenType: lesson === "l" ? "L" : "straight", mainWallWidth: lesson === "l" ? 2700 : 3000, ceilingHeight: 2400 });
+      const start = document.getElementById("startOverlay");
+      start.style.display = "none";
+      start.setAttribute("aria-hidden", "true");
+      open(2);
+    }
     return {
       open,
       close,

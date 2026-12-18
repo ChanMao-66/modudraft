@@ -648,12 +648,11 @@ body.modudraft-kitchen .actions::after {
   line-height: 1.55;
 }
 
-body.modudraft-kitchen .actions button,
-body.modudraft-kitchen .actions .history-actions {
+body.modudraft-kitchen .actions button {
   width: 100%;
 }
 
-body.modudraft-kitchen .actions .history-actions {
+body.modudraft-kitchen .layer-context-bar .history-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;

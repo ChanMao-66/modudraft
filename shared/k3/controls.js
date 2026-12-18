@@ -4,6 +4,7 @@
   const MOBILE_FIRST_USE_GUIDE_TITLE = "手機版操作提示";
   const MOBILE_FIRST_USE_GUIDE_STORAGE_KEY = "modudraft:kitchen:mobile-guide:v1";
   const core = global.MODUDRAFTMobileCore;
+  const preferences = () => new URLSearchParams(location.search).get("practice") === "1" ? sessionStorage : localStorage;
   const VIEW_LABELS = { floor: "平面圖", elevation: "立面圖", three: "3D" };
 
   function escapeHtml(value) {
@@ -45,8 +46,8 @@
     shell.innerHTML = `
       <header class="mobile-top-bar" aria-label="手機工作台狀態列">
         <div class="mobile-top-project">
-          <strong>MODUDRAFT 廚具配置</strong>
-          <div class="mobile-top-meta"><span id="mobileTopView">平面圖</span><span>·</span><span id="mobileTopWall">牆 1</span><span>·</span><span id="mobileSaveState">已儲存</span></div>
+          <strong>${escapeHtml(global.MODUDRAFTBrand.display)} 廚具配置</strong>
+          <div class="mobile-top-meta"><span id="mobileTopView">平面圖</span><span>·</span><span id="mobileTopWall">牆 1</span><span>·</span><span id="mobileSaveState">尚未儲存</span></div>
         </div>
         <button id="mobileLayerChip" class="mobile-layer-chip" type="button" data-layer="lower" data-help-id="cabinet-layer">下櫃</button>
         <button id="mobileTeachingBtn" class="mobile-teaching-button" type="button" aria-label="開啟教學模式" data-help-ui="true">?</button>
@@ -243,7 +244,7 @@
     }
 
     function setSaveState(label) {
-      nodes.saveState.textContent = label || "已儲存";
+      nodes.saveState.textContent = label || "尚未儲存";
     }
 
     function updateContext() {
@@ -378,7 +379,9 @@
             ${toolCard("view-floor", "⌗", "平面圖", "由上往下檢查牆面與深度。", "view-floor")}
             ${toolCard("view-elevation", "▤", "立面圖", "檢查寬高、門片與設備。", "view-elevation")}
             ${toolCard("view-three", "◇", "3D 視圖", "旋轉與縮放檢查空間比例。", "view-3d")}
-            ${toolCard("reset-view", "↺", "重設視圖", "讓圖面重新置中並符合畫面。", "reset-view")}
+            ${toolCard("undo", "↶", "復原", "復原最近一次配置變更。", "more-tools")}
+        ${toolCard("redo", "↷", "重做", "恢復最近復原的配置變更。", "more-tools")}
+        ${toolCard("reset-view", "↺", "重設視圖", "讓圖面重新置中並符合畫面。", "reset-view")}
           </div>
         </section>
         <section class="mobile-sheet-section">
@@ -407,6 +410,8 @@
         ${toolCard("resources", "◇", "設計資源", "設備圖鑑、動作實驗室與材質配色。", "view-3d")}
         ${toolCard("export", "⇧", "匯出", "輸出平面、立面、3D 或相容 3D 檔。", "export")}
         ${toolCard("share", "⌁", "分享", "複製網址、QR Code 或系統分享。", "share")}
+        ${toolCard("undo", "↶", "復原", "復原最近一次配置變更。", "more-tools")}
+        ${toolCard("redo", "↷", "重做", "恢復最近復原的配置變更。", "more-tools")}
         ${toolCard("reset-view", "↺", "重設視圖", "恢復圖面與 3D 的安全視角。", "reset-view")}
         ${toolCard("full-guide", "?", "使用說明", "開啟完整章節式操作指南。", "full-guide")}
         ${toolCard("teaching-mode", "◎", "教學模式", "點任何工具查看該功能的專屬教學。", "teaching-mode")}
@@ -482,6 +487,8 @@
       else if (action === "export") triggerOriginal("exportBtn");
       else if (action === "share") triggerOriginal("installAppBtn");
       else if (action === "resources") { closeSheet(); document.getElementById("k4Tools").click(); }
+      else if (action === "undo") { if (document.getElementById("undoKitchenBtn").disabled) showModeNotice("沒有可復原的操作。"); else triggerOriginal("undoKitchenBtn"); }
+      else if (action === "redo") { if (document.getElementById("redoKitchenBtn").disabled) showModeNotice("沒有可重做的操作。"); else triggerOriginal("redoKitchenBtn"); }
       else if (action === "reset-view") triggerOriginal("resetViewBtn");
       else if (action === "clear-wall") triggerOriginal("clearWallBtn");
       else if (action === "full-guide") { closeSheet(); config.help?.open?.("start"); }
@@ -588,8 +595,8 @@
       let seen = false;
       try {
         const legacySeen = localStorage.getItem("modudraft:kitchen:mobile-guide:v1") === "1";
-        seen = localStorage.getItem("modudraft.mobileIntro.dismissed") === "true" || legacySeen;
-        if (legacySeen) localStorage.setItem("modudraft.mobileIntro.dismissed", "true");
+        seen = preferences().getItem("modudraft.mobileIntro.dismissed") === "true" || legacySeen;
+        if (legacySeen) preferences().setItem("modudraft.mobileIntro.dismissed", "true");
       } catch (_error) {}
       if (!seen) nodes.firstGuide.classList.add("open");
     }
@@ -599,7 +606,7 @@
       if (persist) {
         try {
           localStorage.setItem("modudraft:kitchen:mobile-guide:v1", "1");
-          localStorage.setItem("modudraft.mobileIntro.dismissed", "true");
+          preferences().setItem("modudraft.mobileIntro.dismissed", "true");
         } catch (_error) {}
       }
     }

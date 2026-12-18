@@ -1,13 +1,15 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>開啟工作台｜MODUDRAFT K4</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>開啟工作台｜草圖魔方 ModuDraft</title>
+<script src="./shared/brand.js"></script>
+
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/modudraft-192-refined.png"><link rel="stylesheet" href="./shared/k4/hub.css?v=k4-20261218">
-<header><div class="wrap row"><a href="#home" class="brand"><svg width="34" height="38" viewBox="0 0 34 38" fill="none" stroke="#fcfaf2" stroke-width="1.8"><path d="M2 10L17 2l15 8v17l-15 9-15-9zM2 10l15 9 15-9M17 19v17"/><path d="M9 14v9l8 5 8-5v-9l-8 5z" fill="#e7b77d" stroke="#e7b77d"/></svg>MODU<span>DRAFT</span><small>草圖魔方</small></a>
+<header><div class="wrap row"><a href="#home" class="brand"><img src="icons/modudraft-192-refined.png" alt="" width="38" height="38" style="margin-right:10px;border-radius:6px"><span data-brand="english">ModuDraft</span><small data-brand="chinese">草圖魔方</small></a>
 <nav id="nav"><a href="#home">工作台</a><a href="#atlas">設備圖鑑</a><a href="#lab">動作實驗室</a><a href="#palette">材質配色</a><a href="projects.html">專案中心</a></nav>
 <a class="manage" href="projects.html">最近專案 ↗</a><button hidden id="back">返回設計　×</button></div></header>
 <main class="wrap">
-<section id="home"><div class="row heading"><h1>開啟工作台</h1><small>K4 設計資源　／　2026.12.19</small></div>
+<section id="home"><div class="row heading"><h1>開啟工作台</h1><a class="manage" href="modudraft_fixed.html?practice=1" target="_blank" rel="noopener">練習第一份配置 →</a></div>
 <div class="apps">
-<a class="app" href="modudraft_fixed.html?v=66"><img src="assets/k4/kitchen.svg" alt=""><div><span>KITCHEN · K3 v66</span><h2>廚具配置</h2><p>配置牆面、廚具與設備</p><b>開啟廚具工作台　→</b></div></a>
-<a class="app" href="system-cabinet-prototype/index.html"><img src="assets/k4/closet.svg" alt=""><div><span>STORAGE</span><h2>系統櫃配置</h2><p>規劃櫃體、隔間與門板</p><b>開啟系統櫃工作台　→</b></div></a>
+<a class="app" href="modudraft_fixed.html?v=66"><img src="assets/k4/kitchen.svg" alt=""><div><h2>廚具配置</h2><p>配置牆面、廚具與設備</p><b>開啟廚具工作台　→</b></div></a>
+<a class="app" href="system-cabinet-prototype/index.html"><img src="assets/k4/closet.svg" alt=""><div><h2>系統櫃配置</h2><p>規劃櫃體、隔間與門板</p><b>開啟系統櫃工作台　→</b></div></a>
 </div>
 <div class="row heading"><h2>設計資源</h2><small>查圖、試動作與配色，皆不會更動專案</small></div>
 <div class="resources">
@@ -16,7 +18,7 @@
 <a href="#palette"><div class="cover samples"><i></i><i></i><i></i><i></i><i></i></div><div><b>材質與配色</b><p>130 款材質・100 套配色</p></div></a>
 <a href="projects.html"><div class="cover plans"><svg viewBox="0 0 220 110" fill="none" stroke="#3a6059"><path d="M32 17h155v80H32zM32 44h155M32 70h155M32 74h155M32 93h155M67 17v27m0 30v19m46-76v27m0 30v19m35-76v27m0 30v19M67 80h46m-46 6h46M32 17l35 13-35 14m116-27 39 13-39 14M88 68v-9q0-8 7-4v3M76 68h25" /><path stroke-width=".7" d="M24 14v85m5-82h-9m9 80h-9M30 9h160M32 6v9m155-9v9M32 100v6m155 0v-6m-120 0v6m46 0v-6m35 0v6m-118-3h160"/></svg></div><div><b>專案中心</b><p>最近專案・匯入 JSON</p></div></a>
 </div>
-<footer class="row"><small>專案儲存在目前的瀏覽器。更換裝置前，請先匯出 JSON 備份。</small><a href="projects.html">管理專案 →</a></footer></section>
+<footer class="row"><small>專案儲存在目前的瀏覽器。更換裝置前，請先匯出 JSON 備份。</small><a href="projects.html">管理專案 →</a></footer><details class="product-about"><summary>關於與版本</summary><p><strong data-brand="display">草圖魔方 ModuDraft</strong> · <span data-brand="version">v66-review</span></p></details></section>
 <section hidden id="atlas"><div class="row heading"><h1>設備圖鑑</h1><button id="try" class="primary">試試這款設備　→</button></div>
 <div id="equipment"></div>
 <div class="product"><div class="viewer"><div id="views"><button>透視</button><button>正面</button><button>側面</button><button>零件分解</button></div><img id="photo" alt=""><a id="save" download>↓ 下載這張圖</a></div>

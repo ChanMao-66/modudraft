@@ -13,7 +13,7 @@
     shell.className = "system-mobile-shell";
     shell.innerHTML = `
       <header class="system-mobile-status">
-        <div><strong>MODUDRAFT</strong><span>系統櫃配置</span></div>
+        <div><strong>${global.MODUDRAFTBrand.display}</strong><span>系統櫃配置</span></div>
         <button type="button" data-system-mobile-action="resources" aria-label="設計資源" title="設計資源">▧</button>
         <button type="button" data-system-mobile-action="help" aria-label="開啟教學模式" data-help-ui="true">?</button>
       </header>

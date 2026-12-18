@@ -1,7 +1,9 @@
-const CACHE_NAME = "modudraft-pwa-v66-k3";
+const CACHE_NAME = "modudraft-pwa-v66-review-1";
 const CACHE_OPTIONS = { cacheName: CACHE_NAME };
 // 首頁、圖鑑、動作展示及離線版材質必須來自同一版本。
 const APP_ASSETS = [
+  "./shared/brand.js",
+  "./shared/kitchen-practice.js",
   "./shared/k3/controls.js",
   "./shared/k3/modudraft-core.js",
   "./shared/k3/product-suite.js",

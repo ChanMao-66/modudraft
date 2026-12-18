@@ -815,7 +815,7 @@ function initializeSystemProductSuite() {
     const stored = window.MODUDRAFTCore.loadProject(requestedId);
     if (stored?.type === "cabinet") importSystemProject(stored);
   }
-  systemProductSuite = window.MODUDRAFTSuite.mount({ type: "cabinet", buttonTarget: ".header-actions", getProject: systemProjectSnapshot, importProject: importSystemProject, applyStyle: applySystemStyle, getRenderMode: () => state.renderMode, setRenderMode: setSystemRenderMode, extraValidation: systemExtraValidation, setReadOnly: setSystemReadOnly });
+  systemProductSuite = window.MODUDRAFTSuite.mount({ type: "cabinet", buttonTarget: ".header-actions", getProject: systemProjectSnapshot, onProjectSaved: (saved) => { systemProductProject = saved; }, importProject: importSystemProject, applyStyle: applySystemStyle, getRenderMode: () => state.renderMode, setRenderMode: setSystemRenderMode, extraValidation: systemExtraValidation, setReadOnly: setSystemReadOnly });
 }
 
 function setSystemRenderMode(mode, styleId) {

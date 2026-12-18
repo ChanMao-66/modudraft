@@ -69,8 +69,8 @@ window.K3Share={
 $('Close').onclick=()=>dlg.close();$('Mode').onchange=refresh
 $('Copy').onclick=()=>copy(url);$('Home').onclick=()=>copy(home)
 $('Json').onclick=()=>copy(JSON.stringify(data,null,2))
-$('Save').onclick=()=>{const s=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));download(s,'MODUDRAFT-'+data.type+'-K3-v66.json');setTimeout(()=>URL.revokeObjectURL(s),10000)}
-$('QR').ontoggle=()=>{if($('QR').open)qr();else $('Canvas').hidden=$('Png').disabled=true};$('Target').onchange=qr;$('Png').onclick=()=>download($('Canvas').toDataURL(),'MODUDRAFT-QR.png')
-$('Native').onclick=async()=>{try{await navigator.share({title:'MODUDRAFT',...(url.startsWith('#')?{text:url}:{url})})}catch(e){if(e.name!=='AbortError')note('裝置不支援這種分享，請使用複製。')}}
+$('Save').onclick=()=>{const s=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));download(s,MODUDRAFTBrand.filePrefix+'-'+data.type+'.json');setTimeout(()=>URL.revokeObjectURL(s),10000)}
+$('QR').ontoggle=()=>{if($('QR').open)qr();else $('Canvas').hidden=$('Png').disabled=true};$('Target').onchange=qr;$('Png').onclick=()=>download($('Canvas').toDataURL(),MODUDRAFTBrand.filePrefix+'-QR.png')
+$('Native').onclick=async()=>{try{await navigator.share({title:MODUDRAFTBrand.display,...(url.startsWith('#')?{text:url}:{url})})}catch(e){if(e.name!=='AbortError')note('裝置不支援這種分享，請使用複製。')}}
 $('Read').onclick=async()=>{try{await receive($('Input').value)}catch(e){note('沒有載入。'+e.message)}}
 })()

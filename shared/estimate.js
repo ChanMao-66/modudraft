@@ -537,7 +537,7 @@
 
   function estimateToText(documentLike) {
     const document = recalculateEstimate(documentLike);
-    const lines = ["MODUDRAFT 廚具與系統櫃估價", ""];
+    const lines = [global.MODUDRAFTBrand.display + " 廚具與系統櫃估價", ""];
     document.sections.forEach((section) => {
       if (!section.items.length) return;
       lines.push(`【${section.title}】`, "");
@@ -566,7 +566,7 @@
   function estimateWorkbookData(documentLike) {
     const document = recalculateEstimate(documentLike);
     return {
-      workbookName: "MODUDRAFT-模擬估價",
+      workbookName: global.MODUDRAFTBrand.filePrefix + "-模擬估價",
       sheets: [
         { name: "估價總覽", rows: [["合計金額", document.subtotalBeforeTax], ["稅額", document.taxAmount], ["總計金額", document.totalWithTax], ["提醒", DISCLAIMER]] },
         { name: "估價明細", csv: estimateToCsv(document) }
@@ -618,9 +618,9 @@
     overlay.className = "md-estimate-overlay";
     overlay.setAttribute("aria-hidden", "true");
     overlay.innerHTML = `
-      <section class="md-estimate-panel" role="dialog" aria-modal="true" aria-label="MODUDRAFT 廚具與系統櫃粗估價">
+      <section class="md-estimate-panel" role="dialog" aria-modal="true" aria-label="${global.MODUDRAFTBrand.display} 廚具與系統櫃粗估價">
         <header class="md-estimate-header">
-          <div><span>MODUDRAFT Estimate</span><h2>廚具與系統櫃粗估價</h2><p>${DISCLAIMER}</p></div>
+          <div><h2>廚具與系統櫃粗估價</h2><p>${DISCLAIMER}</p></div>
           <button type="button" class="md-estimate-close" aria-label="關閉估價" data-help-id="estimate">×</button>
         </header>
         <div class="md-estimate-stale" hidden><b>目前配置已變更</b><span>是否重新依配置產生估價？手動修改的明細可能會被更新。</span><button type="button" data-estimate-action="regenerate" data-help-id="estimate-regenerate">重新產生</button></div>
@@ -745,8 +745,8 @@
       if (!action) return;
       if (action === "regenerate") regenerate();
       if (action === "copy") { await copyText(estimateToText(currentDocument)); adapter.showToast("估價明細已複製"); }
-      if (action === "csv") downloadText("MODUDRAFT-模擬估價.csv", `\ufeff${estimateToCsv(currentDocument)}`, "text/csv;charset=utf-8");
-      if (action === "json") downloadText("MODUDRAFT-模擬估價.json", JSON.stringify({ estimateDocument: currentDocument, workbook: estimateWorkbookData(currentDocument) }, null, 2), "application/json;charset=utf-8");
+      if (action === "csv") downloadText(global.MODUDRAFTBrand.filePrefix + "-模擬估價.csv", `\ufeff${estimateToCsv(currentDocument)}`, "text/csv;charset=utf-8");
+      if (action === "json") downloadText(global.MODUDRAFTBrand.filePrefix + "-模擬估價.json", JSON.stringify({ estimateDocument: currentDocument, workbook: estimateWorkbookData(currentDocument) }, null, 2), "application/json;charset=utf-8");
       if (action === "delete-item") {
         const id = event.target.closest("[data-item-id]")?.dataset.itemId;
         replaceItems(flattenItems(currentDocument).filter((item) => item.id !== id));

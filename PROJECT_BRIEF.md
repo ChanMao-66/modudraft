@@ -1,0 +1,22 @@
+# MODUDRAFT 產品與測試交接
+
+## 本次範圍
+草圖魔方 ModuDraft 的廚具工作台、共用專案/估價、首頁與設計資源、系統櫃入口。重點為第一次完成配置、資料安全、操作一致性及可重跑的驗收。底稿為 GitHub main 1a12b9567cdae673d1dde6599fd23de451998bce（2026-12-19 v66），工作分支 product-review。
+
+## 維護原則
+- 實際長度使用毫米模型，顯示單位依使用者選擇。工程規則以 docs/PRODUCT_RULES.md 為準。
+- 既有 Project Schema v3、工程格式識別碼、正式案 storage key、分享路徑繼續相容。
+- 專案清單屬瀏覽器及網址範圍。新工程使用新 ID，載入既有工程使用原 ID。
+- 練習從首頁或廚具開始畫面另開分頁。工程與流程設定使用該分頁 sessionStorage；退出前請下載練習 JSON，關閉分頁後練習暫存會消失。原有工程及正式案索引維持原狀。
+- 教學判定讀取實際牆面、櫃體、儲存資料與 3D 動作，下載由程式產生檔案，再由使用者確認是否收到。
+- 版本控制和實作分離；本版是本機驗收候選，尚未發佈。
+
+## 建置與啟動
+從根目錄執行 `python -m http.server --bind 127.0.0.1 8765`，Chrome 開啟 http://127.0.0.1:8765/。完整 ZIP 解壓後也可從該日期資料夾的 index.html 啟動。單檔 HTML 為廚具工作台。
+正式發佈前按 docs/TEST_RELEASE.md 完成尚未驗收的案例。完整發佈包由 tools/build_release.py 產生。
+
+## 重新執行測試
+安裝 Playwright 並配置 Chromium；有既定 Chrome 可用環境變數 CHROME_PATH 指定可執行檔。執行 `node tools/review-smoke.cjs`。若 Playwright 位於外部模組路徑，用 PLAYWRIGHT_MODULE 指定套件路徑。測試預設本機 8765；用 MODUDRAFT_TEST_URL 指定不同的測試根網址。所有測試使用可丟棄案與獨立的瀏覽器 context。
+
+## 品牌
+shared/brand.js 是品牌顯示名稱、中英文名稱、圖示、Logo、版本與檔名前綴的設定入口。首頁、工作台、專案頁、實驗室及主要輸出使用此設定。tools/build_release.py 在打包時由品牌設定更新 manifest 的名稱及圖示。現有 refined 圖示及 Logo 為來源庫的既有資產，待業主確認正式原檔。版本代號保留於原始碼及交接紀錄。

@@ -436,9 +436,14 @@
     return result;
   }
 
+  // 獨立練習視窗的工程資料只寫入該分頁的 sessionStorage。
+  function projectStorage() {
+    return new URLSearchParams(location.search).get("practice") === "1" ? sessionStorage : localStorage;
+  }
+
   function storageGet(key, fallback) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = projectStorage().getItem(key);
       return raw == null ? fallback : JSON.parse(raw);
     } catch (error) {
       console.warn("MODUDRAFT 儲存讀取失敗", error);
@@ -448,7 +453,7 @@
 
   function storageSet(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(cleanData(value)));
+      projectStorage().setItem(key, JSON.stringify(cleanData(value)));
       return true;
     } catch (error) {
       console.warn("MODUDRAFT 儲存寫入失敗", error);
@@ -476,7 +481,7 @@
   }
 
   function deleteProject(id) {
-    try { localStorage.removeItem(PROJECT_KEY_PREFIX + id); } catch (error) { console.warn(error); }
+    try { projectStorage().removeItem(PROJECT_KEY_PREFIX + id); } catch (error) { console.warn(error); }
     storageSet(PROJECT_INDEX_KEY, listProjects().filter((item) => item.id !== id));
   }
 
@@ -485,7 +490,7 @@
     const blob = new Blob([JSON.stringify(normalized, null, 2)], { type: "application/json;charset=utf-8" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `${(normalized.name || "MODUDRAFT-專案").replace(/[\\/:*?\"<>|]/g, "-")}.json`;
+    link.download = `${(normalized.name || global.MODUDRAFTBrand.filePrefix + "-專案").replace(/[\\/:*?\"<>|]/g, "-")}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -526,7 +531,7 @@
     const wallSummary = normalized.walls.map((wall) => `${wall.name || "牆面"} ${Math.round(finiteNumber(wall.width, 0, 0, 30000))} × ${Math.round(finiteNumber(wall.height, 0, 0, 10000))} mm`).join("、");
     const kitchenTypeLabel = { straight: "一字型", L: "L 型", U: "U 型", island: "中島型" }[normalized.kitchenType] || normalized.kitchenType;
     return [
-      `請將這張 MODUDRAFT ${roomType}配置截圖渲染成高品質、寫實的室內設計提案圖。`,
+      `請將這張 ${global.MODUDRAFTBrand.display} ${roomType}配置截圖渲染成高品質、寫實的室內設計提案圖。`,
       normalized.type === "kitchen" ? `廚房型態：${kitchenTypeLabel}；牆面尺寸：${wallSummary || "依原圖"}。` : `空間尺寸：${wallSummary || "依原圖"}。`,
       `目前配置：下櫃 ${lower} 座、吊櫃 ${upper} 座、高櫃 ${tall} 座${sink ? `，包含${sink.name}` : ""}${cooktop ? `，包含${cooktop.name}` : ""}。`,
       `設計風格：${settings.style || (preset && preset.name) || "現代簡約"}；光線：${settings.lighting || "自然柔光"}。`,
