@@ -82,12 +82,18 @@ async function practice(browser, mobile) {
   const page = await openPage(browser, mobile);
   // 先有正常專案，練習後應留下完全相同的正常索引。
   await page.goto(url);
-  await page.getByRole("button", { name: /專業空白工程/ }).click();
+  await page.click("#startBeginnerBtn");
+  for(let step=0;step<3;step++)await page.click("[data-kw-action=next]");
+  await page.click("[data-kw-action=generate]");
+  await page.click("[data-kw-action=enter-pro]");
   await page.waitForTimeout(1300);
   const first = await projectIndex(page);
   assert.equal(first.length, 1);
   await page.goto(url);
-  await page.getByRole("button", { name: /專業空白工程/ }).click();
+  await page.click("#startBeginnerBtn");
+  for(let step=0;step<3;step++)await page.click("[data-kw-action=next]");
+  await page.click("[data-kw-action=generate]");
+  await page.click("[data-kw-action=enter-pro]");
   await page.waitForTimeout(1300);
   const before = await projectIndex(page);
   assert.equal(before.length, 2);

@@ -19,16 +19,10 @@
     const backdrop = document.createElement("div");
     backdrop.className = "md-render-backdrop";
     backdrop.innerHTML = `<section class="md-render-dialog" role="dialog" aria-modal="true" aria-label="普通材質渲染">
-      <header class="md-render-head"><div><small>LOCAL MATERIAL RENDER</small><h2>普通材質渲染</h2></div><button type="button" class="md-render-close" aria-label="關閉">×</button></header>
+      <header class="md-render-head"><div><h2>選擇外觀風格</h2></div><button type="button" class="md-render-close" aria-label="關閉">×</button></header>
       <div class="md-render-body">
-        <div class="md-render-intro"><section><span class="md-render-eyebrow">快速提案</span><h3>直接套用材質並產圖</h3><p>使用內建板材、牆面、地板與五金顏色，即時產生可交付的 3D 提案圖，不需連接 AI。</p></section><section><span class="md-render-eyebrow">白模保留</span><h3>尺寸檢查仍可使用白模</h3><p>白模適合確認比例，也能直接截圖交給 AI；普通渲染只改變顯示，不會修改櫃體尺寸與位置。</p></section></div>
-        <div class="md-render-style-title"><h3>選擇快速材質</h3><span>六組低飽和商用提案</span></div>
-        <div class="md-render-style-grid">${core.STYLE_PRESETS.map((preset) => {
-          const swatches = [preset.door, preset.body, preset.countertop, preset.handle].map(core.materialById).filter(Boolean);
-          return `<button type="button" class="md-render-style" data-render-style="${preset.id}"><span class="md-render-swatches">${swatches.map((material) => `<i style="background:${material.color}"></i>`).join("")}</span><span><b>${escapeHtml(preset.name)}</b><small>${escapeHtml(preset.description)}</small></span></button>`;
-        }).join("")}</div>
+        <div data-style-picker></div>
         <div class="md-render-actions"><button type="button" data-render-action="white">返回白模</button><button type="button" data-render-action="preview">套用並預覽 3D</button><button type="button" class="primary" data-render-action="export">匯出普通渲染</button></div>
-        <p class="md-render-note">普通渲染固定使用目前 3D 視角；先旋轉到希望的角度，再按「匯出普通渲染」。</p>
       </div></section>`;
     const toast = document.createElement("div");
     toast.className = "md-render-toast";
@@ -41,34 +35,38 @@
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
-    function refreshSelection() {
-      backdrop.querySelectorAll("[data-render-style]").forEach((button) => button.classList.toggle("active", button.dataset.renderStyle === selectedStyle));
-    }
-
-    async function applyMaterial() {
-      const preset = core.STYLE_PRESETS.find((item) => item.id === selectedStyle) || core.STYLE_PRESETS[0];
-      if (adapter.applyStyle) await adapter.applyStyle(preset, assignmentsFor(preset));
-      if (adapter.setMode) await adapter.setMode("material", preset.id);
+    const host=backdrop.querySelector("[data-style-picker]");
+    let choices=[], opener=null;
+    async function applyMaterial(){
+      const preset=choices.find(item=>item.id===selectedStyle);
+      if(!preset)throw Error("請重新選擇配色");
+      await adapter.applyStyle(preset,preset.palette);
       return preset;
     }
-
-    async function openMaterial() {
-      selectedStyle = adapter.getStyle() || selectedStyle;
-      refreshSelection();
+    function openMaterial(){
+      opener=document.activeElement;
+      choices=adapter.getStyles();
+      selectedStyle=adapter.getStyle();
+      if(!choices.some(x=>x.id===selectedStyle))selectedStyle=choices[0].id;
+      global.MODUDRAFTKitchenWorkflow.mountStylePicker(host,choices,selectedStyle,id=>{selectedStyle=id},adapter.previewWall());
       backdrop.classList.add("open");
-      document.documentElement.style.overflow = "hidden";
+      document.documentElement.style.overflow="hidden";
+      backdrop.querySelector(".md-render-close").focus({preventScroll:true});
+      const card=host.querySelector('[aria-pressed="true"]');
+      if(card) host.scrollTop=Math.max(0,card.offsetTop-host.clientHeight/2);
     }
 
     function close() {
       backdrop.classList.remove("open");
+      host.replaceChildren();host.onclick=null;
+      opener?.focus({preventScroll:true});
       document.documentElement.style.overflow = "";
     }
 
     backdrop.querySelector(".md-render-close").onclick = close;
     backdrop.onclick = (event) => { if (event.target === backdrop) close(); };
-    backdrop.querySelectorAll("[data-render-style]").forEach((button) => { button.onclick = () => { selectedStyle = button.dataset.renderStyle; refreshSelection(); }; });
     backdrop.querySelector('[data-render-action="white"]').onclick = async () => {
-      if (adapter.setMode) await adapter.setMode("white", selectedStyle);
+      if (adapter.setMode) await adapter.setMode("white", adapter.getStyle());
       if (adapter.preview) await adapter.preview("white");
       close();
       showToast("已切回白模檢查模式");
@@ -92,7 +90,16 @@
       } catch (error) { showToast(error.message || "普通渲染匯出失敗"); }
       finally { button.disabled = false; button.textContent = "匯出普通渲染"; }
     };
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && backdrop.classList.contains("open")) close(); });
+    document.addEventListener("keydown",event=>{
+      if(!backdrop.classList.contains("open"))return;
+      if(event.key==="Escape")close();
+      if(event.key==="Tab"){
+        const buttons=backdrop.querySelectorAll("button:not([hidden]):not(:disabled),select");
+        const first=buttons[0],last=buttons[buttons.length-1];
+        if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+      }
+    });
 
     return { openMaterial, close, showToast, assignmentsFor };
   }

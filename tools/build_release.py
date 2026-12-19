@@ -50,7 +50,7 @@ def brand_manifest(files):
 
 def snapshot():
     # 直接讀取工作目錄，收錄尚未提交的本版變更，也讓解壓後可離線重建。
-    paths = [ROOT / name for name in (*APP_FILES, "tools/build_release.py", "tools/review-smoke.cjs", "tools/studio-check.cjs", "tools/vendor/lucide-0.468.0.min.js", "tools/vendor/lucide-LICENSE.txt", THREE_SRC, THREE_LICENSE)]
+    paths = [ROOT / name for name in (*APP_FILES, "tools/build_release.py", "tools/review-smoke.cjs", "tools/studio-check.cjs", "tools/workshop-check.cjs", "tools/vendor/lucide-0.468.0.min.js", "tools/vendor/lucide-LICENSE.txt", THREE_SRC, THREE_LICENSE)]
     paths.extend(path for path in ROOT.glob("*.md") if path.name != "修改紀錄.md")
     for directory in APP_DIRS:
         paths.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())

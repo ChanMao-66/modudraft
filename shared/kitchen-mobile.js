@@ -284,10 +284,10 @@
       <div id="mobileFirstGuide" class="mobile-first-guide" role="dialog" aria-modal="true" aria-labelledby="mobileFirstGuideTitle">
         <section class="mobile-first-guide-card">
           <h2 id="mobileFirstGuideTitle">手機版操作提示</h2>
-          <p>這不是桌面版縮小畫面。畫布、工具與編輯面板都已改成手機操作方式。</p>
+          <p>用手指操作圖面，從底部工具列編輯工程。</p>
           <ol>
             <li>雙指可縮放並移動畫布；單指移動超過 6px 會平移圖面。</li>
-            <li>點櫃體可編輯尺寸、用途、門片與把手。</li>
+            <li>點櫃體可編輯。立面長按後左右拖曳換位，轉角固定。</li>
             <li>點尺寸數字可直接修改尺寸。</li>
             <li>底部工具列可切換牆面、新增、編輯、估價、視圖與更多功能。</li>
             <li>點右上角「？」進入教學模式，再點任何功能查看專屬說明。</li>

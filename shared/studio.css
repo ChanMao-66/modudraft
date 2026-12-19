@@ -115,7 +115,7 @@
 }
 .draft-paths {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 #startOverlay .draft-paths button {
@@ -467,3 +467,85 @@ html:has(#practiceLesson) .md-kw-head {
   .run-preview img { height: 108px; }
   .run-preview figcaption { font-size: 13px; text-align: center; }
 }
+
+/* 左欄管理工程，右欄專注繪圖。窄螢幕由手機工具抽屜接手。 */
+@media(min-width:761px){
+  .kitchen-rail .rail-nav {min-height:0;overflow:auto;scrollbar-width:thin;gap:5px;flex:1;align-content:start}
+  body .kitchen-rail .rail-nav :is(button,a) {display:grid;place-items:center;gap:3px;min-height:52px;padding:6px 1px;line-height:1.25;color:#e8f1f0;background:transparent;border:1px solid transparent;border-radius:10px;box-shadow:none}
+  .kitchen-rail .rail-nav b {font-size:12px}
+  .kitchen-rail .rail-symbol {font-size:17px}
+  body .kitchen-rail .rail-nav :is(button,a):is(:first-child,:hover,:focus-visible){background:#2b5359;border-color:#54847d;color:white}
+  body .design-dock button b {font-size:13px;color:#27453f}
+  body .design-dock .dock-danger b {color:#97392e}
+  .design-dock [data-help-id="add-cabinet"], .design-dock [data-help-id="render-basic"] {margin-top:8px}
+}
+.option-review {max-width:910px;margin:auto;color:#193e38}
+.option-controls,.option-controls>div,.style-tools,.compare-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.option-controls button,.plan-options button {font:inherit;cursor:pointer;color:inherit;border:1px solid #ccdbd6;background:white;border-radius:9px;padding:9px 14px}
+.option-controls .md-kw-generate {min-width:0;min-height:40px;margin:0;background:#14685b;color:white}
+.option-preview {display:flex;align-items:center;gap:18px;margin:12px 0;background:#eef5f0;border:1px solid #d6e3dd;border-radius:14px;padding:14px}
+.option-preview>div {flex:1;min-width:0}
+.option-art {width:27%;max-height:156px}
+.run-modules {margin-top:6px;font-size:12px}
+.run-modules ol,.plan-options {list-style:none;padding:0;margin:5px 0;display:flex;flex-wrap:wrap;gap:4px}
+.run-modules li {flex:1;display:grid;white-space:nowrap;text-align:center;gap:2px;padding:6px;background:white;border-radius:6px}
+.run-modules li[data-module=pull],.run-modules li[data-module=sink] {background:#cde7df}
+.run-modules li[data-module=stove] {background:#fee8ca}
+.option-review small {font-size:12px;color:#526a66}
+.plan-options {position:relative;display:grid;max-height:202px;overflow:auto;overscroll-behavior:contain;padding:2px 5px 2px 2px;scrollbar-color:#81a9a0 #ebf2ef}
+.plan-options button {display:grid;grid-template-columns:.6fr 1.6fr 1fr 2fr;width:100%;text-align:left;align-items:center;gap:6px;min-height:45px;font-size:13px;box-shadow:none}
+.plan-options small {text-align:right;font-variant-numeric:tabular-nums}
+.plan-options button:hover,.plan-options button[aria-pressed=true]{border-color:#16776a;background:#ebf5f0;color:#0c6054}
+.plan-options button[aria-pressed=true]{box-shadow:inset 4px 0 #147368}
+.style-tools{position:sticky;top:0;z-index:1;max-width:960px;background:#fafaf6;padding:8px;margin:0 auto 10px;border-bottom:1px solid #ceded7;color:#1d574e}
+.style-tools select{padding:7px;border:1px solid #bdcfca;border-radius:6px;background:white;color:#244842}
+.md-kw-style-grid .md-kw-style {min-height:0;padding:9px;gap:6px;text-align:center;align-items:center}
+.md-kw-style-grid .md-kw-style[hidden]{display:none}
+.md-kw-style img {width:100%;height:110px;object-fit:contain}
+.md-kw-style[aria-pressed=true] strong:before{content:"✓ ";color:#086257}
+@media(max-width:760px){
+  .option-preview{display:block;padding:9px;margin:7px 0}
+  .option-art{display:block;margin:auto;width:150px;max-height:90px}
+  .plan-options{max-height:195px}
+  .plan-options button{grid-template-columns:auto 1fr;padding:8px;font-size:12px}
+  .plan-options small{text-align:left}
+  .option-controls>div{width:100%}
+  .style-tools{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){.option-preview,.md-kw-style img{animation:draw-in .19s ease-out}}
+
+#elevationCanvas[data-reordering] {cursor:grabbing;outline:2px solid #197766;outline-offset:-2px}
+.cab-move-tip {position:fixed;z-index:20000;pointer-events:none;max-width:min(90vw,410px);background:#154940;color:white;font:bold 14px/1.5 system-ui;padding:9px 14px;border-radius:10px;box-shadow:0 4px 14px #153f3730}
+
+/* 普通材質渲染直接使用快速建立的選色器，捲動範圍僅限縮圖。 */
+.md-render-backdrop .md-render-dialog {display:flex;flex-direction:column;overflow:hidden;width:min(1050px,96vw);height:min(825px,94dvh);background:#fafbf8}
+.md-render-backdrop .md-render-head {padding:14px 22px;flex:none}
+.md-render-backdrop .md-render-body {display:flex;flex-direction:column;min-height:0;flex:1;padding:0 14px}
+.md-render-body [data-style-picker] {position:relative;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 7px 14px;scrollbar-color:#729c92 transparent}
+.md-render-body .md-kw-style-grid {gap:10px}
+.md-render-body button.md-kw-style {display:grid;color:#1c3835;border:1px solid #d7e1dc;background:white;border-radius:12px}
+.md-render-body button.md-kw-style:is(:hover,.active) {border-color:#187163;background:#edf6f2}
+.md-render-body .style-tools {padding:14px 3px;z-index:3;background:#fafbf8}
+.md-render-backdrop .md-render-actions {margin:0;flex:none;background:#fff;border-top:1px solid #dae4de}
+body.modudraft-kitchen .toolbar :is(.measure-field,.toggle-control,.global-style-control) {background:#eef3f1;color:#294943}
+body.modudraft-kitchen .toolbar :is(.measure-field,.toggle-control,.global-style-control) span {color:#35534e}
+@media(max-width:760px){
+ .md-render-backdrop .md-render-dialog {width:100vw;height:94dvh;max-height:94dvh}
+ .md-render-backdrop .md-render-head {padding:8px 15px}
+ .md-render-backdrop .md-render-head h2 {font-size:18px}
+ .md-render-backdrop .md-render-body {padding:0 6px}
+ .md-render-backdrop .md-render-actions {grid-template-columns:.8fr 1fr 1fr;gap:5px;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+ .md-render-backdrop .md-render-actions button {min-width:0;font-size:12px;padding:4px;line-height:1.35;white-space:normal}
+ .run-modules li {flex:0 1 auto;padding:5px;font-size:11px}
+ .run-modules ol {gap:3px}
+ .option-review small {font-size:11px}
+}
+
+#endPanels {width:min(450px,94vw);border:none;border-radius:16px;background:#fbfbf8;padding:22px;color:#163e39;box-shadow:0 18px 60px #132f3233}
+#endPanels::backdrop {background:#18333155;backdrop-filter:blur(3px)}
+#endPanels h3 {margin:0}
+#endPanels p {color:#516662;font-size:13px;line-height:1.65}
+#endChoices label,#endPanels footer {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:9px;font-size:14px}
+#endChoices select {background:white;color:#144840;border-radius:8px;border:1px solid #adc9c0;padding:9px 6px;max-width:62%}
+#endPanels footer {justify-content:flex-end}
+@media(max-width:380px){body #threeView #kDock{overflow-x:auto;justify-content:flex-start}body #threeView #kDock button{flex-shrink:0;min-width:max-content}}

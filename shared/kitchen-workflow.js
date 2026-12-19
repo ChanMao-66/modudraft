@@ -61,7 +61,8 @@
     { id: "filler-left", name: "左補板", layer: "lower", purpose: "filler", width: STRAIGHT_RULES.defaultEdgeFillerWidth, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, priceRuleId: "fillerPanelPerPiece" },
     { id: "filler-right", name: "右補板", layer: "lower", purpose: "filler", width: STRAIGHT_RULES.defaultEdgeFillerWidth, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, priceRuleId: "fillerPanelPerPiece" },
     { id: "filler-top", name: "頂部補板", layer: "upper", purpose: "filler", width: 600, height: 300, depth: DIMENSIONS.upperDepth, priceRuleId: "fillerPanelPerPiece" },
-    { id: "finished-end", name: "側封板", layer: "lower", purpose: "filler", width: 20, height: DIMENSIONS.lowerHeight + (DIMENSIONS.sidePanelThickness || 20), depth: DIMENSIONS.counterDepth, priceRuleId: "sidePanelPerPiece" }
+    { id: "finished-end", name: "下櫃側落板", layer: "lower", purpose: "filler", width: 20, height: DIMENSIONS.lowerHeight, depth: DIMENSIONS.lowerDepth, priceRuleId: "sidePanelPerPiece" },
+    { id: "finished-upper", name: "吊櫃側落板", layer: "upper", purpose: "filler", width: 20, height: DIMENSIONS.upperHeight, depth: DIMENSIONS.upperDepth, priceRuleId: "sidePanelPerPiece" }
   ]);
 
   const DEFAULT_CONFIG = Object.freeze({
@@ -376,7 +377,7 @@
     return {sink, stove, adjusted};
   }
 
-  function buildStraightPlan(input) {
+  function straightBase(input) {
     const config = sanitizeConfig(input || {});
     const width = safeNumber(config.mainWallWidth, DEFAULT_CONFIG.mainWallWidth, STRAIGHT_RULES.minWallWidth, 12000);
     const variant = Math.max(0, Math.floor(Number(config.layoutVariant) || 0));
@@ -463,7 +464,7 @@
     if (!centered) {
       addStorage(storageWidth, 50, "備餐抽屜櫃");
     } else if (storageWidth < minimumPrepWidth) {
-      errors.push("目前牆寬不足以同時保留中間設備、備餐區及外側收納。請將水槽和爐台分設左右兩側，或調整牆寬與冰箱預留。");
+      errors.push("目前牆寬不足以同時保留中間設備、備餐區及外側收納。請將水槽和爐台分設左右兩側，或調整牆寬。");
       return {type:"straight", walls:[{width,alignment:"left",cabinets:[]}], warnings, errors, assumptions, summary:summarizePlan([])};
     } else {
       // 沿可用檯面取最接近中心的 5 mm 模數。避免為了居中壓縮固定設備與必要備餐區。
@@ -688,7 +689,7 @@
     ])));
   }
 
-  function buildLPlan(input) {
+  function lBase(input) {
     const config = sanitizeConfig({ ...input, kitchenType: "L" });
     config.ceilingHeight = Math.round(safeNumber(config.ceilingHeight, DEFAULT_CONFIG.ceilingHeight, 2000, 4200));
     config.lowerHeight = Math.round(safeNumber(config.lowerHeight, DIMENSIONS.lowerHeight, 720, 1000));
@@ -756,6 +757,78 @@
     return { ...layout, sinkWall: equipmentPlacements.sink?.wall || requested.sink?.wall || "side", equipmentPlacements, summary: summarizePlan(walls) };
   }
 
+  // 0、1、2 沿用舊版。新方案把種子寫入 layoutVariant，重開或重算同一個方案時不再抽籤。
+  // 只切分連續的收納下櫃，總寬、轉角、設備中心與補板都保持原值。
+  function varyStorage(plan, seed) {
+    if (plan.errors?.length) return plan;
+    let state = seed >>> 0;
+    const pick = count => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return Math.floor(state / 4294967296 * count);
+    };
+    let wantPull = seed % 2 === 1;
+    let serial = 0;
+    const min = STRAIGHT_RULES.minimumStorageWidth;
+    const max = STRAIGHT_RULES.preferredStorageMaxWidth;
+    function section(total) {
+      const result = [];
+      // 側拉籃沿用既有模型與窄櫃建議。保留至少一座一般收納櫃，餘數不吞掉。
+      const widths = [150, 200, 250].filter(w => total - w >= min);
+      const pull = wantPull && widths.length ? widths[pick(widths.length)] : 0;
+      let remaining = total - pull;
+      const least = Math.ceil(remaining / max);
+      const most = Math.max(least, Math.min(least + 1, Math.floor(remaining / 350)));
+      const count = seed===100 ? least : least + pick(most - least + 1);
+      for (let i = count; i > 0; i--) {
+        const low = Math.max(min, remaining - (i-1) * max);
+        const high = Math.min(max, remaining - (i-1) * min);
+        const width = i === 1 ? remaining : low + pick(1 + Math.floor((high-low)/25)) * 25;
+        remaining -= width;
+        const style = width < 300 ? "single-door" : seed===100 ? "double-door" : ["two-drawer","three-drawer","two-small-one-large",width >= 500 ? "double-door" : "single-door"][pick(4)];
+        const drawer = style.includes("drawer") || style === "two-small-one-large";
+        const title = drawer ? "備餐抽屜櫃" : "備餐收納櫃";
+        result.push(cabinet(title + " " + (++serial), width, "lower", drawer ? "drawer" : "general", style));
+      }
+      if (pull) {
+        wantPull = false;
+        const basket = cabinet("調味品側拉籃",pull,"lower","appliance","single-door",{kModel:"pull"});
+        result.splice(pick(result.length+1),0,basket);
+      }
+      return result;
+    }
+    for (const wall of plan.walls) {
+      const output = [];
+      let total = 0;
+      function flush() {
+        if (total) output.push(...section(total));
+        total = 0;
+      }
+      for (const item of wall.cabinets) {
+        // 水槽下方保留管線空間。爐具與櫃面分開處理，變更五金不改水電中心。
+        if (item.layer==="lower" && item.purpose==="sink") item.frontStyle="double-door";
+        if (item.layer==="lower" && item.purpose==="stove") {
+          const kind=seed===100?0:seed===101?1:seed===102?2:pick(3);
+          item.frontStyle=["double-door","two-drawer","three-drawer"][kind];
+          if(kind===1)item.kModel="twin";
+        }
+        if (item.layer === "lower" && item.purpose === "drawer") total += item.width;
+        else { flush(); output.push(item); }
+      }
+      flush();
+      wall.cabinets = output;
+    }
+    plan.summary = summarizePlan(plan.walls);
+    return plan;
+  }
+
+  function buildVariant(builder, input) {
+    const variant = Number(input?.layoutVariant);
+    if (!Number.isSafeInteger(variant) || variant < 100) return builder(input);
+    return varyStorage(builder({...input,layoutVariant:0}),variant);
+  }
+  function buildStraightPlan(input) { return buildVariant(straightBase,input); }
+  function buildLPlan(input) { return buildVariant(lBase,input); }
+
   function buildPlan(config) {
     return config?.kitchenType === "L" ? buildLPlan(config) : buildStraightPlan(config);
   }
@@ -792,9 +865,10 @@
       depth: safeNumber(item.depth, 0, 0, 3000),
       quantity: 1,
       material: item.materialId || project?.materialAssignments?.door || "未指定",
-      door: item.doorStyle || "未指定",
+      door: item.kModel==="twin"?"雙拉籃":item.kModel==="pull"?"側拉籃":item.sidePanel==="finished-end"?"見光側落板":item.doorStyle || "未指定",
       handle: item.handleStyle || "無把手",
-      note: item.notes || ""
+      note: [item.notes,item.sidePanel==="finished-end"?
+        `側落含門深 ${item.depth+DIMENSIONS.doorThickness} × ${item.runLayer==="upper"?item.height:item.height-DIMENSIONS.counterThickness} mm${item.runLayer==="upper"?"":"（另留 20 mm 修邊）"}`:""].filter(Boolean).join(" · ")
     }));
   }
 
@@ -841,6 +915,32 @@
     return String(value == null ? "" : value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
   }
 
+  // 兩個入口用同一份角色色號與廚具縮圖，外層各自決定即時套用或確認後套用。
+  function mountStylePicker(body,styles,selected,onSelect,wall){
+      wall=wall||buildStraightPlan({mainWallWidth:3000}).walls[0];
+      body.innerHTML=`
+        <div class="style-tools"><strong data-current-style></strong><label>色系 <select data-style-family>
+        <option value="">全部（${styles.length}）</option>${Array.from(new Set(styles.map(x=>x.family))).map(f=>`<option>${escapeHtml(f)}</option>`).join("")}</select></label></div>
+        <div class="md-kw-style-grid">${styles.map(item=>`<button type="button" class="md-kw-style" data-family="${escapeHtml(item.family)}" data-kw-style="${escapeHtml(item.id)}" data-help-id="style-presets"><img loading="lazy" alt="" src="${global.kitchenDiagram(wall,item.colors)}"><strong>${escapeHtml(item.name)}</strong></button>`).join("")}</div>`;
+      body.querySelector("[data-style-family]").onchange=e=>{
+        for(const btn of body.querySelectorAll("[data-kw-style]"))btn.hidden=!!e.target.value&&btn.dataset.family!==e.target.value;
+      };
+      function refresh(){
+        for(const btn of body.querySelectorAll("[data-kw-style]")){
+          const on=btn.dataset.kwStyle===selected;
+          btn.classList.toggle("active",on);
+          btn.setAttribute("aria-pressed",on);
+          if(on)body.querySelector("[data-current-style]").textContent="已選　"+btn.textContent;
+        }
+      }
+      body.onclick=event=>{
+        const id=event.target.closest("[data-kw-style]")?.dataset.kwStyle;
+        if(!id)return;
+        selected=id;refresh();onSelect(id);
+      };
+      refresh();
+  }
+
   function mount(options) {
     const adapter = Object.assign({
       enterProfessional: () => {},
@@ -861,12 +961,17 @@
     let step = 1;
     let generated = false;
     let latestPlan = null;
+    let choices = [], choiceIndex = 0;
     const practice = new URLSearchParams(location.search).get("practice") === "1";
     const lesson = new URLSearchParams(location.search).get("lesson");
     const workflowStorage = () => practice ? sessionStorage : localStorage;
     let config = sanitizeConfig();
     try {
       config = sanitizeConfig(JSON.parse(workflowStorage().getItem(STORAGE_KEY) || "{}"));
+      // 快速建立不帶入舊版的冰箱預留或上次抽到的方案。已存工程仍由原始資料還原。
+      config.fridgePosition = "none";
+      config.styleId = "modern";
+      config.layoutVariant = 0;
       workflowStorage().setItem(STORAGE_KEY, JSON.stringify(config));
     } catch (_error) {
       config = sanitizeConfig();
@@ -1079,13 +1184,12 @@
     }
 
     function renderStep3() {
-      const helpByField = { sinkPosition: "sink-cabinet", stovePosition: "stove-cabinet", fridgePosition: "cabinet-purpose", upperMode: "wall-cabinet", hoodMode: "wall-cabinet", priority: "auto-layout" };
+      const helpByField = { sinkPosition: "sink-cabinet", stovePosition: "stove-cabinet", upperMode: "wall-cabinet", hoodMode: "wall-cabinet", priority: "auto-layout" };
       const select = (field, label, values) => `<label data-help-id="${helpByField[field] || "beginner-workflow"}">${label}<select data-kw-field="${field}">${values.map(([value, text]) => `<option value="${value}" ${config[field] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
       body.innerHTML = `${stepHeader("步驟 3 / 7", "設定設備與配置重點", "這裡先用預設條件快速建立。若不清楚現場水電位置，可以直接使用預設，之後仍可細修。")}
         <div class="md-kw-form-grid">
           ${config.kitchenType === "L" ? lEquipmentFields("sink") : select("sinkPosition", "水槽位置", [["left","左側"],["middle","中間"],["right","右側"]])}
           ${config.kitchenType === "L" ? lEquipmentFields("stove") : select("stovePosition", "爐台位置", [["left","左側"],["middle","中間"],["right","右側"]])}
-          ${select("fridgePosition", "冰箱是否納入", [["none","不納入"],["left","左側"],["right","右側"]])}
           ${select("upperMode", "是否需要吊櫃", [["full","需要"],["none","不需要"],["partial","只在部分區域"]])}
           ${select("hoodMode", "抽油煙機", [["follow","跟隨爐台自動配置"],["none","不配置"]])}
           ${select("priority", "優先方向", [["storage","收納優先"],["prep","備餐空間優先"],["symmetry","外觀對稱優先"]])}
@@ -1119,10 +1223,62 @@
       return `<div class="md-kw-summary"><article><b>${summary.lowerCount}</b><span>下櫃</span></article><article><b>${summary.upperCount}</b><span>吊櫃</span></article><article><b>${summary.sinkCount}</b><span>水槽櫃</span></article><article><b>${summary.stoveCount}</b><span>爐台櫃</span></article><article><b>${summary.fillerCount}</b><span>補板</span></article><article><b>${summary.countertopLength}</b><span>檯面 mm</span></article></div>`;
     }
 
+    function stoveFace(c) {
+      return c?.kModel==="twin"?"雙拉籃":label(doorLabels,c?.frontStyle||"double-door");
+    }
+    function comparison({plan},i) {
+      const rows=plan.walls.map(w=>w.cabinets.filter(c=>c.layer==="lower"));
+      const items=rows.flat(), stove=items.find(c=>c.purpose==="stove");
+      const widths=rows.map(row=>row.filter(c=>["drawer","general","appliance"].includes(c.purpose)).map(c=>c.width).join(" + ")||"—");
+      const pull=items.find(c=>c.kModel==="pull");
+      const storage=items.some(c=>c.purpose==="drawer")?"含抽屜":items.some(c=>c.purpose==="general"&&c.frontStyle==="double-door")?"對開空櫃":"無抽屜";
+      return `<li><button type="button" data-kw-action="choose-plan" data-plan-index="${i}" aria-pressed="${choiceIndex===i}">
+        <b>方案${"一二三四五六七八"[i]}</b><span>爐下${stoveFace(stove)} · ${storage}</span>
+        <span>${pull?pull.width+" 側拉籃":"無側拉籃"}</span><small>${widths.join(" ／ ")} mm</small></button></li>`;
+    }
+    function previewLowerRow(wall) {
+      const labels = {sink:"水槽",stove:"爐台",general:"收納櫃",drawer:"抽屜櫃","blind-corner":"盲角櫃","corner-reserve":"轉角預留",filler:"補板","layout-gap":"空位"};
+      const row = wall.cabinets.filter(c=>c.layer==="lower");
+      if (wall.cornerSide==="right") row.reverse();
+      const modules = row.map(c=>{
+        const name = c.purpose==="stove" ? "爐下"+stoveFace(c) : c.kModel==="pull" ? "側拉籃" :
+          c.purpose==="drawer" || c.purpose==="general" ? label(doorLabels,c.frontStyle) :
+          labels[c.purpose] || c.name;
+        const kind = c.kModel==="pull" ? "pull" : c.purpose;
+        return `<li data-module="${escapeHtml(kind)}"><span>${escapeHtml(name)}</span><b>${c.width}</b></li>`;
+      });
+      const heading = wall.role==="main" ? "主牆" : wall.role==="side" ? "側牆" : "下櫃";
+      return `<section class="run-modules"><strong>${heading}　${wall.width} mm</strong><ol>${modules.join("")}</ol></section>`;
+    }
+
     function renderStep4() {
-      body.innerHTML = `${stepHeader("步驟 4 / 7", "自動生成與配置摘要", "產生後，請核對設備所在牆面、櫃體數量與尺寸。")}
-        <button class="md-kw-generate" type="button" data-kw-action="generate" data-help-id="auto-layout">${generated ? "換一種配置" : "產生基礎配置"}</button>
-        <div class="md-kw-generation">${latestPlan ? `<h4>${latestPlan.errors?.length ? "暫時無法產生可靠配置" : `已產生${latestPlan.type === "L" ? " L 型" : "一字型"}基礎廚具`}</h4>${renderSummary(latestPlan)}${latestPlan.errors?.length ? `<ul class="md-kw-errors">${latestPlan.errors.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul>` : ""}${latestPlan.warnings?.length ? `<ul>${latestPlan.warnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul>` : ""}${latestPlan.assumptions?.length ? `<details class="md-kw-advanced" open><summary>本次使用的尺寸假設</summary><ul>${latestPlan.assumptions.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul></details>` : ""}<div class="md-kw-inline-actions"><button data-kw-action="back-conditions">返回修改條件</button>${latestPlan.errors?.length ? "" : `<button data-kw-action="enter-pro">進入專業編輯</button>`}</div>` : `<p>按下產生後，平面圖、立面圖與 3D 會共用同一份櫃體資料。</p>`}</div>`;
+      const valid = generated && latestPlan && !latestPlan.errors?.length;
+      const messages = arr=>arr?.length ? `<ul>${arr.map(item=>`<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "";
+      const create = `<button class="md-kw-generate" type="button" data-kw-action="generate" data-help-id="auto-layout">${valid ? "換一種配置" : "產生基礎配置"}</button>`;
+      if (!valid) {
+        body.innerHTML = `${stepHeader("步驟 4 / 7", "產生廚具配置", "先建立第一個方案，再比較不同櫃寬與收納方式。")}
+          ${create}<div class="md-kw-generation">${latestPlan?.errors?.length ? `<h4>目前條件無法配置</h4>${messages(latestPlan.errors)}<button data-kw-action="back-conditions">返回修改條件</button>` : "<p>平面圖、立面圖與 3D 會使用同一份配置。</p>"}</div>`;
+        return;
+      }
+      const hasPull = latestPlan.walls.some(w=>w.cabinets.some(c=>c.kModel==="pull"));
+      const badge = hasPull ? "含側拉籃" : "無側拉籃";
+      const preview = latestPlan.type==="straight" ? `<img class="option-art" src="${global.kitchenDiagram(latestPlan.walls[0],adapter.styles.find(x=>x.id===config.styleId)?.colors)}" alt="目前一字型配置">` : "";
+      body.innerHTML = `<div class="option-review">
+        <div class="option-controls">
+          <strong aria-live="polite">方案 ${choiceIndex+1} / ${choices.length}　${badge}</strong>
+          ${choices.length>1 ? `<div><button type="button" data-kw-action="previous-plan">上一個方案</button>${create}</div>` : ""}
+        </div>
+        ${choices.length===1 ? "<p>目前沒有其他可用的收納組合。可返回修改尺寸或設備位置。</p>" : ""}
+        <div class="option-preview">${preview}<div><small>面向牆面，由左至右，單位 mm</small>
+          ${latestPlan.walls.map(previewLowerRow).join("")}</div></div>
+        <div class="compare-title">比較方案 <small>選取即可套用 · 右欄為收納櫃寬度${latestPlan.type==="L"?"（主牆／側牆）":""}</small></div>
+        <ol class="plan-options" aria-label="比較配置">${choices.map(comparison).join("")}</ol>
+        <div class="md-kw-generation">${renderSummary(latestPlan)}
+          <div class="md-kw-inline-actions"><button data-kw-action="back-conditions">返回修改條件</button><button data-kw-action="enter-pro">進入專業編輯</button></div>
+          ${messages(latestPlan.warnings)}
+          <details class="md-kw-advanced"><summary>尺寸與配置依據</summary>${messages(latestPlan.assumptions)}</details>
+        </div>
+      </div>`;
     }
 
     function renderStep5() {
@@ -1136,9 +1292,11 @@
     }
 
     function renderStep6() {
-      const styles = adapter.styles || [];
-      body.innerHTML = `${stepHeader("步驟 6 / 7", "選擇外觀風格", "新手先選整體方向；門片、檯面、把手與 AI 提示詞會一起同步。")}
-        <div class="md-kw-style-grid">${styles.slice(0, 5).map((item) => `<button class="md-kw-style ${config.styleId === item.id ? "active" : ""}" data-kw-style="${escapeHtml(item.id)}" data-help-id="style-presets"><span>${[item.door,item.body,item.countertop,item.handle].map((id) => adapter.materialColor?.(id) || "#aaa").map((color) => `<i style="background:${color}"></i>`).join("")}</span><b>${escapeHtml(item.name)}</b><small>${escapeHtml(item.description)}</small></button>`).join("")}</div>`;
+      body.innerHTML=`${stepHeader("步驟 6 / 7","選擇外觀風格","選取後套用到 3D。縮圖呈現吊櫃、檯面與下櫃，顏色為示意。")}<div data-style-picker></div>`;
+      const wall=latestPlan?.type==="straight"?latestPlan.walls[0]:null;
+      mountStylePicker(body.querySelector("[data-style-picker]"),adapter.styles,config.styleId,async id=>{
+        config.styleId=id;persist();await adapter.applyStyle(id);
+      },wall);
     }
 
     function renderStep7() {
@@ -1200,6 +1358,8 @@
 
     function open(startStep) {
       step = Math.max(1, Math.min(7, Number(startStep) || 1));
+      const current=adapter.getStyle?.();
+      if(generated&&adapter.styles.some(x=>x.id===current))config.styleId=current;
       overlay.classList.add("open");
       document.documentElement.style.overflow = "hidden";
       render();
@@ -1212,7 +1372,36 @@
       document.documentElement.style.overflow = "";
     }
 
-    async function generate() {
+    function planChoices() {
+      const base = buildPlan({...config,layoutVariant:0});
+      const result = [{seed:0,plan:base}];
+      if (base.errors?.length) return result;
+      // 寬度、面板與五金相同就算同一案，不能僅靠名稱或編號當成新配置。
+      const signature = plan => JSON.stringify(plan.walls.map(w=>w.cabinets.filter(c=>c.layer==="lower").map(c=>[c.width,c.frontStyle,c.kModel,c.purpose])));
+      const seen = new Set([signature(base)]);
+      // 首頁固定保留三種有代表性的比較基準，其餘依可用空間變化。
+      for(const seed of [100,101,102]){
+        const plan=varyStorage(clone(base),seed), key=signature(plan);
+        if(!seen.has(key)){seen.add(key);result.push({seed,plan});}
+      }
+      const pools = [[],[]];
+      for (let n=0; n<64 && (pools[0].length<7 || pools[1].length<4); n++) {
+        const seed = 104 + 2*Math.floor(Math.random()*1000000000) + (n%2===0?1:0);
+        const plan = varyStorage(clone(base),seed);
+        const key = signature(plan);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const pull = plan.walls.some(w=>w.cabinets.some(c=>c.kModel==="pull"));
+        pools[Number(pull)].push({seed,plan});
+      }
+      while (result.length<8 && (pools[0].length || pools[1].length)) {
+        const next = 1-result.length%2;
+        result.push(pools[next].shift() || pools[1-next].shift());
+      }
+      return result;
+    }
+
+    async function generate(direction = 1) {
       const errors = validateDimensions();
       if (errors.length) {
         adapter.showToast(errors[0], "error");
@@ -1222,20 +1411,27 @@
         if (box) box.innerHTML = errors.map((message) => `<p>${escapeHtml(message)}</p>`).join("");
         return;
       }
-      const wasGenerated = generated;
-      if (wasGenerated) config.layoutVariant = ((Number(config.layoutVariant) || 0) + 1) % 3;
-      latestPlan = buildPlan(config);
+      if (!generated) choices = planChoices();
+      const next = generated ? (choiceIndex + direction + choices.length) % choices.length : 0;
+      const candidate = choices[next];
+      latestPlan = candidate.plan;
       if (latestPlan.errors?.length) {
         generated = false;
         render();
         adapter.showToast(latestPlan.errors[0], "error");
         return;
       }
-      await adapter.generate(config, latestPlan);
+      const proposed = {...config, layoutVariant:candidate.seed};
+      await adapter.generate(proposed, clone(latestPlan));
+      config = proposed;
+      choiceIndex = next;
       generated = true;
       persist();
       render();
-      adapter.showToast(wasGenerated ? "已切換下一套基礎配置" : "已產生基礎廚具配置");
+      const list=body.querySelector(".plan-options"), current=list?.querySelector('[aria-pressed=true]');
+      if(current) list.scrollTop=current.offsetTop-(list.clientHeight-current.offsetHeight)/2;
+      body.querySelector(direction<0 ? "[data-kw-action=previous-plan]" : "[data-kw-action=generate]")?.focus({preventScroll:true});
+
     }
 
     // 鍵盤只能在當前對話框和它的浮動教學間循環，避免聚焦背後的編輯工具。
@@ -1269,8 +1465,6 @@
     overlay.addEventListener("click", async (event) => {
       const type = event.target.closest("[data-kw-type]")?.dataset.kwType;
       if (type) { config.kitchenType = type; generated = false; latestPlan = null; persist(); render(); return; }
-      const styleId = event.target.closest("[data-kw-style]")?.dataset.kwStyle;
-      if (styleId) { config.styleId = styleId; persist(); await adapter.applyStyle(styleId); render(); return; }
       const targetStep = event.target.closest("[data-kw-step]")?.dataset.kwStep;
       if (targetStep && (Number(targetStep) <= step || generated)) { step = Number(targetStep); render(); return; }
       const exportView = event.target.closest("[data-kw-export]")?.dataset.kwExport;
@@ -1301,9 +1495,9 @@
         if ((practice && generated && step === 4) || step === 7) { close(); adapter.enterProfessional({ preserve: true }); return; }
         step = Math.min(7, step + 1); render();
       }
-      if (action === "generate" && event.detail < 2 && !overlay.hasAttribute("aria-busy")) {
+      if (["generate","previous-plan","choose-plan"].includes(action) && !overlay.hasAttribute("aria-busy")) {
         overlay.setAttribute("aria-busy", "true");
-        try { await generate(); }
+        try { await generate(action==="choose-plan" ? Number(event.target.closest("[data-plan-index]").dataset.planIndex)-choiceIndex : action === "previous-plan" ? -1 : 1); }
         catch (error) {
           const box = body.querySelector(".md-kw-generation");
           if (box) box.textContent = "建立失敗，請返回檢查尺寸後重試。" + error.message;
@@ -1347,15 +1541,9 @@
       };
       start.querySelector("#startBeginnerBtn")?.addEventListener("click", () => {
         const dismiss = start.querySelector("#dismissStartChoice")?.checked;
-        try { workflowStorage().setItem(START_MODE_KEY, "beginner"); if (dismiss) workflowStorage().setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
+        try { workflowStorage().setItem(START_MODE_KEY, "beginner"); workflowStorage().setItem(START_DISMISSED_KEY, String(Boolean(dismiss))); } catch (_error) {}
         hideStartScreen();
         open(1);
-      });
-      start.querySelector("#startProBtn")?.addEventListener("click", () => {
-        const dismiss = start.querySelector("#dismissStartChoice")?.checked;
-        try { workflowStorage().setItem(START_MODE_KEY, "pro"); if (dismiss) workflowStorage().setItem(START_DISMISSED_KEY, "true"); } catch (_error) {}
-        hideStartScreen();
-        adapter.enterProfessional({ blank: true });
       });
       start.querySelector("#startTemplateBtn")?.addEventListener("click", () => {
         const url = new URL(location.href);
@@ -1368,9 +1556,9 @@
       let dismissed = false;
       let lastMode = "pro";
       try { dismissed = workflowStorage().getItem(START_DISMISSED_KEY) === "true"; lastMode = workflowStorage().getItem(START_MODE_KEY) || "pro"; } catch (_error) {}
-      if (dismissed && start.style.display !== "none" && !new URLSearchParams(location.search).get("project") && !location.hash.includes("project=")) {
+      if (!practice && dismissed && lastMode === "beginner" && start.style.display !== "none" && !new URLSearchParams(location.search).get("project") && !location.hash.includes("project=")) {
         hideStartScreen();
-        if (lastMode === "beginner") open(1); else adapter.enterProfessional({ blank: true });
+        open(1);
       }
     }
 
@@ -1403,5 +1591,5 @@
     };
   }
 
-  global.MODUDRAFTKitchenWorkflow = Object.freeze({ mount, counterDepthFor, buildPlan, buildStraightPlan, buildLPlan, sanitizeLEquipmentPositions, summarizePlan, cabinetList, listToText, listToCsv, STANDARD_CABINETS, DEFAULT_CONFIG, KITCHEN_RULES: CORE_RULES });
+  global.MODUDRAFTKitchenWorkflow = Object.freeze({ mount, mountStylePicker, counterDepthFor, buildPlan, buildStraightPlan, buildLPlan, sanitizeLEquipmentPositions, summarizePlan, cabinetList, listToText, listToCsv, STANDARD_CABINETS, DEFAULT_CONFIG, KITCHEN_RULES: CORE_RULES });
 })(window);

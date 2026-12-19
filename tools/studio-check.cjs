@@ -59,7 +59,7 @@ const dir = process.cwd() + "/",
         await p.getAttribute(".run-preview img", "src"),
         original,
       );
-      await select("fridgePosition").selectOption(fridge);
+      assert.equal(await select("fridgePosition").count(),0);
       await select("hoodMode").selectOption(hood);
       await click("next");
       await click("back");
@@ -823,7 +823,7 @@ const dir = process.cwd() + "/",
       await p.click("#kHide");
       for (const v of ["floor", "elevation", "three", "all", "dae"]) {
         if (!(await p.isVisible("#exportModal")))
-          await p.click(".design-dock [data-help-id=export]");
+          await p.click(".rail-nav [data-help-id=export]");
         if (v === "dae") await p.selectOption("#exportFormat", "dae");
         else await p.selectOption("#exportView", v);
         let [d] = await Promise.all([
@@ -885,7 +885,10 @@ const dir = process.cwd() + "/",
           .evaluate((x) => x.classList.contains("active")),
       );
       await p.goto(url);
-      await p.click("#startProBtn");
+      await p.click("#startBeginnerBtn");
+  for(let step=0;step<3;step++)await p.click("[data-kw-action=next]");
+  await p.click("[data-kw-action=generate]");
+  await p.click("[data-kw-action=enter-pro]");
       await p.click("#viewThree");
       await p.waitForSelector(".md-retry", { timeout: 12000 });
       console.log("3D 引擎缺檔，兩個工作台提供復原");

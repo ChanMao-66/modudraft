@@ -1668,7 +1668,6 @@ body #threeView #kDock button{white-space:nowrap}
       <p id="startImportError" role="alert" hidden></p>
       <div class="draft-paths">
         <button id="startBeginnerBtn" data-help-id="beginner-workflow" data-startup-control disabled><strong>快速建立</strong><small>輸入尺寸，自動配置</small></button>
-        <button id="startProBtn" data-help-id="pro-mode" data-startup-control disabled><strong>專業空白工程</strong><small>手動繪製牆面與櫃體</small></button>
         <button id="startImportBtn" data-help-id="import-project" data-startup-control disabled><strong>匯入既有專案</strong><small>開啟 JSON 備份</small></button>
       </div>
       <details class="draft-share"><summary>貼上分享連結或專案內容</summary>
@@ -1682,7 +1681,7 @@ body #threeView #kDock button{white-space:nowrap}
         </div>
       </details>
       <div id="k4Start"><span>設計資源</span><button data-k4="atlas">設備圖鑑</button><button data-k4="lab">動作實驗室</button><button data-k4="palette">材質配色</button></div>
-      <label class="draft-pref"><input id="dismissStartChoice" type="checkbox" data-startup-control disabled> 下次直接用所選方式建立新案</label>
+      <label class="draft-pref"><input id="dismissStartChoice" type="checkbox" data-startup-control disabled> 下次直接開啟快速建立</label>
     </section>
   </div>
 
@@ -1731,12 +1730,18 @@ body #threeView #kDock button{white-space:nowrap}
 
   <aside class="brand-rail kitchen-rail" aria-label="主要導覽">
     <a class="rail-brand" href="./index.html" aria-label="返回 MODUDRAFT 首頁"><img src="./icons/modudraft-192-refined.png" alt=""></a>
-    <nav class="rail-nav">
+    <nav class="rail-nav" aria-label="教學與專案">
+      <button type="button" onclick="document.querySelector('.md-help-button')?.click()" data-help-id="teaching-mode"><span class="rail-symbol">?</span><b>教學模式</b></button>
+      <button type="button" onclick="kitchenProductSuiteController?.open()" data-help-id="project-center"><span class="rail-symbol">▣</span><b>專案中心</b></button>
+      <button type="button" onclick="document.getElementById('cabinetListBtn').click()" data-help-id="cabinet-list"><span class="rail-symbol">☷</span><b>櫃體清單</b></button>
+      <button type="button" onclick="document.querySelector('.md-estimate-open')?.click()" data-help-id="estimate"><span class="rail-symbol">NT$</span><b>估價</b></button>
+      <button type="button" onclick="document.getElementById('installAppBtn').click()" data-help-id="share"><span class="rail-symbol">⌁</span><b>分享</b></button>
+      <button type="button" onclick="document.getElementById('exportBtn').click()" data-help-id="export"><span class="rail-symbol">⇧</span><b>匯出</b></button>
       <a href="./index.html"><span class="rail-symbol">▦</span><b>首頁</b></a>
       <button id="k4Tools" type="button" data-k4="atlas" title="設備圖鑑、動作實驗室與材質配色"><span class="rail-symbol">▧</span><b>資源</b></button>
-      <button type="button" onclick="document.getElementById('addWallBtn').click()"><span class="rail-symbol">▱</span><b>牆面</b></button>
+
     </nav>
-    <a class="rail-bottom" href="./index.html" aria-label="切換工作模式">«</a>
+
   </aside>
 
   <main class="app" aria-label="廚具系統櫃設計工作台">
@@ -1932,8 +1937,17 @@ body #threeView #kDock button{white-space:nowrap}
 #k2Pane #k2Sets button.on{box-shadow:inset 0 0 0 2px #158074}
 @media(max-width:850px){#k2Pane #k2Sets{max-height:110px}}
 </style>
+<dialog id="endPanels" aria-labelledby="endPanelTitle">
+  <form method="dialog">
+    <h3 id="endPanelTitle">補邊與側落板</h3>
+    <p>補邊只遮正面。露出櫃側時，選側落板封住整面。下櫃落地，吊櫃齊底。</p>
+    <div id="endChoices"></div>
+    <p>尺寸為含門深 × 完成高，單位 mm。下櫃另留 20 mm 修邊。</p>
+    <footer><button value="cancel">取消</button><button value="apply" class="primary">套用到模型</button></footer>
+  </form>
+</dialog>
 <button id="k3Full" type="button" aria-pressed="false">全螢幕</button><div id="kDock">
-<button id="k2Open">材質型錄</button><button id="k2Inside">整排內部</button><button id="k2Break">拆解</button><button id="k2Diff">光影對照</button><button id="kToggle">3D 動作</button>
+<button id="k2Open">材質型錄</button><button id="kEnds" type="button" aria-haspopup="dialog">側落板</button><button id="k2Inside">整排內部</button><button id="k2Break">拆解</button><button id="k2Diff">光影對照</button><button id="kToggle">3D 動作</button>
 </div>
 <section id="k2Pane" hidden aria-label="材質與模型">
 <div class="studioTop"><strong id="k2Title">材質型錄</strong><button id="k2X" aria-label="關閉面板">關閉 ×</button></div>
@@ -1967,23 +1981,17 @@ body #threeView #kDock button{white-space:nowrap}
       <div class="metric" id="metricUpperHeight">吊櫃高：<b>0 mm</b></div>
     </section>
 
-    <nav class="design-dock" aria-label="廚具操作工具">
+    <nav class="design-dock" aria-label="繪圖與配置">
+      <button type="button" onclick="document.getElementById('beginnerModeBtn').click()" data-help-id="beginner-workflow"><span>◫</span><b>快速建立</b></button>
       <button class="dock-primary" type="button" onclick="document.getElementById('autoLayoutBtn').click()" data-help-id="auto-layout"><span>⚑</span><b>自動配置</b></button>
+      <button class="dock-danger" type="button" onclick="document.getElementById('clearWallBtn').click()" data-help-id="clear-wall"><span>⌫</span><b>清空牆面</b></button>
       <button type="button" onclick="document.getElementById('addCabinetBtn').click()" data-help-id="add-cabinet"><span>▥</span><b>新增櫃體</b></button>
       <button type="button" onclick="document.getElementById('standardCabinetLibraryBtn').click()" data-help-id="standard-cabinet-library"><span>▧</span><b>標準櫃體庫</b></button>
-      <button type="button" onclick="document.getElementById('beginnerModeBtn').click()" data-help-id="beginner-workflow"><span>◫</span><b>快速建立</b></button>
-      <button type="button" onclick="document.getElementById('aiAssistBtn').click()" data-help-id="ai-layout"><span>✦</span><b>AI 輔助構圖</b></button>
       <button type="button" onclick="document.getElementById('equalizeBtn').click()" data-help-id="equal-split"><span>⌘</span><b>輔助等分</b></button>
+      <button type="button" onclick="document.getElementById('aiAssistBtn').click()" data-help-id="ai-layout"><span>✦</span><b>AI 輔助構圖</b></button>
       <button type="button" onclick="document.getElementById('materialRenderBtn').click()" data-help-id="render-basic"><span>◉</span><b>普通材質渲染</b></button>
       <button type="button" onclick="document.getElementById('renderViewBtn').click()" data-help-id="render-ai"><span>✦</span><b>AI 進階渲染</b></button>
-      <button type="button" onclick="document.getElementById('cabinetListBtn').click()" data-help-id="cabinet-list"><span>☷</span><b>櫃體清單</b></button>
-      <button type="button" onclick="document.getElementById('exportBtn').click()" data-help-id="export"><span>⇧</span><b>匯出</b></button>
-      <button type="button" onclick="document.getElementById('installAppBtn').click()" data-help-id="share"><span>⌁</span><b>分享</b></button>
-      <button type="button" onclick="document.querySelector('.md-estimate-open')?.click()" data-help-id="estimate"><span>NT$</span><b>估價</b></button>
-      <button type="button" onclick="kitchenProductSuiteController?.open()" data-help-id="project-center"><span>▣</span><b>專案中心</b></button>
       <button type="button" onclick="document.getElementById('resetViewBtn').click()" data-help-id="reset-view"><span>⟲</span><b>重設視圖</b></button>
-      <button class="dock-danger" type="button" onclick="document.getElementById('clearWallBtn').click()" data-help-id="clear-wall"><span>⌫</span><b>清空牆面</b></button>
-      <button type="button" onclick="document.querySelector('.md-help-button')?.click()" data-help-id="teaching-mode"><span>?</span><b>教學模式</b></button>
     </nav>
 
     <nav id="mobileScrollRail" class="mobile-scroll-rail" aria-label="手機頁面捲動">
@@ -2165,12 +2173,21 @@ body #threeView #kDock button{white-space:nowrap}
           </div>
           <output id="editCornerTotal">總寬 1000 mm = 560 + 20 + 20 + 400</output>
         </fieldset>
+        <label id="editSideTreatmentField" class="hidden" data-mobile-edit-tab="basic">
+          補邊與側落
+          <select id="editSideTreatment">
+            <option value="wall-filler">補邊 · 正面窄板</option>
+            <option value="finished-end">側落 · 整片見光側封板</option>
+          </select>
+          <small id="panelMeasure"></small>
+        </label>
         <label data-mobile-edit-tab="door">
           門片形式
           <select id="editFrontStyle">
             <option value="double-door">對開門</option>
             <option value="single-door">單門</option>
             <option value="two-drawer">雙抽屜</option>
+            <option value="twin">雙拉籃（爐台下櫃）</option>
             <option value="three-drawer">三抽屜</option>
             <option value="two-small-one-large">兩小一大抽屜</option>
             <option value="appliance">電器面板</option>
@@ -2189,13 +2206,6 @@ body #threeView #kDock button{white-space:nowrap}
         </label>
         <label data-mobile-edit-tab="advanced">3D 預覽配件（一般下櫃／電器櫃）
 <select id="kModel"><option value="auto">依名稱辨識，預留位不裝機</option><option value="off">沿用櫃面</option><option value="pull">側拉籃 · 寬 150 起</option><option value="washer">洗碗機 · 450 或 600</option></select><small>只示範動作，不改估價。請核對設備的安裝尺寸。</small></label>
-<label id="editSideTreatmentField" class="hidden" data-mobile-edit-tab="advanced">
-          側邊處理
-          <select id="editSideTreatment">
-            <option value="wall-filler">靠牆補邊（90° 約 20 mm，斜牆可加寬）</option>
-            <option value="finished-end">見光側封板（下櫃落地）</option>
-          </select>
-        </label>
         <label id="editSinkMountField" class="hidden" data-mobile-edit-tab="advanced">
           水槽安裝方式
           <select id="editSinkMount">
@@ -2458,8 +2468,8 @@ body #threeView #kDock button{white-space:nowrap}
       upperHeight: kitchenDimensions.upperHeight || 700,
       wallThickness: kitchenDimensions.wallThickness || 120,
       counterThickness: kitchenDimensions.counterThickness || 40,
-      backsplashHeight: kitchenDimensions.backsplashHeight || 80,
-      backsplashThickness: kitchenDimensions.backsplashThickness || 20,
+      backsplashHeight: kitchenDimensions.backsplashHeight || 40,
+      backsplashThickness: kitchenDimensions.backsplashThickness || 12,
       sidePanelThickness: kitchenDimensions.sidePanelThickness || 20,
       doorThickness: kitchenDimensions.doorThickness || 20
     };
@@ -3722,6 +3732,8 @@ function modelTap(T,side,expanded=0,studio=false) {
         ? cabinet.sinkMount
         : "undermount";
       if (cabinet.purpose === "sink") {
+        // 水槽必須留出排水空間，不能用一般抽屜或拉籃取代。
+        if(cabinet.type==="lower")cabinet.frontStyle="double-door";
         const sinkSpec = sinkSpecForCabinet(cabinet);
         if (!["left","right"].includes(cabinet.faucetSide)) cabinet.faucetSide="auto";
         cabinet.sinkOuterLength = clampNumber(cabinet.sinkOuterLength, 0, kitchenSinkRules.outerLengthMax || 750, sinkSpec.length);
@@ -4255,7 +4267,7 @@ function modelTap(T,side,expanded=0,studio=false) {
           upperDepth: sizes.upperDepth,
           counterDepth: sizes.counterDepth,
           upperMode: state.workflowConfig?.upperMode || "full",
-          hoodMode: "follow"
+          hoodMode: state.workflowConfig?.hoodMode || "follow"
         });
         const plan = workflow.buildStraightPlan(config);
         if (plan.errors?.length) {
@@ -6748,7 +6760,7 @@ function studioBuild(main,hemi,fill){
   if(d.countertopVisual||d.backsplashVisual)role='countertop'
   if(d.topFillerVisual)role='upperDoor'
   if(d.toeKickVisual)role='body'
-  if(d.doorPanel||d.sideTreatment||role==='door')role=unit?.type==='upper'?'upperDoor':'lowerDoor'
+  if(d.doorPanel||d.sideTreatment||role==='door')role=d.panelRole||(unit?.type==='upper'?'upperDoor':'lowerDoor')
   if(face&&!d.doorPanel&&!role)role='handle'
   if(!role){if(o.material.isMeshStandardMaterial)o.material.envMapIntensity=o.material.metalness>.3?.65:.2;return}
   const raw=studioUV(o,wall)
@@ -7215,7 +7227,7 @@ function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
    box(t,H,d,x+s*(w-t)/2,bottom+H/2,d/2,body,0).userData.s2Move=['側板',s*240,0,0]
    if(lower){
     let rail=Math.min(80,H-t)
-    box(w-35,rail,t,x,bottom+H-rail/2,s<0?t/2:d-(c.handleStyle==='c-channel'?46:10),body,0).userData.s2Move=['橫桿',0,180,s*105]
+    box(w-35,rail,t,x,bottom+H-rail/2,s<0?t/2:d-(['c-channel','bevel'].includes(c.handleStyle)?46:10),body,0).userData.s2Move=['橫桿',0,180,s*105]
    }
   }
   box(w-35,t,d,x,bottom+t/2,d/2,body,0).userData.s2Move=['底板',0,-165,0]
@@ -7228,6 +7240,7 @@ function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
   root=group
   const face={x:c.x,y:bottom,width:w,height:H}
   let panels=frontPanelRects(basket?{...c,frontStyle:'single-door'}:c,face)
+  const twin=c.purpose==="stove"&&c.kModel==="twin"&&c.frontStyle==="two-drawer";
   const slide=basket||['two-small-one-large','two-drawer','three-drawer'].includes(c.frontStyle)
   panels.forEach((panel,index)=>{
    const W=panel.width,B=panel.height,Y=bottom+H-(panel.y-bottom)-B,X=panel.x+W/2
@@ -7243,6 +7256,12 @@ function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
    else box(W,B-offset,20,0,(B-offset)/2,10,paint,0)
    const door=root.children[0];door.userData.doorPanel=true;addEdges(root,door.geometry,door.position,0x646565)
    if(type==='bar')section(0,W,B,[[0,-19],[0,-1],[20,-1],[20,-6],[18,-6],[18,-3],[2,-3],[2,-17],[20,-17],[20,-19]],ss)
+   // 斜把手後方留指縫，擋板固定於桶身，不跟著抽屜及門片滑出。
+   if(type==='bevel'){
+    root=group;
+    const strip=box(Math.max(1,W-(panels.length===2&&!slide?17.5:35)),32,8,X+(panels.length===2&&!slide?-s*8.75:0),lower?Y+B-16:Y+16,d-30,grey,0);
+    strip.userData.s2Move=['指縫擋板',0,55,120];
+   }
    if(type==='c-channel'){
     const fixed=new T.Group();group.add(fixed);fixed.position.copy(edgeGroup.position);fixed.rotation.copy(edgeGroup.rotation);fixed.userData.s2Move=["崁 C",0,0,115];root=fixed
     section(0,W,B,[[-1,0],[-31,0],[-31,-32],[-1,-32],[-1,-29],[-28,-29],[-28,-3],[-1,-3]],grey).userData.s2Role="handle" 
@@ -7254,9 +7273,9 @@ function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
      root=group;box(6,20,L,X+r*(w/2-22),Y+34,z,grey,0).userData.s2Move=['',r*240,0,0]
      root=a;box(6,18,L,X+r*(w/2-28),Y+34,z,ss,0)
     }
-    if(basket){
+    if(basket||twin){
      for(let r of [-1,1])for(let f of [-1,1])box(7,B*.82,9,X+r*(span/2-4),Y+B*.48,z+f*(L/2-9),ss,0)
-     for(let y of [Y+47,Y+B*.56]){
+     for(let y of (twin?[Y+40]:[Y+47,Y+B*.56])){
       box(span,6,L,X,y,z,grey,0)
       for(let r of [-1,1])for(let v of [29,69]){
        box(span,5,5,X,y+v,z+r*(L/2-5),ss,0);box(5,5,L,X+r*(span/2-3),y+v,z,ss,0)
@@ -7267,7 +7286,7 @@ function full(k){let a=m.actions[k];return a.t===1&&a.goal===1}
      for(let r of [-1,1])box(12,rise,L,X+r*(span/2+6),Y+22+rise/2,z,body,0)
      box(span,rise,12,X,Y+22+rise/2,z-L/2+6,body,0)
     }
-    a.userData.s2Move=['抽拉組',0,0,165];action('slide'+index,basket?'側拉籃':'抽屜 '+(index+1),L*.85,' mm',490,v=>a.position.z=v,[a])
+    a.userData.s2Move=['抽拉組',0,0,165];action('slide'+index,basket?'側拉籃':(twin?'拉籃 ':'抽屜 ')+(index+1),L*.85,' mm',490,v=>a.position.z=v,[a])
    }else{
     let axis=X+s*W/2
     if(W>=90&&B>=180)for(let y of [Y+B*.2,Y+B*.8]){
@@ -8044,6 +8063,7 @@ function kSlab(data){
       body.position.set(cabinet.x + cabinet.width / 2, bodyY, bodyZ);
       if (cabinet.purpose === "filler") {
         body.userData.sideTreatment = cabinet.sideTreatment;
+        body.userData.panelRole = isLower?"lowerDoor":"upperDoor";
       }
       parent.add(body);
       addEdges(parent, bodyGeometry, body.position, 0x111820);
@@ -8521,6 +8541,7 @@ function kSlab(data){
       });
 
       canvas.addEventListener("pointercancel", (event) => {
+        releaseHold();
         if (event.pointerType === "touch") kitchenMobileController?.gestureManager?.pointerCancel(event);
         three.pointers.delete(event.pointerId);
         three.isDragging = false;
@@ -8633,7 +8654,47 @@ function kSlab(data){
       target.panX = source.panX;
     }
 
+    // 先用圖面原本的命中測試辨識櫃子，長按前移動仍是平移。第二指或取消不寫入工程。
     function bindPanZoom(canvas, name) {
+      let holdTimer=0,hold=null,tip=null;
+      const indexAt=e=>cabinetIndexAtCanvasPoint(canvas,name,e);
+      if(name==="elevation"){
+        canvas.canHoldCabinet=e=>!document.body.matches(".client-view,.md-teaching-mode")&&indexAt(e)!=null;
+        canvas.addEventListener("contextmenu",e=>{if(hold||canvas.canHoldCabinet(e))e.preventDefault()});
+        canvas.title="點選編輯 · 長按櫃體後左右拖曳換位";
+      }
+      function releaseHold(){
+        clearTimeout(holdTimer);holdTimer=0;
+        tip?.remove();tip=null;hold=null;
+        delete canvas.dataset.reordering;
+      }
+      function showMoveTip(x,y){
+        const h=hold;
+        const dest=indexAt({clientX:x,clientY:h.y});
+        h.dest=dest;
+        const other=h.wall.cabinets[dest];
+        const locked=moveBarrier(h.wall,h.c);
+        const valid=dest!=null&&other!==h.c&&other?.type===h.c.type&&!moveBarrier(h.wall,other);
+        tip.textContent=locked||(valid?h.c.name+" ↔ "+other.name:h.c.name+" · 左右拖到另一座櫃，放開換位");
+        tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x-tip.offsetWidth/2))+"px";
+        tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,y-74))+"px";
+      }
+      function startHold(e){
+        releaseHold();
+        if(name!=="elevation"||e.button!==0||!canvas.canHoldCabinet(e))return;
+        const wall=activeWall(),idx=indexAt(e),c=wall.cabinets[idx];
+        holdTimer=setTimeout(()=>{
+          if(!drag.active||drag.moved||wall!==activeWall()||wall.cabinets[idx]!==c)return;
+          hold={wall,c,idx,y:e.clientY,pointer:e.pointerId};
+          canvas.dataset.reordering="true";
+          tip=document.createElement("div");tip.className="cab-move-tip";tip.role="status";
+          document.body.appendChild(tip);showMoveTip(e.clientX,e.clientY);
+          drag.moved=true;
+        },460);
+      }
+      canvas.addEventListener("lostpointercapture",releaseHold);
+      window.addEventListener("blur",releaseHold);
+      window.addEventListener("keydown",e=>{if(e.key==="Escape"&&hold){releaseHold();drag.active=false}});
       const pointers = new Map();
       let pinchStart = null;
       let paintFrame = 0;
@@ -8708,8 +8769,8 @@ function kSlab(data){
           moved: pointers.size >= 2
         };
         if (pointers.size >= 2) {
-          beginPinch();
-        }
+          releaseHold();beginPinch();
+        }else startHold(event);
         try {
           canvas.setPointerCapture(event.pointerId);
         } catch (_error) {}
@@ -8738,6 +8799,7 @@ function kSlab(data){
           }
         }
 
+        if(hold){showMoveTip(event.clientX,event.clientY);return;}
         const nextPanX = event.clientX - drag.startX;
         const nextPanY = event.clientY - drag.startY;
         const movementThreshold = event.pointerType === "touch" ? 6 : 3;
@@ -8753,6 +8815,21 @@ function kSlab(data){
       canvas.addEventListener("pointerup", (event) => {
         if (event.pointerType === "touch") kitchenMobileController?.gestureManager?.pointerUp(event);
         pointers.delete(event.pointerId);
+        if(hold&&hold.pointer===event.pointerId){
+          const {wall,c,idx,y}=hold;
+          const rect=canvas.getBoundingClientRect();
+          const dest=indexAt({clientX:event.clientX,clientY:y});
+          releaseHold();
+          drag.active=false;drag.moved=true;
+          if(dest!=null&&dest!==idx&&wall===activeWall()&&wall.cabinets[idx]===c&&
+             event.clientY>=rect.top&&event.clientY<=rect.bottom&&event.clientX>=rect.left&&event.clientX<=rect.right&&
+             !moveBarrier(wall,c)&&closeCabinetEditorForContextChange()){
+            moveRowCabinet(wall,idx,dest);
+          }
+          setTimeout(()=>{drag.moved=false},100);
+          return;
+        }
+        releaseHold();
         if (canvas.hasPointerCapture(event.pointerId)) {
           canvas.releasePointerCapture(event.pointerId);
         }
@@ -9001,7 +9078,7 @@ function kSlab(data){
       el.editCornerShelfCount.value = String(Math.max(0, Math.round(cabinet.cornerShelfCount || 1)));
       el.editCornerHardwareType.value = cabinet.hasCornerHardware ? (cabinet.cornerHardwareType || "magicCorner") : "none";
       el.editShowCornerStructure.checked = cabinet.showInternalStructure !== false;
-      el.editFrontStyle.value = cabinet.frontStyle;
+      el.editFrontStyle.value = cabinet.kModel==="twin" ? "twin" : cabinet.frontStyle;
       el.editHandleStyle.value = cabinet.handleStyle;
       el.editSideTreatment.value = cabinet.sideTreatment;
       el.editSinkMount.value = cabinet.sinkMount;
@@ -9027,13 +9104,69 @@ function kSlab(data){
       scheduleKitchenViewRedraw();
     }
 
+    // 3D 也能選取窄補邊。只列真正位於排頭、排尾的板，避免把轉角對齊板當成外露側面。
+    function openEndPanelDialog(){
+      if(document.body.classList.contains("client-view")||!closeCabinetEditorForContextChange())return;
+      const dialog=kEl("endPanels"),target=kEl("endChoices"),items=[];
+      state.walls.forEach((wall,n)=>{
+        for(const type of ["lower","upper"]){
+          const row=wall.cabinets.filter(c=>c.type===type&&!isKitchenLayoutGap(c)).sort((a,b)=>a.x-b.x);
+          row.forEach((c,i)=>{
+            if((i&&i!==row.length-1)||c.purpose!=="filler"||c.isCornerAlignment)return;
+            const lower=type==="lower",side=i?"右":"左";
+            const h=cabinetBodyHeight(c,wall)+(lower?sizes.toeKickHeight:0);
+            items.push({c,title:`牆 ${n+1} · ${lower?"下櫃":"吊櫃"}${side}側`,size:`${cabinetDepth(c)+sizes.doorThickness} × ${h}`});
+          });
+        }
+      });
+      target.innerHTML=items.map(({c,title,size})=>`<label>${title}<select>
+        <option value="wall-filler">補邊 · 寬 ${Number(c.width)} mm</option>
+        <option value="finished-end" ${c.sideTreatment==="finished-end"?"selected":""}>側落板 · ${size}</option>
+      </select></label>`).join("")||"<p>目前沒有端部補板。請到標準櫃體庫加入下櫃或吊櫃側落板。</p>";
+      dialog.querySelector("[value=apply]").disabled=!items.length;
+      dialog.returnValue="";
+      dialog.onclose=()=>{
+        if(dialog.returnValue!=="apply")return;
+        commitKitchenMutation("變更補邊與側落板",()=>{
+          target.querySelectorAll("select").forEach((sel,i)=>{
+            const c=items[i].c;
+            c.sideTreatment=sel.value;
+            c.priceRuleId=sel.value==="finished-end"?"sidePanelPerPiece":"fillerPanelPerPiece";
+          });
+          renderAll();
+        });
+      };
+      dialog.showModal();
+    }
+    function updatePanelSize(){
+      const lower=el.editType.value==="lower";
+      const h=Number(el.editHeight.value)||(lower?sizes.lowerHeight:sizes.upperHeight);
+      const d=Number(el.editDepth.value)||(lower?sizes.lowerDepth:sizes.upperDepth);
+      const w=Number(el.editWidth.value);
+      const full=el.editSideTreatment.value==="finished-end";
+      const body=lower?h-sizes.counterThickness-sizes.toeKickHeight:h;
+      document.getElementById("panelMeasure").textContent=full?
+        `含門深 ${d+sizes.doorThickness} × ${body+(lower?sizes.toeKickHeight:0)} mm${lower?"（落地，另預留 20 mm 修邊）":""} · 厚 ${w} mm`:
+        `正面 ${w} × ${body} mm · 厚 ${sizes.sidePanelThickness} mm`;
+    }
+
     function updateSideTreatmentField() {
       const isFiller = el.editPurpose.value === "filler";
       const isBlindCorner = el.editPurpose.value === "blind-corner";
       const wall = activeWall();
       const cabinet = wall?.cabinets[state.selectedIndex];
       const linked = isLinkedCorner(wall, cabinet);
+      const sink=el.editPurpose.value==="sink"&&el.editType.value==="lower";
+      const stove=el.editPurpose.value==="stove"&&el.editType.value==="lower";
+      const front=el.editFrontStyle;
+      front.querySelector('[value=twin]').disabled=!stove;
+      if(sink||(!stove&&front.value==="twin"))front.value="double-door";
+      if(isFiller)front.value="panel";
+      front.disabled=sink||isFiller;
+      front.title=sink?"水槽下方保留管線空間，固定使用對開門":"";
+      kEl("kModel").parentElement.classList.toggle("hidden",sink||stove||isFiller||el.editType.value==="upper");
       el.editSideTreatmentField.classList.toggle("hidden", !isFiller);
+      updatePanelSize();
       document.getElementById("tapField").classList.toggle("hidden", el.editPurpose.value !== "sink" || el.editType.value !== "lower");
       el.editSinkMountField.classList.toggle("hidden", el.editPurpose.value !== "sink");
       el.editSinkSpecFields?.classList.toggle("hidden", el.editPurpose.value !== "sink");
@@ -9046,7 +9179,7 @@ function kSlab(data){
       el.editAdjacentDoorPanelWidth.disabled = linked;
       const followsDevice = followsLowerKitchenEquipment(wall, cabinet);
       for (const id of ["moveLeftBtn", "moveRightBtn"]) {
-        document.getElementById(id).disabled = linked || followsDevice;
+        document.getElementById(id).disabled = isBlindCorner || linked || followsDevice;
       }
       for (const id of ["copyCabinetBtn", "deleteCabinetBtn"]) {
         document.getElementById(id).disabled = linked;
@@ -9176,12 +9309,13 @@ function kSlab(data){
         cabinet.customHeight = clampNumber(el.editHeight.value, 50, wall.height, cabinet.type === "lower" ? sizes.lowerHeight : wallUpperHeight(wall));
         cabinet.customDepth = clampNumber(el.editDepth.value, 50, 1500, cabinet.type === "lower" ? sizes.lowerDepth : sizes.upperDepth);
         cabinet.purpose = el.editPurpose.value;
-        cabinet.frontStyle = el.editFrontStyle.value;
+        cabinet.frontStyle = el.editFrontStyle.value==="twin"?"two-drawer":el.editFrontStyle.value;
         cabinet.handleStyle = el.editHandleStyle.value;
         cabinet.sideTreatment = el.editSideTreatment.value;
+        if(cabinet.purpose==="filler")cabinet.priceRuleId=cabinet.sideTreatment==="finished-end"?"sidePanelPerPiece":"fillerPanelPerPiece";
         cabinet.sinkMount = el.editSinkMount.value;
         // 和編輯櫃體同一次提交，取消及復原都沿用原有歷史紀錄。
-        cabinet.kModel=kEl("kModel").value;
+        cabinet.kModel=el.editFrontStyle.value==="twin"?"twin":kEl("kModel").value||"auto";
         if(cabinet.purpose === "sink") cabinet.faucetSide = document.getElementById("tapSide").value;
         if (cabinet.purpose === "sink") {
           const fallbackSinkSpec = sinkSpecForCabinet(cabinet);
@@ -9308,7 +9442,8 @@ function kSlab(data){
       el.startOverlay.style.display = "none";
       rebuildWallSelect();
       resetViews();
-      renderAll();
+      const styles=kitchenStyles(), preset=styles.find(r=>r.id===config.styleId)||styles[0];
+      applyKitchenStyle(preset,preset.palette,true);
       kitchenEstimateController?.markStale?.();
       scheduleKitchenAutosave();
     }
@@ -9316,6 +9451,12 @@ function kSlab(data){
     function followsLowerKitchenEquipment(wall, cabinet) {
       const lowerPurpose = { hood: "stove", "dish-dryer": "sink" }[cabinet?.purpose];
       return Boolean(wall?.layoutIndependent && lowerPurpose && wall.cabinets.some((item) => item.purpose === lowerPurpose));
+    }
+
+    function moveBarrier(wall,c){
+      if(!c||c.purpose==="blind-corner"||c.cornerType==="blindCorner"||isLinkedCorner(wall,c)||isCornerReserve(c)||c.isCornerAlignment||isKitchenLayoutGap(c))return "轉角與預留位置固定";
+      if(followsLowerKitchenEquipment(wall,c))return "連動吊櫃 · 請拖動下方設備";
+      return "";
     }
 
     function moveCabinet(direction) {
@@ -9334,16 +9475,35 @@ function kSlab(data){
       ) {
         target += arrayDirection;
       }
-      const neighbor = wall.cabinets[target];
-      if (!neighbor || isLinkedCorner(wall, neighbor) || followsLowerKitchenEquipment(wall, neighbor)) return;
+      moveRowCabinet(wall,index,target);
+    }
+
+    function moveRowCabinet(wall,index,target){
+      const current=wall.cabinets[index],neighbor=wall.cabinets[target];
+      if(!current||!neighbor||current===neighbor||current.type!==neighbor.type||document.body.classList.contains("client-view"))return;
+      const currentType=current.type;
+      const span=wall.cabinets.slice(Math.min(index,target),Math.max(index,target)+1).filter(c=>c.type===currentType);
+      if(span.some(c=>moveBarrier(wall,c)))return showKitchenToast("無法跨越轉角、預留區或連動設備。","warning");
+      // 一字型原本上下對齊的設備與吊櫃成組換位，不擅自切開已編輯的吊櫃。
+      const linked=!wall.layoutIndependent&&currentType==="lower"&&span.some(c=>["sink","stove"].includes(c.purpose));
+      const upper=wall.cabinets.filter(c=>c.type==="upper");
+      const lower=wall.cabinets.filter(c=>c.type==="lower");
+      const pairs=linked&&upper.some(c=>["hood","dish-dryer"].includes(c.purpose));
+      const i=lower.indexOf(current),j=lower.indexOf(neighbor);
+      if(pairs&&(!lower.every((c,k)=>c.width===upper[k]?.width)||moveBarrier(wall,upper[i])||moveBarrier(wall,upper[j])))
+        return showKitchenToast("上、下櫃分格不同，請在快速建立調整設備位置，以免錯開吊櫃。","warning");
 
       commitKitchenMutation(`移動${current.name}`, () => {
+        if(pairs){
+          const a=wall.cabinets.indexOf(upper[i]),b=wall.cabinets.indexOf(upper[j]);
+          wall.cabinets[a]=upper[j];wall.cabinets[b]=upper[i];
+        }
         wall.cabinets[index] = neighbor;
         wall.cabinets[target] = current;
         state.selectedIndex = target;
         if (wall.layoutIndependent && currentType === "lower") {
           // 手動移動設備是一項明確指定。以轉角端記錄設備中心，重新自動配置仍保留它。
-          const moved = [current, neighbor].filter((item) => ["sink", "stove"].includes(item.purpose));
+          const moved = span.filter((item) => ["sink", "stove"].includes(item.purpose));
           if (moved.length) {
             const pins = { ...state.workflowConfig?.lEquipmentPositions };
             for (const item of moved) {
@@ -9565,6 +9725,9 @@ function kSlab(data){
       document.getElementById("deleteCabinetBtn").addEventListener("click", deleteCabinet);
       document.getElementById("moveLeftBtn").addEventListener("click", () => moveCabinet(-1));
       document.getElementById("moveRightBtn").addEventListener("click", () => moveCabinet(1));
+      for(const field of [el.editSideTreatment,el.editHeight,el.editDepth,el.editWidth,el.editType])
+        field.addEventListener("input",updatePanelSize);
+      kEl("kEnds").addEventListener("click",openEndPanelDialog);
       el.editPurpose.addEventListener("change", () => {
         el.editFrontStyle.value = defaultFrontStyle(el.editPurpose.value, el.editType.value);
         if (el.editPurpose.value === "blind-corner") {
@@ -9758,7 +9921,7 @@ function kSlab(data){
             materialId: cabinet.materialId,
             doorStyle: cabinet.frontStyle,
             handleStyle: cabinet.handleStyle,
-            sidePanel: cabinet.sideTreatment,
+            sidePanel: isFiller ? cabinet.sideTreatment : undefined,
             hasToeKick: cabinet.hasToeKick !== false && !isUpper && !isFiller,
             hasCountertop: cabinet.hasCountertop !== false && !isUpper && !isFiller,
             isSinkCabinet: cabinet.purpose === "sink",
@@ -9978,7 +10141,7 @@ function kSlab(data){
         created.includeInQuote = preset.includeInQuote !== false;
         created.priceRuleId = preset.priceRuleId || "";
         if (purpose === "blind-corner") Object.assign(created, window.MODUDRAFTCore.normalizeBlindCorner(preset));
-        if (purpose === "filler") created.sideTreatment = preset.id === "finished-end" ? "finished-end" : "wall-filler";
+        if (purpose === "filler") created.sideTreatment = ["finished-end","finished-upper"].includes(preset.id) ? "finished-end" : "wall-filler";
         wall.cabinets.push(normalizeCabinet(created));
       });
       setCurrentLayer(layer, { syncAssist: false });
@@ -10258,14 +10421,25 @@ function kSlab(data){
       canvas.title = "";
     }
 
-    function applyKitchenStyle(preset, assignments) {
-      state.materialPalette = {...assignments,parts:state.materialPalette?.parts||{},scheme:preset.name};
+    // 快速建立和材質工作室共同使用材質 ID，縮圖也由相同角色取色。
+    function kitchenStyles(){
+      const basic=window.MODUDRAFTCore.STYLE_PRESETS.map(r=>({
+        id:r.id,name:r.name,family:"基本配色",
+        palette:{door:r.door,lowerDoor:r.door,upperDoor:r.door,body:r.body,countertop:r.countertop,handle:r.handle,wall:r.wall,floor:r.floor}
+      }));
+      return basic.concat(studioData.recipes.map((r,i)=>({id:"studio-"+r.name,name:r.name,family:r.family,palette:studioRecipe(i)}))).map(r=>({
+        ...r,colors:Object.fromEntries(Object.entries(r.palette).map(([key,id])=>[key,studioLookup.get(id)?.baseColor]))
+      }));
+    }
+    function applyKitchenStyle(preset, assignments, fresh=false) {
+      state.materialPalette = {...assignments,parts:fresh?{}:state.materialPalette?.parts||{},scheme:preset.name};
       state.projectStyle = preset.id;
       state.renderStyle = preset.id;
       state.renderMode = "material";
-      document.documentElement.style.setProperty("--project-door", window.MODUDRAFTCore.materialById(assignments.door)?.color || "#ded8cf");
-      document.documentElement.style.setProperty("--project-body", window.MODUDRAFTCore.materialById(assignments.body)?.color || "#c8b8a5");
-      document.documentElement.style.setProperty("--project-counter", window.MODUDRAFTCore.materialById(assignments.countertop)?.color || "#d7d2c9");
+      document.body.dataset.renderMode="material";
+      document.documentElement.style.setProperty("--project-door", studioLookup.get(assignments.door)?.baseColor || "#ded8cf");
+      document.documentElement.style.setProperty("--project-body", studioLookup.get(assignments.body)?.baseColor || "#c8b8a5");
+      document.documentElement.style.setProperty("--project-counter", studioLookup.get(assignments.countertop)?.baseColor || "#d7d2c9");
       document.documentElement.dataset.projectStyle = preset.id;
       document.getElementById("materialRenderBtn").classList.add("active");
       renderAll();
@@ -10415,8 +10589,28 @@ function kSlab(data){
       if (!window.MODUDRAFTRender) return;
       kitchenRenderHub = window.MODUDRAFTRender.mount({
         mode: "kitchen",
-        getStyle: () => state.renderStyle || state.projectStyle || "nordic",
-        applyStyle: applyKitchenStyle,
+        getStyle: () => state.renderStyle || state.projectStyle || "modern",
+        getStyles: () => {
+          const styles=kitchenStyles();
+          if(state.renderStyle==="k2"){
+            const palette=studioPalette();
+            styles.unshift({id:"k2",family:"目前工程",name:palette.scheme||"自訂配色",palette,
+              colors:Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,studioLookup.get(v)?.baseColor]))});
+          }
+          return styles;
+        },
+        previewWall: () => {
+          const w=activeWall();
+          if(!w||w.cornerSide||!w.cabinets.some(c=>c.type==="lower"))return null;
+          return {width:w.width,cabinets:w.cabinets.slice().sort((a,b)=>a.x-b.x).map(c=>({...c,layer:c.type}))};
+        },
+        applyStyle: (preset,palette) => {
+          commitKitchenMutation("套用外觀風格",()=>{
+            applyKitchenStyle(preset,palette);
+            if(state.workflowConfig)state.workflowConfig.styleId=preset.id;
+          });
+          scheduleKitchenAutosave();
+        },
         setMode: (mode, styleId) => {
           state.renderMode = mode === "material" ? "material" : "white";
           if (styleId) state.renderStyle = styleId;
@@ -10486,10 +10680,9 @@ function kSlab(data){
         getProject: kitchenProjectSnapshot,
         getPrompt: (project) => window.MODUDRAFTCore.generateAiPrompt(project || kitchenProjectSnapshot()),
         applyStyle: async (styleId) => {
-          const preset = window.MODUDRAFTCore.STYLE_PRESETS.find((item) => item.id === styleId);
-          if (!preset) return;
-          const assignments = { door: preset.door, body: preset.body, countertop: preset.countertop, handle: preset.handle, wall: preset.wall, floor: preset.floor };
-          applyKitchenStyle(preset, assignments);
+          const preset=kitchenStyles().find(r=>r.id===styleId);
+          if(!preset)return;
+          applyKitchenStyle(preset,preset.palette);
           if (state.workflowConfig) state.workflowConfig.styleId = styleId;
           scheduleKitchenAutosave();
           showKitchenToast(`已套用「${preset.name}」`);
@@ -10512,7 +10705,8 @@ function kSlab(data){
         openGuide: () => kitchenHelpController ? kitchenHelpController.open("workflow") : openTutorial(),
         addPreset: addStandardCabinetPreset,
         showToast: showKitchenToast,
-        styles: window.MODUDRAFTCore.STYLE_PRESETS,
+        styles: kitchenStyles(),
+        getStyle:()=>state.renderStyle,
         materialColor: (id) => window.MODUDRAFTCore.materialById(id)?.color || "#999"
       });
       document.getElementById("cabinetListBtn")?.addEventListener("click", () => kitchenWorkflowController?.open(7));

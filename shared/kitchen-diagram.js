@@ -1,7 +1,7 @@
 // 示意圖按配置引擎的毫米排長繪製。上下櫃各自累計位置，預留段只推進起點。
 // 高度和觀察角度固定，精確尺寸仍以工作台的工程圖為準。
 (function (global) {
-  function diagram(wall) {
+  function diagram(wall, colors={}) {
     const width = wall.width;
     const items = [];
     const offset = { lower: 0, upper: 0 };
@@ -99,8 +99,15 @@
             13,
           );
       }
-      if (c.purpose === "drawer") {
-        for (const cut of [0, 0.26, 0.52]) {
+      if (c.kModel === "pull") {
+        face(c.x, y, c.width, h, "#9fcfc3", d);
+        line([[middle,y+75,d],[middle,y+215,d]],"#225b53",20);
+      } else if (c.frontStyle === "single-door") {
+        line([[c.x+40,y+55,d],[c.x+40,y+170,d]],"#494f49",13);
+      }
+      if (c.purpose === "drawer" || c.frontStyle?.includes("drawer")) {
+        const cuts = c.frontStyle === "two-drawer" ? [0,.5] : c.frontStyle === "three-drawer" ? [0,1/3,2/3] : [0,.26,.52];
+        for (const cut of cuts) {
           const yy = y + cut * h;
           if (cut)
             line(
@@ -124,7 +131,7 @@
     }
     // 同一投影基準上的牆面、連續檯面和踢腳，僅冰箱預留處中斷檯面。
     top(0, 2260, width, 0, 600, "#37595124", "none");
-    face(edge, 0, end - edge, 1420, "#e2ece6", 600, "#9fb5a9");
+    face(edge, 0, end - edge, 1420, colors.wall || "#e2ece6", 600, "#9fb5a9");
     for (let y = 760; y < 1400; y += 150)
       line(
         [
@@ -156,13 +163,13 @@
       );
     }
     if (fridge?.x > 0) refrigerator(fridge);
-    face(edge, 2100, end - edge, 145, "#3e514d", 55);
-    side(end, 1420, 20, 795, 580, "#c2baa4");
+    face(edge, 2100, end - edge, 145, colors.body || "#3e514d", 55);
+    side(end, 1420, 20, 795, 580, colors.body || "#c2baa4");
     for (const c of run)
-      doors(c, 1440, 700, 20, c.purpose === "drawer" ? "#fffaf0" : "#f5efde");
-    face(edge, 1400, end - edge, 40, "#ddd9c9");
+      doors(c, 1440, 700, 20, colors.lowerDoor || (c.purpose === "drawer" ? "#fffaf0" : "#f5efde"));
+    face(edge, 1400, end - edge, 40, colors.countertop || "#ddd9c9");
     side(end, 1400, 0, 40, 600, "#b9b6a9");
-    top(edge, 1400, end - edge, 0, 600, "#fffdf7");
+    top(edge, 1400, end - edge, 0, 600, colors.countertop || "#fffdf7");
     for (const c of run) {
       const x = c.x,
         w = c.width,
@@ -209,11 +216,11 @@
       const x = c.x,
         w = c.width,
         d = 230;
-      side(x + w, 0, d, 700, 370, "#b07b48");
-      top(x, 0, w, d, 370, "#ffe1af");
+      side(x + w, 0, d, 700, 370, colors.body || "#b07b48");
+      top(x, 0, w, d, 370, colors.upperDoor || "#ffe1af");
       const hood = c.purpose === "hood",
         dryer = c.purpose === "dish-dryer";
-      doors(c, 0, dryer ? 395 : hood ? 600 : 700, d, "#eab97c");
+      doors(c, 0, dryer ? 395 : hood ? 600 : 700, d, colors.upperDoor || "#eab97c");
       if (hood) {
         top(x, 601, w, 85, 145, "#dee7e0");
         face(x, 601, w, 92, "#405755", 85);

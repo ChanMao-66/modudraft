@@ -321,7 +321,7 @@
       type: project?.type,
       kitchenType: project?.kitchenType,
       walls: (project?.walls || []).map((wall) => [wall.id, wall.width, wall.height]),
-      cabinets: (project?.cabinets || []).map((cabinet) => [cabinet.id, cabinet.wallId, cabinet.category, cabinetUsage(cabinet), cabinet.width, cabinet.height, cabinet.depth, cabinet.doorStyle, cabinet.handleStyle, cabinet.runLayer, cabinet.cornerType, cabinet.cornerHanding, cabinet.adjacentCabinetDepthRef, cabinet.adjacentDoorReferencePanelWidth, cabinet.hingeMountPanelWidth, cabinet.frontDoorWidth, cabinet.cornerHardwareType, countedSidePanels(cabinet), cabinet.drawers?.length, cabinet.shelves?.length, cabinet.accessories?.length])
+      cabinets: (project?.cabinets || []).map((cabinet) => [cabinet.id, cabinet.wallId, cabinet.category, cabinetUsage(cabinet), cabinet.kModel, cabinet.sidePanel, cabinet.width, cabinet.height, cabinet.depth, cabinet.doorStyle, cabinet.handleStyle, cabinet.runLayer, cabinet.cornerType, cabinet.cornerHanding, cabinet.adjacentCabinetDepthRef, cabinet.adjacentDoorReferencePanelWidth, cabinet.hingeMountPanelWidth, cabinet.frontDoorWidth, cabinet.cornerHardwareType, countedSidePanels(cabinet), cabinet.drawers?.length, cabinet.shelves?.length, cabinet.accessories?.length])
     };
     const text = JSON.stringify(projection);
     let hash = 2166136261;
@@ -363,9 +363,9 @@
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "tall-run", "高櫃", "高櫃桶身與門片", "CM", sumCm(storageTall), kitchenRates.tallCabinetPerCm, "kitchen.tallCabinetPerCm");
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "fridge-run", "冰箱高櫃", "冰箱上櫃／側櫃", "CM", sumCm(fridgeTall), kitchenRates.fridgeCabinetPerCm, "kitchen.fridgeCabinetPerCm");
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "appliance-run", "電器高櫃", "電器收納高櫃", "CM", sumCm(applianceTall), kitchenRates.tallCabinetPerCm, "kitchen.tallCabinetPerCm");
-    groupedItem(items, "kitchen-carcass", "kitchenCabinet", "fillers", "補板／補邊", "依現場牆面收尾", "片", fillerCabinets.length, kitchenRates.fillerPanelPerPiece, "kitchen.fillerPanelPerPiece");
-    const sidePanelCount = regular.reduce((sum, cabinet) => sum + countedSidePanels(cabinet), 0);
-    groupedItem(items, "kitchen-carcass", "kitchenCabinet", "side-panels", "見光側封板", "櫃體落地側封", "片", sidePanelCount, kitchenRates.sidePanelPerPiece, "kitchen.sidePanelPerPiece");
+    groupedItem(items, "kitchen-carcass", "kitchenCabinet", "fillers", "補板／補邊", "依現場牆面收尾", "片", fillerCabinets.filter(c=>c.sidePanel!=="finished-end").length, kitchenRates.fillerPanelPerPiece, "kitchen.fillerPanelPerPiece");
+    const sidePanelCount = regular.reduce((sum, cabinet) => sum + countedSidePanels(cabinet), fillerCabinets.filter(c=>c.sidePanel==="finished-end").length);
+    groupedItem(items, "kitchen-carcass", "kitchenCabinet", "side-panels", "見光側封板", "下櫃或吊櫃整片側封", "片", sidePanelCount, kitchenRates.sidePanelPerPiece, "kitchen.sidePanelPerPiece");
     const toeKickCm = roundQuantity(allLower.filter((cabinet) => cabinet.hasToeKick !== false && cabinet.toeKick !== false).reduce((sum, cabinet) => sum + cabinetWidth(cabinet), 0) / 10, 1);
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "toe-kick", "踢腳板", "連續踢腳板", "CM", toeKickCm, kitchenRates.toeKickPerCm, "kitchen.toeKickPerCm");
 
@@ -412,15 +412,20 @@
       groupedItem(items, "hardware", "handle", key, `${layer}${name}`, "依門片總寬推估，可手動覆寫", "CM", roundQuantity(widthMm / 10, 1), rates.handle[rateKey], `handle.${rateKey}`);
     });
     const drawerCount = regular.reduce((sum, cabinet) => {
+      if(cabinet.kModel==="twin")return sum;
       const explicit = (cabinet.drawers || []).reduce((total, drawer) => total + safeNumber(drawer.count, 1, 0), 0);
       if (explicit) return sum + explicit;
       const front = String(cabinet.doorStyle || cabinet.frontStyle || "");
-      if (front.includes("three")) return sum + 3;
+      if (front === "two-small-one-large" || front.includes("three")) return sum + 3;
       if (front.includes("two")) return sum + 2;
       return sum + (cabinetUsage(cabinet) === "drawer" ? 3 : 0);
     }, 0);
     groupedItem(items, "hardware", "hardware", "drawers", "鋁高抽＋高桿", "依抽屜配置推估", "組", drawerCount, rates.hardware.aluminumHighDrawerWithRail, "hardware.aluminumHighDrawerWithRail");
-    const sidePullCount = regular.filter((cabinet) => /pull|basket|seasoning/.test(cabinetUsage(cabinet))).length;
+    // 雙拉籃沒有核准單價，單列待報，避免套用抽屜或側拉籃價格。
+    const twinCount=regular.filter(c=>c.kModel==="twin").length*2;
+    if(twinCount)groupedItem(items,"hardware","hardware","stove-baskets","爐下拉籃（待報價）","上下獨立抽拉","組",twinCount,0,"",{pricingStatus:"pending"});
+    const sidePullCount = regular.filter((cabinet) => cabinet.kModel === "pull" ||
+      (!cabinet.kModel && /pull|basket|seasoning/.test(cabinetUsage(cabinet)))).length;
     groupedItem(items, "hardware", "hardware", "side-pull", "側拉籃", "窄櫃收納五金", "組", sidePullCount, rates.hardware.sidePullBasketPremium, "hardware.sidePullBasketPremium");
 
     generateApplianceItems(items, project, rates, settings, { sinkCount, cooktopCount });
