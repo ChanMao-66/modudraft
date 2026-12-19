@@ -25,13 +25,13 @@ function qr(){
   canvas.width=canvas.height=(n+8)*z;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#101a19'
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m.isDark(y,x))ctx.fillRect((x+4)*z,(y+4)*z,z,z)
   canvas.hidden=$('Png').disabled=false
-  $('QRNote').textContent=(s.startsWith('#')?'掃出的是離線分享碼，請貼到同類 K3-v66 工作台。':'')+(s.length>700?'內容較密，請下載原圖掃描或改傳 JSON。':'')
+  $('QRNote').textContent=(s.startsWith('#')?'掃出的是離線分享碼，請貼到同類型工作台。':'')+(s.length>700?'內容較密，請下載原圖掃描或改傳 JSON。':'')
  }catch{$('QRNote').textContent='無法建立 QR，請複製連結或傳 JSON。'}
 }
 async function refresh(){
  const turn=++busy,legacy=$('Mode').value==='g1'
  url='';$('Canvas').hidden=$('Png').disabled=true;$('Url').value='';$('Len').textContent='';$('Copy').disabled=$('Native').disabled=true
- $('Info').textContent=legacy?'舊版相容模式只含配置，估價或新材質等設定請用 g2 或 JSON。':web?'收件者須使用相同 K3-v66 工作台。':'目前從本機開啟。請將分享碼貼入同類 K3-v66 工作台。'
+ $('Info').textContent=legacy?'舊版相容模式只含配置，估價或新材質等設定請用 g2 或 JSON。':web?'收件者須使用相同版本的工作台。':'目前從本機開啟。請將分享碼貼入同類型工作台。'
  $('Copy').textContent=web||legacy?'複製連結':'複製分享碼'
  try{
   if(!data.cabinets?.length)throw Error('請先新增櫃體，再分享專案。')
@@ -51,7 +51,7 @@ async function receive(text){
   const code=t.match(/(?:^|[?#&])mdk=([^&\s]+)/)?.[1]||t
   p=ShareCodec.decode(decodeURIComponent(code))
  }
- if(p.type!==settings.kind)throw Error(p.type==='cabinet'?'請改用 系統櫃工作台。':'請改用 K3-v66 廚具工作台。')
+ if(p.type!==settings.kind)throw Error(p.type==='cabinet'?'請改用 系統櫃工作台。':'請改用廚具工作台。')
  if(p.schemaVersion>MODUDRAFTCore.SCHEMA_VERSION)throw Error('請使用更新版工作台。')
  settings.load(ShareCodec.fork(p))
  // 客戶模式只限制操作介面。以貼上方式開啟時同樣沿用展示設定。
@@ -60,7 +60,7 @@ async function receive(text){
 }
 window.K3Share={
  mount(options){settings=options;$('Mode').hidden=!settings.legacy;$('Native').hidden=!navigator.share
-  $('Kind').textContent='K3-v66　／　'+(settings.kind==='cabinet'?'系統櫃':'廚具')
+  $('Kind').textContent=MODUDRAFTBrand.display+'　／　'+(settings.kind==='cabinet'?'系統櫃':'廚具')
  },
  open(){data=settings.snapshot();$('Mode').value='g2';$('QR').open=$('Load').open=false
   dlg.showModal();dlg.scrollTop=0;refresh()},

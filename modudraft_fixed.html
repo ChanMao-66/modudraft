@@ -1644,15 +1644,17 @@ body #threeView #kDock button{white-space:nowrap}
 #kPanel small{display:block;color:#465963;line-height:1.5}
 #kPanel[hidden]{display:none!important}
 #kDock{position:absolute;z-index:14;right:10px;top:10px;display:flex;gap:5px}
-#k4Tools{position:fixed;right:12px;bottom:12px;z-index:90;box-shadow:0 3px 12px #0c302433}
-@media(max-width:850px){#k4Tools{bottom:76px}#kDock{right:4px;top:6px}}
+@media(max-width:850px){#kDock{right:4px;top:6px}}
 </style>
-<button type="button" id="k4Tools" data-k4="home" title="設備圖鑑、動作實驗室與材質配色">設計資源</button>
 <div id="startOverlay" class="start-overlay">
-    <section class="start-card" aria-labelledby="startTitle">
-      <span class="start-mode-badge" data-brand="display">草圖魔方 ModuDraft</span>
-      <div id="k4Start"><button data-k4="atlas">設備圖鑑</button><button data-k4="lab">櫃門與設備動作實驗室</button><button data-k4="palette">材質配色</button></div><h1 id="startTitle">開始建立廚具配置</h1>
-      <p>請選擇適合你的開始方式。新手可照步驟完成，熟悉廚具配置的人可直接進入精準工作台。</p>
+    <section class="draft-start" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+      <div class="draft-mast"><img src="./icons/modudraft-192-refined.png" alt="" width="32" height="32"><span data-brand="display">草圖魔方 ModuDraft</span>
+        <button id="startGuideBtn" type="button" data-help-id="full-guide" data-startup-control disabled>使用說明</button>
+      </div>
+      <div class="draft-intro"><div><h1 id="startTitle">廚具配置</h1>
+        <p>第一次使用？用一面 3 公尺的牆，<br>從設定尺寸練到匯出圖面。</p>
+        <button id="startTemplateBtn" type="button" data-startup-control disabled>練習第一份配置　↗</button>
+        </div><img src="./assets/k4/kitchen.svg" alt="廚具配置示意"></div>
       <p id="startLoadStatus" role="status">正在載入廚具工作台…若目前在檔案預覽中，請下載後用 Chrome 或 Edge 開啟。</p>
       <div id="startLoadRecovery" class="start-load-recovery" role="alert" hidden>
         <strong>廚具工作台無法啟動</strong>
@@ -1663,37 +1665,24 @@ body #threeView #kDock button{white-space:nowrap}
         <style>#startLoadStatus { display: none; }</style>
         <p class="start-load-recovery">網頁預覽可能無法執行軟體。請先下載，再用允許 JavaScript 的 Chrome 或 Edge 開啟。</p>
       </noscript>
-      <div class="mode-list start-choice-grid">
-        <button class="mode-btn" id="startBeginnerBtn" type="button" data-help-id="beginner-workflow" data-startup-control disabled>
-          <b>新手快速建立</b>
-          <small>依序選型態、輸入尺寸、設定設備，系統會產生一套基礎廚具。</small>
-        </button>
-        <button class="mode-btn" id="startProBtn" type="button" data-help-id="pro-mode" data-startup-control disabled>
-          <b>專業空白工程</b>
-          <small>直接進入完整工作台，自行新增櫃體、設定精準尺寸與專業配置。</small>
-        </button>
-        <button class="mode-btn" id="startTemplateBtn" type="button" data-help-id="kitchen-template" data-startup-control disabled>
-          <b>練習第一份配置</b>
-          <small>在獨立練習案學習尺寸、櫃體與匯出。</small>
-        </button>
-        <button class="mode-btn" id="startImportBtn" type="button" data-help-id="import-project" data-startup-control disabled>
-          <b>匯入既有專案</b>
-          <small>匯入之前保存的 MODUDRAFT JSON 專案檔。</small>
-        </button>
+      <p id="startImportError" role="alert" hidden></p>
+      <div class="draft-paths">
+        <button id="startBeginnerBtn" data-help-id="beginner-workflow" data-startup-control disabled><strong>新手快速建立</strong><small>輸入尺寸，自動配置</small></button>
+        <button id="startProBtn" data-help-id="pro-mode" data-startup-control disabled><strong>專業空白工程</strong><small>手動繪製牆面與櫃體</small></button>
+        <button id="startImportBtn" data-help-id="import-project" data-startup-control disabled><strong>匯入既有專案</strong><small>開啟 JSON 備份</small></button>
       </div>
-      <section class="start-share-panel" aria-label="分享與載入專案">
+      <details class="draft-share"><summary>貼上分享連結或專案內容</summary>
         <div class="start-share-import">
-          <strong>收到分享專案？</strong>
-          <p>貼上別人分享的專案連結或 JSON 備份，即可載入那份配置並繼續修改。</p>
-          <textarea id="startSharedProjectInput" rows="3" placeholder="貼上 https://...#mdk=... 或 MODUDRAFT JSON"></textarea>
+          <textarea id="startSharedProjectInput" aria-label="分享連結或 JSON" rows="2" placeholder="貼上含 #mdk= 的連結或 JSON"></textarea>
           <div class="start-share-actions">
             <button id="startOpenSharedProjectBtn" type="button" data-startup-control disabled>載入分享專案</button>
             <button id="startShareSoftwareBtn" type="button" data-startup-control disabled>複製軟體網址</button>
           </div>
-          <span id="startShareStatus" class="start-share-status">分享專案是可編輯副本；目前不是即時雲端同步。</span>
+          <span id="startShareStatus" role="status" class="start-share-status">載入後可編輯副本，變更只會儲存在這部裝置。</span>
         </div>
-      </section>
-      <div class="start-choice-footer"><label><input id="dismissStartChoice" type="checkbox" data-startup-control disabled> 不再顯示開始方式</label><button id="startGuideBtn" type="button" data-help-id="full-guide" data-startup-control disabled>查看完整使用說明</button></div>
+      </details>
+      <div id="k4Start"><span>設計資源</span><button data-k4="atlas">設備圖鑑</button><button data-k4="lab">動作實驗室</button><button data-k4="palette">材質配色</button></div>
+      <label class="draft-pref"><input id="dismissStartChoice" type="checkbox" data-startup-control disabled> 下次直接用所選方式建立新案</label>
     </section>
   </div>
 
@@ -1744,6 +1733,7 @@ body #threeView #kDock button{white-space:nowrap}
     <a class="rail-brand" href="./index.html" aria-label="返回 MODUDRAFT 首頁"><img src="./icons/modudraft-192-refined.png" alt=""></a>
     <nav class="rail-nav">
       <a href="./index.html"><span class="rail-symbol">▦</span><b>首頁</b></a>
+      <button id="k4Tools" type="button" data-k4="atlas" title="設備圖鑑、動作實驗室與材質配色"><span class="rail-symbol">▧</span><b>資源</b></button>
       <button type="button" onclick="document.getElementById('addWallBtn').click()"><span class="rail-symbol">▱</span><b>牆面</b></button>
     </nav>
     <a class="rail-bottom" href="./index.html" aria-label="切換工作模式">«</a>
@@ -10509,9 +10499,8 @@ function kSlab(data){
           kitchenProductSuiteController?.open();
         },
         openImport: () => {
-          if (!state.walls.length) initialize("single", { autoGenerate: false, editorMode: "pro" });
+          // 取消選檔時不建立空工程。成功匯入後才顯示專案中心。
           kitchenProductSuiteController?.setTab("project");
-          kitchenProductSuiteController?.open();
           document.querySelector("#mdImportFile")?.click();
         },
         openExport: (viewName) => {
@@ -10638,7 +10627,14 @@ function kSlab(data){
           hasClosedDoors: () => kParts.length > 0 && kParts.every(({ops}) => ops.every((action) => action.t === 0 && action.goal === 0)),
           backup: (project) => window.MODUDRAFTCore.downloadJson(project),
           exportImage: () => captureViewImage("floor", true, 1920),
-          reopenWorkflow: () => kitchenWorkflowController.open(2)
+          reopenWorkflow: () => kitchenWorkflowController.open(2),
+          editStorage: () => {
+            const i = activeWall()?.cabinets.findIndex(c => ["drawer","general","storage"].includes(c.purpose) && c.type !== "upper") ?? -1;
+            if (i < 0) return false;
+            openEditModal(i);
+            el.editName.select();
+            return true;
+          }
         });
       }
       if(location.hash.includes('mdk=')&&(/[?&]view=client/.test(location.search)||location.hash.includes('&client=1')))setKitchenReadOnly(true)
@@ -10658,15 +10654,14 @@ function kSlab(data){
 #k4Hub::backdrop{background:#10252bb3}#k4Hub iframe{width:100%;height:100%;border:0;display:block}
 #k4Hub .k4close{position:absolute!important;right:0;bottom:0;font:13px system-ui;color:#395052;background:#fff;padding:3px 8px;border:1px solid #d5d9d6;min-height:22px;border-radius:6px 0 0}
 #k4Hub.ready .k4close{display:none}
-#k4Start{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
-#k4Start button,#k4Tools{background:#e8f2ef!important;border:1px solid #c5d7ce!important;border-radius:7px!important;font:600 14px system-ui!important;color:#21544e!important;padding:8px 12px!important;width:auto!important;white-space:nowrap;cursor:pointer}
-#k4Start button:hover,#k4Tools:hover{background:#d8e7dd!important}
-#k4Start button{flex:1 0 auto}
-@media(max-width:750px){#k4Hub{width:100vw;height:100dvh;border-radius:0}#k4Start button{padding:8px!important;font-size:13px!important}}
-#systemShare{white-space:nowrap;min-width:50px}.header-actions .home-command{display:none!important}.header-actions #k4Tools{padding:6px 8px!important;font-size:13px!important}
-@media(max-width:1380px){.header-actions{gap:4px!important}.header-actions #k4Tools{white-space:normal!important;min-width:44px;max-width:48px;line-height:1.2!important;padding:2px!important}}
+#k4Hub:not(.ready) iframe{visibility:hidden}
+#k4Hub.ready .hub-status{display:none}
+#k4Hub .hub-status{position:absolute;inset:20% 10%;text-align:center;color:#214e48}
+#k4Hub:not(.ready) .k4close{z-index:2;right:16px;top:16px;bottom:auto;padding:10px 16px}
+@media(max-width:750px){#k4Hub{width:100vw;height:100dvh;border-radius:0}}
 </style>
-<dialog id="k4Hub" aria-label="工作台與設計資源"><button class="k4close" type="button">關閉 ×</button></dialog>
+<link rel="stylesheet" href="./shared/studio.css">
+<dialog id="k4Hub" aria-label="工作台與設計資源"><button class="k4close" type="button">關閉 ×</button><div class="hub-status" role="status"></div></dialog>
 <script>
 ;(()=>{
  // 全螢幕只改變容器。鏡頭沿用 K3 的轉角方向，相機重新取景不寫入櫃體尺寸。
@@ -10692,18 +10687,32 @@ function kSlab(data){
 
  const box=document.getElementById('k4Hub')
  // 從編輯器查圖不跳離本頁，保留未儲存設定、視角與復原紀錄。
- function open(page){
+ let wait,embeddedHub
+ const status=box.querySelector('.hub-status')
+ function open(page='atlas'){
   if(box.open)return
   const f=document.createElement('iframe')
-  f.src='./index.html?tools'+'#'+page;f.title='設計資源'
+  const pack=document.getElementById('offline-hub')
+  if(pack&&!embeddedHub)embeddedHub=URL.createObjectURL(new Blob([JSON.parse(pack.textContent)],{type:'text/html;charset=utf-8'}))
+  f.src=(embeddedHub||'./index.html?tools')+'#'+(pack&&page==='home'?'atlas':page)
+  f.title='設計資源'
+  status.textContent='正在載入設計資源…'
+  wait=setTimeout(()=>{
+   status.textContent='設計資源無法載入。請完整解壓縮後再開啟，或檢查連線。'
+   const retry=document.createElement('button')
+   retry.textContent='重試'
+   retry.onclick=()=>{box.addEventListener('close',()=>open(page),{once:true});box.close()}
+   status.append(retry)
+  },5000)
   box.append(f);box.showModal()
  }
  box.querySelector('button').onclick=()=>box.close()
- box.onclose=()=>{box.querySelector('iframe')?.remove();box.classList.remove('ready')}
+ window.openDesignResources=open
+ box.onclose=()=>{clearTimeout(wait);box.querySelector('iframe')?.remove();box.classList.remove('ready')}
  box.addEventListener('keydown',e=>e.stopPropagation())
  addEventListener('message',e=>{
   if(!box.open||e.source!==box.querySelector('iframe')?.contentWindow)return
-  if(e.data?.type==='ready')box.classList.add('ready')
+  if(e.data?.type==='ready'){clearTimeout(wait);box.classList.add('ready')}
   if(e.data?.type==='return')box.close()
  })
  document.addEventListener('click',e=>{const b=e.target.closest('[data-k4]');if(b)open(b.dataset.k4)})

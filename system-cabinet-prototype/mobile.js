@@ -27,7 +27,7 @@
         <button type="button" data-system-mobile-action="wall" data-help-id="wall-tools"><b>▱</b><span>牆面</span></button>
         <button type="button" data-system-mobile-action="add" data-help-id="add-cabinet"><b>＋</b><span>新增</span></button>
         <button type="button" data-system-mobile-action="edit" data-help-id="edit-cabinet"><b>⌑</b><span>編輯</span></button>
-        <button type="button" data-system-mobile-action="view" data-help-id="view-switch"><b>◇</b><span>視圖</span></button>
+        <button type="button" data-system-mobile-action="project" data-help-id="project-center"><b>▤</b><span>專案</span></button>
         <button type="button" data-system-mobile-action="more" data-help-id="mobile-more-menu"><b>•••</b><span>更多</span></button>
       </nav>`;
     document.body.appendChild(shell);
@@ -48,7 +48,25 @@
       });
     }
 
+    const drawers = {wall:"system-mobile-wall-open", edit:"mobile-inspector-open", more:"system-mobile-more-open"};
+    const dimensions = document.querySelector(".global-fields");
+    const desktopActions = document.querySelector(".header-actions");
+    const sidebar = document.querySelector(".cabinet-sidebar");
+    function changeDrawer(action) {
+      const enabled = drawers[action] && !document.body.classList.contains(drawers[action]);
+      for (const [key, name] of Object.entries(drawers)) {
+        const active = !!enabled && key === action;
+        document.body.classList.toggle(name, active);
+        shell.querySelector('[data-system-mobile-action="'+key+'"]').setAttribute("aria-expanded", String(active));
+      }
+    }
+    document.querySelector(".bottom-dock").addEventListener("click", e => {
+      if (e.target.closest("button") && document.body.classList.contains("system-mobile-workbench")) changeDrawer();
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") changeDrawer(); });
+
     function setView(view) {
+      changeDrawer();
       document.querySelector(`.brand-rail [data-view="${view}"]`)?.click();
       syncViews();
       updateViewportAndCanvasLayout("view-change");
@@ -61,6 +79,12 @@
         const mobile = device.mode !== "tabletDesktop";
         document.body.classList.toggle("system-mobile-workbench", mobile);
         document.body.classList.toggle("system-low-power", mobile && lowPower);
+        // 共用原本的尺寸欄位，切換裝置時不重綁輸入事件。
+        if (mobile && dimensions.parentElement !== sidebar) sidebar.prepend(dimensions);
+        if (!mobile && dimensions.parentElement === sidebar) {
+          desktopActions.before(dimensions);
+          changeDrawer();
+        }
         if (mobile) document.body.dataset.deviceMode = device.mode;
         else if (!document.body.classList.contains("mobile-workbench")) delete document.body.dataset.deviceMode;
         const viewport = global.visualViewport;
@@ -89,11 +113,9 @@
     shell.querySelector(".system-mobile-tools").addEventListener("click", (event) => {
       const action = event.target.closest("[data-system-mobile-action]")?.dataset.systemMobileAction;
       if (!action) return;
-      if (action === "wall") document.body.classList.toggle("system-mobile-wall-open");
+      changeDrawer(action);
       if (action === "add") document.getElementById("addCabinetBtn")?.click();
-      if (action === "edit") document.body.classList.add("mobile-inspector-open");
-      if (action === "view") viewSwitcher.classList.toggle("expanded");
-      if (action === "more") document.body.classList.toggle("system-mobile-more-open");
+      if (action === "project") desktopActions.querySelector('[data-help-id="project-center"]')?.click();
     });
 
     shell.querySelector('[data-system-mobile-action="resources"]').onclick = () => global.openDesignResources();

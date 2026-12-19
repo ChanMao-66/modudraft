@@ -100,13 +100,23 @@ function generateDoorData(cabinet) {
     let y = 0;
     resolveCompartments(cabinet).forEach(cell => {
       const count = Math.max(1, Math.ceil(cabinet.width / cabinet.maxDoorWidth));
-      distributeInteger(cabinet.width, count).forEach((width, i) => result.push({ id: uid("door"), x: i * width, y, width, height: cell.height, compartmentId: cell.id }));
+      // 餘數分到前幾片時，各片起點要累加，不能用當片寬度乘序號。
+      let x = 0;
+      distributeInteger(cabinet.width, count).forEach(width => {
+        result.push({ id: uid("door"), x, y, width, height: cell.height, compartmentId: cell.id });
+        x += width;
+      });
       y += cell.height;
     });
   } else {
     const count = Math.max(1, Math.ceil(cabinet.width / cabinet.maxDoorWidth));
     let x = 0; distributeInteger(cabinet.width, count).forEach(width => { result.push({ id: uid("door"), x, y: 0, width, height: cabinet.bodyHeight }); x += width; });
   }
+  // 重繪或讀回相同的門片時保留識別碼，避免切換視圖讓 JSON 改變。
+  result.forEach((door, index) => {
+    const previous = cabinet.doors?.[index];
+    if (previous?.id && ["x", "y", "width", "height", "lane", "compartmentId"].every(key => door[key] === previous[key])) door.id = previous.id;
+  });
   cabinet.doors = result;
   return result;
 }
@@ -192,6 +202,13 @@ function syncFillerFromForm() {
 }
 function updateDerivedLabels() {
   const cabinet = selectedCabinet(); if (!cabinet) return;
+  el.shelfStatus.textContent = cabinet.compartments.length + " 格";
+  el.doorStatus.textContent = cabinet.doors.length + " 片";
+  el.doorPreviewList.replaceChildren(...cabinet.doors.map((door, i) => {
+    const row = document.createElement("div");
+    row.textContent = "門片 " + (i + 1) + "　" + formatMm(door.width) + " × " + formatMm(door.height) + " mm";
+    return row;
+  }));
   el.totalHeightHint.textContent = `總高 ${formatMm(cabinetTotalHeight(cabinet))} mm`; el.configurableHeight.textContent = `${formatMm(configurableHeight(cabinet))} mm`;
   el.baySummary.textContent = autoBayWidths(cabinet).map(formatMm).join(" + ") + " mm";
   const count = Math.max(1, Math.ceil(configurableHeight(cabinet) / cabinet.maxShelfSpacing)); el.autoShelfResult.textContent = `${count} 格 · 約 ${formatMm(configurableHeight(cabinet) / count)} mm`;
@@ -260,7 +277,7 @@ function addWall() { const wall = createWall(state.walls.length); state.walls.pu
 function deleteWall() { if (state.walls.length === 1) return showToast("至少保留一面牆"); const index = state.walls.findIndex(w => w.id === state.activeWallId); state.walls.splice(index, 1); state.activeWallId = state.walls[Math.max(0, index - 1)].id; selectItem(activeWall().items[0]?.id); }
 function addCabinet(kind = "wardrobe") { const wall = activeWall(), cabinet = createCabinet(wall.items.filter(i => i.type === "cabinet").length, kind); wall.items.push(cabinet); state.flowStep = 1; selectItem(cabinet.id); }
 function addFiller() { const wall = activeWall(), filler = createFiller(wall, wall.items.filter(i => i.type === "filler").length); const selectedIndex = wall.items.findIndex(i => i.id === state.selection.itemId); wall.items.splice(selectedIndex < 0 ? wall.items.length : selectedIndex + 1, 0, filler); selectItem(filler.id, "filler"); }
-function duplicateItem() { const item = selectedItem(); if (!item) return; const copy = structuredClone(item); copy.id = uid(item.type); copy.name += " 複本"; if (copy.type === "cabinet") { copy.compartments.forEach(c => c.id = uid("cell")); generateDoorData(copy); } const index = activeWall().items.indexOf(item); activeWall().items.splice(index + 1, 0, copy); selectItem(copy.id, copy.type); }
+function duplicateItem() { const item = selectedItem(); if (!item) return; const copy = structuredClone(item); copy.id = uid(item.type); copy.name += " 複本"; if (copy.type === "cabinet") { copy.compartments.forEach(c => c.id = uid("cell")); copy.doors = []; generateDoorData(copy); } const index = activeWall().items.indexOf(item); activeWall().items.splice(index + 1, 0, copy); selectItem(copy.id, copy.type); }
 function deleteItem() { const wall = activeWall(), index = wall.items.findIndex(i => i.id === state.selection.itemId); if (index < 0) return; wall.items.splice(index, 1); selectItem(wall.items[Math.min(index, wall.items.length - 1)]?.id, "wall"); }
 function moveItem(delta) { const wall = activeWall(), index = wall.items.findIndex(i => i.id === state.selection.itemId), next = index + delta; if (index < 0 || next < 0 || next >= wall.items.length) return; [wall.items[index], wall.items[next]] = [wall.items[next], wall.items[index]]; renderAll(); }
 function regenerateWall() {
@@ -580,7 +597,27 @@ function mat(color,rough=.72,metal=.01){return new THREE.MeshStandardMaterial({c
 function shadeColor(color,amount=.86){const c=new THREE.Color(color);c.multiplyScalar(amount);return c;}
 function projectColor(role,fallback){if(state.renderMode==="white"){const white={door:0xe4e1db,body:0xc8c4bc,countertop:0xd8d5cf,handle:0x666a69,wall:0x817b73,floor:0x685c50};return white[role]??fallback;}const id=state.materialPalette?.[role],hex=window.MODUDRAFTCore?.materialById(id)?.color;return hex?Number.parseInt(hex.slice(1),16):fallback;}
 function box(group,w,h,d,x,y,z,material,userData={}){const geometry=new THREE.BoxGeometry(Math.max(.5,w),Math.max(.5,h),Math.max(.5,d)),mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.userData=userData;mesh.castShadow=true;mesh.receiveShadow=true;if(userData.type!=="room"){const lineColor=state.renderMode==="white"?0x252a29:0x342e29,lines=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,24),new THREE.LineBasicMaterial({color:lineColor,transparent:true,opacity:.72,depthWrite:false,toneMapped:false}));lines.renderOrder=8;lines.raycast=()=>{};mesh.add(lines);}group.add(mesh);return mesh;}
-function render3D(){if(!window.THREE)return;dispose3D();const rect=el.threeStage.getBoundingClientRect(),mobileLowPower=document.body.classList.contains("system-low-power"),renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});const core=window.MODUDRAFTMobileCore;
+function render3D(){
+  dispose3D();
+  el.threeStage.querySelector("[data-three-error]")?.remove();
+  const rect=el.threeStage.getBoundingClientRect(),mobileLowPower=document.body.classList.contains("system-low-power");
+  let renderer;
+  try {
+    renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  } catch (error) {
+    const notice=document.createElement("div");
+    notice.dataset.threeError="";
+    notice.setAttribute("role","alert");
+    notice.style.cssText="position:absolute;inset:24% 12% auto;padding:18px;background:#fffdf7;color:#274039;border-radius:10px;z-index:5";
+    notice.textContent=window.THREE?"無法啟動 3D，請檢查瀏覽器的硬體加速設定。":"缺少 3D 引擎，請完整解壓縮後再開啟。";
+    const back=document.createElement("button");
+    back.textContent="返回立面圖";
+    back.onclick=()=>switchView("elevation");
+    notice.append(document.createElement("br"),back);
+    el.threeStage.append(notice);
+    return;
+  }
+  const core=window.MODUDRAFTMobileCore;
   let w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
   function resizePreview(moving=false){
     const ratio=core?.previewRatio?.(w,h,moving)??Math.min(2,devicePixelRatio||1);

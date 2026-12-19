@@ -13,7 +13,7 @@ select{padding:9px 4px;color:#234748;background:white;border:1px solid #c4d3cb;b
 <div class="workspace"><div id="stage"><small>拖曳旋轉　·　點選活動零件或用按鈕操作</small>
 <div id="fail">若 3D 未顯示，請用支援 WebGL 的 Chrome 或 Edge 開啟。也可回設備圖鑑查看靜態圖。</div>
 <div class="bar"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="放大">＋</button><button id="home">重設視角</button></div></div>
-<aside><div class="over">PARTS　/　活動部件</div><h2 id="which"></h2><div id="keys"></div><div id="test"><div class="bar"><select id="grip" aria-label="把手形式"><option value="G">G 型把手</option><option value="C">桶身嵌 C</option><option value="B">斜把手</option></select><select id="detail" aria-label="五金近看"><option value="none" disabled selected>五金近看</option><option value="hinge">鉸鏈</option><option value="rail">抽屜與把手</option><option value="basket">側拉籃</option><option value="foot">調整腳</option><option value="home">整座下櫃</option></select></div><label><input id="feet" type="checkbox">隱藏踢腳板，查看調整腳</label></div><div id="status" role="status"></div><button id="close">全部收合</button><div class="bar"><label><input type="checkbox" id="slow">慢動作</label><label><input type="checkbox" id="skip">略過動畫</label></div></aside></div>
+<aside><div class="over">活動部件</div><h2 id="which"></h2><div id="keys"></div><div id="test"><div class="bar"><select id="grip" aria-label="把手形式"><option value="G">G 型把手</option><option value="C">桶身嵌 C</option><option value="B">斜把手</option></select><select id="detail" aria-label="五金近看"><option value="none" disabled selected>五金近看</option><option value="hinge">鉸鏈</option><option value="rail">抽屜與把手</option><option value="basket">側拉籃</option><option value="foot">調整腳</option><option value="home">整座下櫃</option></select></div><label><input id="feet" type="checkbox">隱藏踢腳板，查看調整腳</label></div><div id="status" role="status"></div><button id="close">全部收合</button><div class="bar"><label><input type="checkbox" id="slow">慢動作</label><label><input type="checkbox" id="skip">略過動畫</label></div></aside></div>
 </main><script src="./tools/vendor/three-r128.min.js?v=k4-20261218"></script><script>// 模型使用櫃體局部座標，Y 朝上，Z 指向操作者。龍頭頭部與把手左右相反，避免出水落在盆外。
 // 不用整組負縮放，以免匯出時法線反向。分解量只在展示圖生效，試用版一律為 0。
 function modelTap(T,side,expanded=0,studio=false) {
@@ -474,7 +474,7 @@ select(0);for(let id of ['left','pull'])m.actions[id].t=m.actions[id].goal=1
 note('先看側拉籃，再選「五金近看」。各項行程只供看動作。')
 new ResizeObserver(fit).observe(stage);$('fail').hidden=true
 </script><script>
-const initialIndex=Number(new URLSearchParams(location.search).get('item'))
+const initialIndex=Number(document.documentElement.dataset.scene ?? new URLSearchParams(location.search).get('item'))
 if(initialIndex>0&&initialIndex<6)document.querySelectorAll('#tabs button')[initialIndex]?.click()
 new ResizeObserver(()=>parent.postMessage({type:'height',h:document.querySelector('main').offsetHeight+2},'*')).observe(document.querySelector('main'))
 addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({type:'escape'},'*')})

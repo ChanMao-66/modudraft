@@ -1,9 +1,9 @@
 'use strict'
-const el=id=>document.getElementById(id), embedded=window!==parent&&new URLSearchParams(location.search).has('tools')
+const el=id=>document.getElementById(id), embedded=window!==parent&&(window.offlinePack||new URLSearchParams(location.search).has('tools'))
 const notify=type=>{if(embedded)parent.postMessage({type},'*')}
 // 離線檔案沒有共同網域。只傳固定的導覽事件，絕不跨視窗傳遞專案內容。
 if(embedded){
- el('back').hidden=false;notify('ready');el('back').onclick=()=>notify('return')
+ el('back').hidden=false;el('back').onclick=()=>notify('return')
  document.querySelectorAll('.app,a[href="projects.html"]').forEach(a=>{a.target='_blank';a.rel='noopener';if(a.classList.contains('app'))a.querySelector('b').textContent='另開工作台　↗'})
 }
 for(let b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close()
@@ -12,8 +12,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySele
 // 龍頭與水槽共用一個動作場景。回到圖鑑時保留使用者剛選的視角。
 let item=0,view=0,hand=1,angle=0,scene=0
 const pairs=[4,4,5,1,2,3]
+const photoUrl=key=>window.offlinePack?.images[key]||'assets/k4/'+key+'.jpg'
 for(let [id,a] of items.entries()){
- const button=document.createElement('button');button.innerHTML='<img alt="" src="assets/k4/'+id+'0.jpg">'+a[0]
+ const button=document.createElement('button');button.innerHTML='<img alt="" src="'+photoUrl(id+"0")+'">'+a[0]
  el('equipment').append(button)
 }
 function choose(id,n,change){
@@ -23,11 +24,11 @@ function show(){
  choose('equipment',item,n=>item=n);choose('views',view,n=>view=n)
  choose('hand',hand,n=>hand=n);choose('angle',angle,n=>angle=n)
  const name=items[item][1],label=el('views').children[view].textContent
- el('photo').src=el('save').href='assets/k4/'+item+view+'.jpg';el('photo').alt=name+'・'+label;el('save').download=MODUDRAFTBrand.filePrefix+'-'+name+'-'+label+'.jpg'
+ el('photo').src=el('save').href=photoUrl(String(item)+view);el('photo').alt=name+'・'+label;el('save').download=MODUDRAFTBrand.filePrefix+'-'+name+'-'+label+'.jpg'
  el('code').textContent='0'+(item+1)+'　/　06'
  ;['name','desc','part','metal','check'].forEach((k,i)=>el(k).textContent=items[item][i+1])
  el('hands').hidden=item>1
- el('pair').src='assets/k4/'+(64+hand+2*angle)+'.jpg';el('pair').alt='龍頭靠'+(hand?'右':'左')+(angle?'俯視':'斜視')
+ el('pair').src=photoUrl(64+hand+2*angle);el('pair').alt='龍頭靠'+(hand?'右':'左')+(angle?'俯視':'斜視')
  el('info').textContent='距櫃左端 '+(hand?624:176)+' mm　·　出水朝'+(hand?'左':'右')+'前方'
 }
 el('hands').onclick=()=>el('compare').showModal()
@@ -53,13 +54,27 @@ function render(){
   }else for(let key of ['upperDoor','upperDoor','upperDoor','wall','countertop','lowerDoor','lowerDoor','lowerDoor','floor']){
    const x=document.createElement('i'),m=mats.get(r[key]);if(key.endsWith('Door'))x.className='d';x.style.background=m.baseColor;x.title=m.name;f.append(x)}
   const b=document.createElement('b'),s=document.createElement('small');b.textContent=r.name;s.textContent=single?r.code+' · '+r.group:'龍頭 · '+mats.get(r.faucet).name
+  a.tabIndex=0;a.setAttribute('role','button');a.setAttribute('aria-haspopup','dialog')
+  a.onclick=()=>{
+   el('sampleName').textContent=r.name
+   const content=el('sampleContent');content.replaceChildren()
+   if(single){
+    const picture=new Image();picture.src=window.k4Samples[r.code];picture.alt=r.name
+    content.append(picture,s.cloneNode(true))
+   }else for(const [key,label] of Object.entries({upperDoor:'吊櫃',wall:'牆面',countertop:'檯面',lowerDoor:'下櫃',floor:'地板',faucet:'龍頭'})){
+    const m=mats.get(r[key]),line=document.createElement('div'),chip=document.createElement('i')
+    chip.style.background=m.baseColor;line.append(chip,label+'　'+m.name+' · '+m.code);content.append(line)
+   }
+   el('sample').showModal()
+  }
+  a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.click()}}
   a.append(f,b,s);grid.append(a)
  }
 }
 // 圖鑑不依賴色票，只有切到材質才下載貼圖。下載時仍可回到配色。
 let pending
 mode.onchange=async()=>{
- if(!mode.selectedIndex){reset();return}
+ if(!mode.selectedIndex||window.offlinePack){reset();return}
  el('note').textContent='正在載入材質…'
  try{
   pending??=Promise.all(["./shared/k4/swatch0.js?v=k4-20261218", "./shared/k4/swatch1.js?v=k4-20261218", "./shared/k4/swatch2.js?v=k4-20261218", "./shared/k4/swatch3.js?v=k4-20261218", "./shared/k4/swatch4.js?v=k4-20261218"].map(src=>new Promise((ok,fail)=>{
@@ -73,7 +88,10 @@ mode.onchange=async()=>{
 };filter.onchange=render
 // 只掛載正在查看的展示頁，離開就卸載 WebGL。模型狀態與設計案完全隔離。
 function frame(id,src,title){
- const f=document.createElement('iframe');f.title=title;f.src=src;el(id).append(f)
+ const f=document.createElement('iframe');f.title=title
+ if(window.offlinePack)f.srcdoc=window.offlinePack.motion.replace('data-scene="0"','data-scene="'+scene+'"')
+ else f.src=src
+ el(id).append(f)
 }
 addEventListener('message',e=>{
  const f=el('player').firstElementChild
@@ -88,6 +106,7 @@ function route(){
  // 保留既有廚具 g1 分享網址，只將已知格式送往固定的公開入口。
  if(/^mdk=g1\.[\w-]+(?:&client=1)?$/.test(k)){location.replace('modudraft_fixed.html#'+k);return}
  if(!['home','atlas','lab','palette'].includes(k))k='home'
+ if(window.offlinePack&&k==='home')k='atlas'
  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==k
  for(const a of document.querySelectorAll('nav a'))if(a.hash==='#'+k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  el('player').replaceChildren()
@@ -98,4 +117,10 @@ function route(){
 }
 addEventListener('hashchange',route)
 route()
+if(window.offlinePack){
+ el('nav').querySelector('a[href="#home"]').remove()
+ document.querySelectorAll('a[href="projects.html"]').forEach(a=>a.remove())
+ document.querySelector('.brand').href='#atlas'
+}
+notify('ready')
 if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./service-worker.js").catch(()=>{})

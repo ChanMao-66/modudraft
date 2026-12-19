@@ -1883,3 +1883,14 @@ body.system-mobile-workbench .system-dimension-mobile:not([hidden]) {
   display: block;
   min-height: 36px;
 }
+
+/* 桌面統一使用圖面下方的視圖列。保留手機程式依賴的切換按鈕與事件。 */
+@media(min-width:1101px){
+ body:not(.mobile-workbench) .brand-rail .rail-nav [data-view],
+ body:not(.mobile-workbench) .bottom-dock :is(#dockAddCabinet,#dockNormalRender,#dockAdvancedAi,#dockEstimate){display:none!important}
+}
+.door-preview-list>div{padding:7px 2px;border-bottom:1px solid #a0aaa536;font-size:13px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes show-property{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+ .property-view.active{animation:show-property .2s ease-out}
+}

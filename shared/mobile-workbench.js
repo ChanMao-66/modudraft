@@ -549,6 +549,8 @@
 
 // 兩個公開工作台共用導覽。設計資源只讀取公開首頁，不接收目前專案。
 (function resourceLinks(){
+  // 廚具工作台已有固定入口，僅在系統櫃建立資源視窗。
+  if (document.getElementById("k4Tools")) return;
   const nav = document.querySelector(".brand-rail .rail-nav");
   const home = nav?.querySelector("a[href]");
   if (!home) return;
@@ -594,18 +596,4 @@
   tab.innerHTML='<span class="rail-symbol">▧</span><b>資源</b>';
   tab.onclick=()=>view();
   home.after(tab);
-  const start=document.getElementById("startTitle");
-  if(!start)return;
-  const links=document.createElement("div");
-  links.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 13px";
-  for(const [name,label] of [["atlas","設備圖鑑"],["lab","櫃門與設備動作實驗室"],["palette","材質配色"]]){
-    const button=document.createElement("button");
-    button.type="button";
-    button.style.cssText="flex:auto;color:#18554e;background:#e9f3ef;border:1px solid #b6d1c9;border-radius:7px;padding:9px 12px;font:600 14px system-ui";
-    button.textContent=label;
-    button.onclick=()=>view(name);
-    links.append(button);
-  }
-  start.before(links);
 })();
-

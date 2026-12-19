@@ -1,4 +1,4 @@
-const CACHE_NAME = "modudraft-pwa-v66-review-1";
+const CACHE_NAME = "modudraft-pwa-v66-studio-1";
 const CACHE_OPTIONS = { cacheName: CACHE_NAME };
 // 首頁、圖鑑、動作展示及離線版材質必須來自同一版本。
 const APP_ASSETS = [
@@ -64,6 +64,7 @@ const APP_ASSETS = [
   "./system-cabinet-prototype/app.js",
   "./system-cabinet-prototype/mobile.js",
   "./tools/vendor/three-r128.min.js",
+  "./tools/vendor/lucide-0.468.0.min.js",
   "./shared/modudraft-core.js",
   "./shared/drafting-dimensions.js",
   "./shared/product-suite.js",
@@ -82,6 +83,7 @@ const APP_ASSETS = [
   "./shared/estimate.css",
   "./shared/kitchen-workflow.js",
   "./shared/kitchen-workflow.css",
+  "./shared/studio.css",
   "./shared/modudraft-ui-v2.css",
   "./assets/kitchen-workbench.png",
   "./assets/system-workbench.png",

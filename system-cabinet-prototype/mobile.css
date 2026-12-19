@@ -141,6 +141,12 @@
     border-radius: 16px;
     transform: none;
   }
+  body.system-mobile-workbench .cabinet-sidebar .global-fields { display:flex;gap:10px;padding:10px;min-width:0; }
+  body.system-mobile-workbench .cabinet-sidebar .global-fields label { width:48%;min-width:0; }
+  body.system-mobile-workbench .cabinet-sidebar .global-fields input { width:100%;min-width:0; }
+  body.system-mobile-workbench.system-mobile-more-open .bottom-dock { height: auto!important;max-height:56dvh!important;grid-auto-rows:60px; }
+  body.system-mobile-workbench.system-mobile-more-open .bottom-dock :is([data-view],#dockAddCabinet) {display:none!important}
+  body.system-mobile-workbench .system-mobile-tools [aria-expanded=true]{background:#186258;color:white}
   body.system-mobile-workbench.system-mobile-more-open .bottom-dock .dock-command { display: grid; }
   body.system-mobile-workbench.system-mobile-more-open .bottom-dock button { min-width: 0; min-height: 56px; }
 }

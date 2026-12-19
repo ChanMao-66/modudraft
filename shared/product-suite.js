@@ -164,12 +164,26 @@
         try {
           const imported = await core.importJson(fileInput.files[0], adapter.type);
           if (imported.type !== adapter.type) throw new Error(`這是${imported.type === "kitchen" ? "廚具" : "系統櫃"}專案，請從正確工作台匯入`);
+          // 由檔案還原同一案號時保留本機版本，避免舊備份蓋過最新編輯。
+          const collision = core.loadProject(imported.id);
+          if (collision) {
+            imported.id = core.uid("project");
+            imported.name += "（匯入副本）";
+          }
           if (adapter.importProject) await adapter.importProject(imported);
           currentProject = imported;
-          core.saveProject(imported);
-          showToast("專案已匯入並套用");
+          if (!backdrop.classList.contains("open")) await open();
+          const saved = core.saveProject(snapshot());
+          showToast(!saved ? "儲存空間不足，請下載備份。" : collision ? "已匯入副本，保留原工程。" : "專案已匯入並套用");
           renderProject();
-        } catch (error) { showToast(error.message || "匯入失敗"); }
+        } catch (error) {
+          const warning = document.getElementById("startImportError");
+          const message = (error.message || "匯入失敗") + "，請重新選擇完整的 JSON 備份。";
+          if (warning && !backdrop.classList.contains("open")) {
+            warning.textContent = message;
+            warning.hidden = false;
+          } else showToast(message);
+        }
         fileInput.value = "";
       };
       projectView.querySelector('[data-md-action="share"]').onclick = async () => {

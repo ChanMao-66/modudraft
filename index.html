@@ -3,8 +3,8 @@
 
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/modudraft-192-refined.png"><link rel="stylesheet" href="./shared/k4/hub.css?v=k4-20261218">
 <header><div class="wrap row"><a href="#home" class="brand"><img src="icons/modudraft-192-refined.png" alt="" width="38" height="38" style="margin-right:10px;border-radius:6px"><span data-brand="english">ModuDraft</span><small data-brand="chinese">草圖魔方</small></a>
-<nav id="nav"><a href="#home">工作台</a><a href="#atlas">設備圖鑑</a><a href="#lab">動作實驗室</a><a href="#palette">材質配色</a><a href="projects.html">專案中心</a></nav>
-<a class="manage" href="projects.html">最近專案 ↗</a><button hidden id="back">返回設計　×</button></div></header>
+<nav id="nav"><a href="#home">工作台</a><a href="#atlas">設備圖鑑</a><a href="#lab">動作實驗室</a><a href="#palette">材質配色</a></nav>
+<a class="manage" href="projects.html">專案中心 ↗</a><button hidden id="back">返回設計　×</button></div></header>
 <main class="wrap">
 <section id="home"><div class="row heading"><h1>開啟工作台</h1><a class="manage" href="modudraft_fixed.html?practice=1" target="_blank" rel="noopener">練習第一份配置 →</a></div>
 <div class="apps">
@@ -16,9 +16,8 @@
 <a href="#atlas"><div class="cover"><img src="assets/k4/65.jpg" alt=""></div><div><b>設備圖鑑</b><p>6 款設備・24 張視圖</p></div></a>
 <a href="#lab"><div class="cover"><img src="assets/k4/move.jpg" alt=""></div><div><b>櫃門與設備動作實驗室</b><p>6 組場景・開合與五金特寫</p></div></a>
 <a href="#palette"><div class="cover samples"><i></i><i></i><i></i><i></i><i></i></div><div><b>材質與配色</b><p>130 款材質・100 套配色</p></div></a>
-<a href="projects.html"><div class="cover plans"><svg viewBox="0 0 220 110" fill="none" stroke="#3a6059"><path d="M32 17h155v80H32zM32 44h155M32 70h155M32 74h155M32 93h155M67 17v27m0 30v19m46-76v27m0 30v19m35-76v27m0 30v19M67 80h46m-46 6h46M32 17l35 13-35 14m116-27 39 13-39 14M88 68v-9q0-8 7-4v3M76 68h25" /><path stroke-width=".7" d="M24 14v85m5-82h-9m9 80h-9M30 9h160M32 6v9m155-9v9M32 100v6m155 0v-6m-120 0v6m46 0v-6m35 0v6m-118-3h160"/></svg></div><div><b>專案中心</b><p>最近專案・匯入 JSON</p></div></a>
 </div>
-<footer class="row"><small>專案儲存在目前的瀏覽器。更換裝置前，請先匯出 JSON 備份。</small><a href="projects.html">管理專案 →</a></footer><details class="product-about"><summary>關於與版本</summary><p><strong data-brand="display">草圖魔方 ModuDraft</strong> · <span data-brand="version">v66-review</span></p></details></section>
+<footer class="row"><small>專案儲存在目前的瀏覽器。更換裝置前，請先匯出 JSON 備份。</small></footer><details class="product-about"><summary>關於與版本</summary><p><strong data-brand="display">草圖魔方 ModuDraft</strong> · <span data-brand="version">v66-studio</span></p></details></section>
 <section hidden id="atlas"><div class="row heading"><h1>設備圖鑑</h1><button id="try" class="primary">試試這款設備　→</button></div>
 <div id="equipment"></div>
 <div class="product"><div class="viewer"><div id="views"><button>透視</button><button>正面</button><button>側面</button><button>零件分解</button></div><img id="photo" alt=""><a id="save" download>↓ 下載這張圖</a></div>
@@ -27,6 +26,7 @@
 <section hidden id="lab"><div class="row heading"><h1>櫃門與設備動作實驗室</h1><button id="toAtlas">返回設備圖鑑</button></div><div id="player"></div><small>操作只用於展示，開啟角度與行程請依實際五金型號確認。</small></section>
 <section hidden id="palette"><div class="row heading"><h1>材質與配色</h1><div class="row"><select id="mode" aria-label="瀏覽項目"><option>100 套配色</option><option>130 款材質</option></select><select id="filter" aria-label="篩選"></select></div></div><p id="note"></p><div id="grid"></div></section>
 </main>
+<dialog id="sample"><div class="row"><h2 id="sampleName"></h2><button data-x>關閉 ×</button></div><div id="sampleContent"></div><p>畫面色彩供搭配參考，訂料前請核對實體色板。</p></dialog>
 <dialog id="compare"><div class="row"><h2>龍頭安裝位置</h2><button data-x>關閉 ×</button></div><p>面向 800 mm 水槽櫃，從左端量至底座中心。</p><div class="row"><div id="hand"><button>靠左</button><button>靠右</button></div><div id="angle"><button>斜視</button><button>俯視</button></div></div><img id="pair" alt=""><output id="info" aria-live="polite"></output><p>要套用至設計，請回廚具工作台編輯水槽櫃。</p></dialog>
 
 <script src="./shared/k4/resources.js?v=k4-20261218"></script><script src="./shared/k4/hub.js?v=k4-20261218"></script></html>

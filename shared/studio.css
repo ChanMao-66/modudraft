@@ -1,0 +1,445 @@
+.md-kw-progress button:disabled {
+  cursor: default;
+  opacity: 0.64;
+}
+#startImportError {
+  color: #933d21;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .md-help-backdrop.open .md-help-dialog,
+  .md-suite-backdrop.open .md-suite-panel {
+    animation: draw-in 0.19s ease-out;
+  }
+}
+/* 起始頁與教學共用工作台的紙色與標記色。 */
+#startOverlay {
+  padding: 12px;
+  overflow: auto;
+  align-items: safe center;
+}
+.draft-start,
+#practiceLesson {
+  --ink: #203c3a;
+  --pine: #186258;
+  --rule: #d1dcd4;
+  color: var(--ink);
+  font:
+    15px/1.5 system-ui,
+    "Microsoft JhengHei",
+    sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+.draft-start {
+  width: min(738px, 100%);
+  margin: auto;
+  padding: 22px 30px;
+  background: #fffefa;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px #142d3338;
+}
+#startOverlay .draft-start button,
+#practiceLesson button {
+  font: 600 14px/1.4 system-ui;
+  color: var(--pine);
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 36px;
+  cursor: pointer;
+  width: auto;
+  min-width: 0;
+}
+.draft-mast,
+#k4Start,
+.draft-pref,
+#practiceLesson header,
+#practiceLesson [data-actions] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.draft-mast {
+  font-weight: 700;
+}
+.draft-mast img {
+  border-radius: 7px;
+}
+#startOverlay #startGuideBtn {
+  margin-left: auto;
+  border-color: var(--rule);
+}
+.draft-intro {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 14px;
+  padding: 22px 28px;
+  border-radius: 12px;
+  background-color: #edf3ec;
+  background-image:
+    linear-gradient(#58847a0c 1px, transparent 1px),
+    linear-gradient(90deg, #58847a0c 1px, transparent 1px);
+  background-size: 20px 20px;
+  overflow: hidden;
+}
+.draft-intro h1 {
+  font-size: clamp(28px, 3.3vw, 36px);
+  letter-spacing: 0.04em;
+  margin: 0;
+  line-height: 1.2;
+  color: #153d38;
+}
+.draft-intro p {
+  margin: 10px 0 16px;
+  color: #435c54;
+  font-size: 15px;
+}
+.draft-intro img {
+  position: absolute;
+  right: 3%;
+  width: 48%;
+  height: 94%;
+  z-index: -1;
+}
+#startOverlay #startTemplateBtn,
+#startOverlay #startOpenSharedProjectBtn,
+#practiceLesson [data-action="primary"] {
+  background: var(--pine);
+  color: white;
+  padding: 11px 18px;
+}
+.draft-paths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#startOverlay .draft-paths button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 16px 14px;
+  border-color: var(--rule);
+  background: white;
+}
+.draft-paths strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+.draft-paths strong:after {
+  content: "→";
+  float: right;
+  color: #46796e;
+}
+.draft-paths small,
+.draft-pref {
+  color: #526665;
+  font-size: 13px;
+  font-weight: 400;
+}
+.draft-share {
+  padding: 14px 0;
+}
+.draft-share summary {
+  cursor: pointer;
+  color: var(--pine);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px;
+}
+.draft-share[open] summary {
+  margin-bottom: 10px;
+}
+#k4Start {
+  border-block: 1px solid var(--rule);
+  padding: 9px 0;
+  gap: 4px;
+  font-size: 14px;
+}
+#k4Start span {
+  margin-right: auto;
+  font-weight: 600;
+}
+.draft-pref {
+  margin-top: 16px;
+  gap: 6px;
+}
+.draft-pref input {
+  accent-color: var(--pine);
+  width: 16px;
+  height: 16px;
+}
+#startOverlay .draft-start button:hover,
+#practiceLesson button:hover {
+  background: #e6f1e9;
+  border-color: #65978a;
+}
+#startOverlay #startTemplateBtn:hover,
+#startOverlay #startOpenSharedProjectBtn:hover,
+#practiceLesson [data-action="primary"]:hover {
+  background: #10463f;
+}
+#practiceLesson {
+  position: fixed;
+  z-index: 100000;
+  inset: 9px 0 auto;
+  margin: 0 auto;
+  width: min(850px, calc(100vw - 20px));
+  max-height: 45dvh;
+  overflow: auto;
+  background: #fffcf4;
+  border: 1px solid #acc0b7;
+  box-shadow: 0 8px 26px #10262538;
+  border-radius: 12px;
+  padding: 9px 16px 13px;
+  line-height: 1.4;
+}
+#practiceLesson:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: var(--progress);
+  background: #268779;
+  transition: width 0.32s ease;
+}
+#practiceLesson header {
+  padding: 0;
+  background: none;
+  border: none;
+  min-height: 0;
+  height: auto;
+  position: static;
+  color: var(--pine);
+  font: 600 14px/1.35 system-ui;
+}
+#practiceLesson [data-progress] {
+  margin-left: auto;
+}
+#practiceLesson p {
+  margin: 3px 0 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+#practiceLesson [data-status] {
+  color: #78532c;
+  font-size: 13px;
+}
+#practiceLesson [data-status]:empty,
+#practiceLesson [hidden] {
+  display: none !important;
+}
+#practiceLesson button,
+#practiceLesson [data-action="primary"] {
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 13px;
+  border-color: var(--rule);
+}
+#practiceLesson [data-action="collapse"] {
+  font-size: 18px;
+  padding: 0;
+  width: 32px;
+}
+#practiceLesson [data-actions] {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#practiceLesson a {
+  color: var(--pine);
+  text-decoration: underline;
+}
+#practiceLesson [data-action="exit"] {
+  margin-left: auto;
+}
+#practiceLesson[data-place="work"] {
+  inset: 84px auto auto 106px;
+  width: min(380px, calc(100vw - 28px));
+}
+html:has(#practiceLesson) .md-kw-overlay.open,
+html:has(#practiceLesson) #editModal.open {
+  top: 0;
+  padding-top: var(--lesson-space, 148px);
+}
+html:has(#practiceLesson) .md-kw-panel,
+html:has(#practiceLesson) #editModal.open .modal-content {
+  max-height: calc(100dvh - var(--lesson-space, 148px) - 24px);
+}
+html:has(#practiceLesson)
+  .md-kw-overlay:not(.md-kw-library-overlay)
+  .md-kw-panel {
+  grid-template-rows: auto 1fr auto;
+}
+html:has(#practiceLesson) .md-kw-progress,
+html:has(#practiceLesson) .md-kw-step-head span {
+  display: none;
+}
+html:has(#practiceLesson) .md-kw-head {
+  padding-block: 6px;
+}
+@media (max-width: 850px) {
+  #practiceLesson[data-place="work"] {
+    inset: 54px 0 auto;
+    width: calc(100vw - 20px);
+  }
+  #practiceLesson {
+    padding: 6px 10px 10px;
+  }
+  #practiceLesson p {
+    font-size: 14px;
+  }
+  #practiceLesson [data-actions] {
+    gap: 4px;
+  }
+  #practiceLesson button,
+  #practiceLesson [data-action="primary"] {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #practiceLesson header {
+    font-size: 13px;
+  }
+  #practiceLesson:has([data-action="primary"][hidden]) strong {
+    font-size: 12px;
+  }
+  html:has(#practiceLesson) .md-kw-panel {
+    max-height: 100%;
+    height: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .draft-start {
+    padding: 15px;
+    border-radius: 14px;
+  }
+  .draft-mast {
+    font-size: 14px;
+  }
+  .draft-intro {
+    padding: 16px;
+    margin: 12px 0;
+  }
+  .draft-intro img {
+    width: 39%;
+    right: 1%;
+  }
+  .draft-intro p {
+    font-size: 13px;
+    max-width: 62%;
+  }
+  .draft-intro br {
+    display: none;
+  }
+  .draft-paths {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #startOverlay .draft-paths button {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 13px 10px;
+  }
+  .draft-paths strong {
+    font-size: 14px;
+  }
+  .draft-paths strong:after,
+  #k4Start span {
+    display: none;
+  }
+  .draft-paths small {
+    text-align: right;
+    font-size: 12px;
+  }
+  #k4Start {
+    justify-content: space-between;
+  }
+  #startOverlay #k4Start button {
+    font-size: 13px;
+    padding: 7px 4px;
+  }
+  .draft-share {
+    padding: 10px 0;
+  }
+}
+@media (max-height: 520px) {
+  #practiceLesson {
+    max-height: 36dvh;
+    padding: 3px 9px 6px;
+  }
+  #practiceLesson header {
+    float: left;
+    margin-right: 12px;
+  }
+  #practiceLesson [data-actions] {
+    clear: both;
+  }
+  #practiceLesson [data-task] {
+    margin: 4px;
+  }
+  html:has(#practiceLesson) .md-kw-progress {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes draw-in {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  .draft-start,
+  .md-kw-overlay.open .md-kw-panel,
+  #practiceLesson,
+  #k4Hub[open],
+  .modal.open .modal-content {
+    animation: draw-in 0.24s ease-out;
+  }
+  .draft-intro img {
+    animation: sheet-in 0.55s ease-out;
+  }
+  .md-kw-body > h3,
+  .md-kw-generation,
+  .md-kw-body > .md-kw-form-grid,
+  .draft-share[open] .start-share-import {
+    animation: draw-in 0.2s ease-out;
+  }
+  .draft-start button,
+  #practiceLesson button,
+  .md-kw-progress button {
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      transform 0.18s;
+  }
+  .draft-paths button:hover {
+    transform: translateY(-2px);
+  }
+  .draft-start button:active,
+  #practiceLesson button:active {
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #practiceLesson:after {
+    transition: none;
+  }
+}

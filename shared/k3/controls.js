@@ -589,7 +589,7 @@
     }
 
     function maybeShowFirstGuide() {
-      if (!isMobile()) return;
+      if (!isMobile() || new URLSearchParams(location.search).get("practice") === "1") return;
       const overlay = document.getElementById("startOverlay");
       if (overlay && getComputedStyle(overlay).display !== "none") return;
       let seen = false;
