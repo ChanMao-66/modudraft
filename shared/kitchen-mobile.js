@@ -222,7 +222,8 @@
       previewTools=core.mountStudio({...three,paletteData,key:lights[0],fill:lights[1],
         hemi:previewScene.children.find(o=>o.isHemisphereLight),ambient:previewScene.children.find(o=>o.isAmbientLight),
         reset:fitPreview,paint:requestThreePaint,resize:()=>{if(isMobile())sizePreview();else resize3DRenderer();}});
-      const detach=connectFronts(canvas,previewScene);
+      // 工作台已處理單擊與長按，避免舊版預覽再次切換同一扇門。
+      const detach=canvas.dataset.cabinetGestures?()=>{}:connectFronts(canvas,previewScene);
       const studio=previewTools;
       previewTools={dispose(){detach();studio?.dispose();}};
       requestThreePaint();
@@ -288,6 +289,7 @@
           <ol>
             <li>雙指可縮放並移動畫布；單指移動超過 6px 會平移圖面。</li>
             <li>點櫃體可編輯。立面長按後左右拖曳換位，轉角固定。</li>
+            <li>3D 單擊開關門片或設備，長按櫃體即可編輯。</li>
             <li>點尺寸數字可直接修改尺寸。</li>
             <li>底部工具列可切換牆面、新增、編輯、估價、視圖與更多功能。</li>
             <li>點右上角「？」進入教學模式，再點任何功能查看專屬說明。</li>

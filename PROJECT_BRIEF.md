@@ -9,7 +9,7 @@
 - 專案清單屬瀏覽器及網址範圍。新工程使用新 ID，從最近專案重開時使用原 ID。從檔案匯入遇到同案號會保留原案，另建副本。
 - 練習從首頁或廚具開始畫面另開分頁。工程與流程設定使用該分頁 sessionStorage；退出前請下載練習 JSON，關閉分頁後練習暫存會消失。原有工程及正式案索引維持原狀。
 - 教學判定讀取實際牆面、櫃體、儲存資料與 3D 動作，下載由程式產生檔案，再由使用者確認是否收到。
-- 版本控制和實作分離；本版是本機驗收候選，尚未發佈。
+- 發佈來源為 GitHub main。入口為 index.html，封面系統櫃插圖在 assets/k4/closet.svg。
 
 ## 建置與啟動
 從根目錄執行 `python -m http.server --bind 127.0.0.1 8765`，Chrome 開啟 http://127.0.0.1:8765/。完整 ZIP 解壓後也可從該日期資料夾的 index.html 啟動。單檔 HTML 為廚具工作台。
@@ -26,8 +26,8 @@ shared/brand.js 是品牌顯示名稱、中英文名稱、圖示、Logo、版本
 
 Studio.1 接續 e011088。示意圖來源為 shared/kitchen-diagram.js，使用快速建立的排櫃資料。設備互換與對齊回歸納入 tools/studio-check.cjs。
 
-## Workshop.1
+## Workshop.2
 
-接續 8349aee，工程格式與歷史儲存鍵不變。執行 python tools/build_release.py --date 2026-12-19 --label workshop --output release。解壓後以日期資料夾為工作目錄，依序執行 node tools/review-smoke.cjs、node tools/studio-check.cjs、node tools/workshop-check.cjs，環境變數同上。開啟方式見修改紀錄.md。最新驗收見 AUDIT.md 末段，下次任務可直接使用 CONTINUE.md。
+接續 242614e，工程格式與歷史儲存鍵不變。執行 python tools/build_release.py --date 2026-12-19 --label workshop-2 --output release。解壓後以日期資料夾為工作目錄，依序執行 node tools/review-smoke.cjs、node tools/studio-check.cjs、node tools/workshop-check.cjs，環境變數同上。開啟方式見修改紀錄.md。最新驗收見 AUDIT.md 末段，下次任務可直接使用 CONTINUE.md。
 
 shared/kitchen-workflow.js 管理方案與共用縮圖選色器，shared/kitchen-diagram.js 畫配置小圖。廚具入口實際載入 shared/k3/render-workflow.js 與 shared/k3/modudraft-core.js。modudraft_fixed.html 內的 kitchenStyles 和 studioRecipe 統一材質 ID，3D 依照各部位及例外覆寫取色。shared/estimate.js 管理側板與五金計價。正式品牌確認前繼續沿用 shared/brand.js 內的 refined 圖樣。

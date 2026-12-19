@@ -321,7 +321,7 @@
       type: project?.type,
       kitchenType: project?.kitchenType,
       walls: (project?.walls || []).map((wall) => [wall.id, wall.width, wall.height]),
-      cabinets: (project?.cabinets || []).map((cabinet) => [cabinet.id, cabinet.wallId, cabinet.category, cabinetUsage(cabinet), cabinet.kModel, cabinet.sidePanel, cabinet.width, cabinet.height, cabinet.depth, cabinet.doorStyle, cabinet.handleStyle, cabinet.runLayer, cabinet.cornerType, cabinet.cornerHanding, cabinet.adjacentCabinetDepthRef, cabinet.adjacentDoorReferencePanelWidth, cabinet.hingeMountPanelWidth, cabinet.frontDoorWidth, cabinet.cornerHardwareType, countedSidePanels(cabinet), cabinet.drawers?.length, cabinet.shelves?.length, cabinet.accessories?.length])
+      cabinets: (project?.cabinets || []).map((cabinet) => [cabinet.id, cabinet.wallId, cabinet.category, cabinetUsage(cabinet), cabinet.kModel, cabinet.sidePanel, cabinet.innerShelfCount, cabinet.width, cabinet.height, cabinet.depth, cabinet.doorStyle, cabinet.handleStyle, cabinet.runLayer, cabinet.cornerType, cabinet.cornerHanding, cabinet.adjacentCabinetDepthRef, cabinet.adjacentDoorReferencePanelWidth, cabinet.hingeMountPanelWidth, cabinet.frontDoorWidth, cabinet.cornerHardwareType, countedSidePanels(cabinet), cabinet.drawers?.length, cabinet.shelves?.length, cabinet.accessories?.length])
     };
     const text = JSON.stringify(projection);
     let hash = 2166136261;
@@ -364,6 +364,8 @@
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "fridge-run", "冰箱高櫃", "冰箱上櫃／側櫃", "CM", sumCm(fridgeTall), kitchenRates.fridgeCabinetPerCm, "kitchen.fridgeCabinetPerCm");
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "appliance-run", "電器高櫃", "電器收納高櫃", "CM", sumCm(applianceTall), kitchenRates.tallCabinetPerCm, "kitchen.tallCabinetPerCm");
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "fillers", "補板／補邊", "依現場牆面收尾", "片", fillerCabinets.filter(c=>c.sidePanel!=="finished-end").length, kitchenRates.fillerPanelPerPiece, "kitchen.fillerPanelPerPiece");
+    const innerShelves=regular.reduce((sum,c)=>sum+safeNumber(c.innerShelfCount,0,0,4),0);
+    if(innerShelves)groupedItem(items,"kitchen-carcass","kitchenCabinet","inside-shelves","櫃內活動層板（待報價）","依實際板材另計","片",innerShelves,0,"",{pricingStatus:"pending"});
     const sidePanelCount = regular.reduce((sum, cabinet) => sum + countedSidePanels(cabinet), fillerCabinets.filter(c=>c.sidePanel==="finished-end").length);
     groupedItem(items, "kitchen-carcass", "kitchenCabinet", "side-panels", "見光側封板", "下櫃或吊櫃整片側封", "片", sidePanelCount, kitchenRates.sidePanelPerPiece, "kitchen.sidePanelPerPiece");
     const toeKickCm = roundQuantity(allLower.filter((cabinet) => cabinet.hasToeKick !== false && cabinet.toeKick !== false).reduce((sum, cabinet) => sum + cabinetWidth(cabinet), 0) / 10, 1);

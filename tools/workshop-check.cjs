@@ -81,6 +81,7 @@ const wait3D=p=>p.waitForFunction(()=>S2.list.length>10,null,{timeout:18000});
 for(const type of ["straight","L"]){
  const p=await page();await generate(p,type);
  let layouts=new Set(),base=await model(p);
+ assert.deepEqual(await p.evaluate(()=>state.walls.flatMap(w=>w.cabinets.filter(c=>c.purpose==="filler").map(c=>c.sideTreatment))),Array(4).fill("finished-end"));
  const fixed=m=>m.map(row=>row.filter(c=>["sink","stove","hood","dish-dryer","blind-corner","corner-reserve"].includes(c[3])).map(c=>c.slice(0,4)));
  const amounts=m=>m.map(row=>row.reduce((sum,c)=>sum+c[2],0));
  assert.equal(await p.locator("[data-plan-index]").count(),8);
@@ -135,7 +136,9 @@ for(const type of ["straight","L"]){
  await p.selectOption('#globalHandleStyle','bevel');
  const lower=(await boxes(p)).find(c=>c.kind==="filler");
  await p.mouse.click(lower.x,lower.y);
- await p.selectOption('#editSideTreatment','finished-end');assert.match(await p.innerText("#panelMeasure"),/580 × 820/);
+ assert.equal(await p.inputValue("#editSideTreatment"),"finished-end");
+ assert.match(await p.innerText("#panelMeasure"),/580 × 820/);
+ await p.selectOption("#editSideTreatment","wall-filler");
  await p.click('#saveCabinetBtn');
  await openMaterials(p);
  const grid=p.locator('.md-render-body [data-kw-style]');
@@ -145,7 +148,7 @@ for(const type of ["straight","L"]){
  await openMaterials(p);
  await grid.nth(77).click();
  await p.click('[data-render-action=preview]');await wait3D(p);
- await p.click("#kEnds");await p.locator("#endChoices select").nth(2).selectOption("finished-end");await p.click("#endPanels [value=apply]");
+ await p.click("#kEnds");await p.locator("#endChoices select").nth(2).selectOption("wall-filler");await p.click("#endPanels [value=apply]");
  await p.waitForFunction(()=>S2.list.filter(r=>r.o.userData.sideTreatment==="finished-end").length===2);
  const result=await p.evaluate(()=>{
    const snap=kitchenProjectSnapshot(),wf=MODUDRAFTKitchenWorkflow,e=MODUDRAFTEstimate,group=kParts.find(x=>x.c.kModel==="twin"),sink=S2.units.find(x=>x.c.purpose==="sink");
@@ -155,7 +158,7 @@ for(const type of ["straight","L"]){
      list:wf.cabinetList(snap).filter(c=>c.note.includes("側落")).map(c=>c.note),
      quote:e.estimateToText(e.generateEstimate(snap)),
      boards,actions:group.ops.map(a=>a.label),
-     strips:boards.filter(name=>name.startsWith("指縫擋板/")).length,
+     strips:boards.filter(name=>/^指縫擋板[/][^/]+[/]60[/]8$/.test(name)).length,
      panels:S2.list.filter(r=>r.o.userData.sideTreatment==="finished-end").map(r=>[r.o.geometry.parameters.depth,r.o.geometry.parameters.height]),
      scheme:studioPalette().scheme,
      colors:["lowerDoor","upperDoor","countertop"].map(role=>S2.list.filter(x=>x.role===role).every(x=>x.current===studioLookup.get(studioPalette()[role]).code)),
@@ -167,7 +170,7 @@ for(const type of ["straight","L"]){
  assert.deepEqual(result.panels,[[580,820],[370,700]]);
  assert.equal(result.list.length,2);
  assert.match(result.quote,/見光側封板.*片，2/);assert.match(result.quote,/爐下拉籃.*組，2.*待報價/);
- assert.equal(result.actions.filter(a=>a?.startsWith("拉籃")).length,2);assert(result.strips>0);
+ assert.equal(result.actions.filter(a=>a?.startsWith("拉籃")).length,2);assert.equal(result.strips,2);
  for(let [name,count] of [["側板/17.5/700/560",2],["橫桿/765/80/17.5",2],["底板/765/17.5/560",1],["背板/780/600/8",1]])assert.equal(result.boards.filter(x=>x===name).length,count,name);
  console.log("配色同步、側落、拆板、擋板、雙籃與估價通過",result.scheme,result.list);
  await openMaterials(p);await p.click('[data-render-action=white]');await p.waitForFunction(()=>state.renderMode==="white");
@@ -183,6 +186,90 @@ for(const type of ["straight","L"]){
  assert.equal(await q.evaluate(()=>activeWall().cabinets.filter(c=>c.sideTreatment==="finished-end").length),2);
  console.log("白模、普通渲染匯出與乾淨環境 JSON 還原通過",size,names[15]);
  await p.close();await q.close();
+}
+async function frontPoint(p, kind='drawer',wi=0, actionName=''){
+ await p.waitForFunction(()=>S2.list.length>10,null,{timeout:18000});
+ await p.waitForTimeout(430);
+ return p.evaluate(({kind,wi,actionName})=>{
+ const canvas=three.renderer.domElement,rect=canvas.getBoundingClientRect();
+ three.group.updateMatrixWorld(true);three.camera.updateMatrixWorld(true);
+ const pts=[];
+ for(let u of S2.units.filter(u=>u.wi===wi&&u.c.purpose===kind)){
+ u.group.traverse(o=>{
+ if(!o.isMesh||!o.userData.doorPanel||!kShown(o))return;
+ o.geometry.computeBoundingBox();
+ let pos=o.localToWorld(o.geometry.boundingBox.getCenter(new THREE.Vector3())).project(three.camera);
+ let x=rect.left+(1+pos.x)*rect.width/2,y=rect.top+(1-pos.y)*rect.height/2;
+ if(document.elementFromPoint(x,y)!==canvas)return;
+ const {cabinet,action}=kitchenHit3D({clientX:x,clientY:y},canvas);
+ // 相同幾何允許重用 3D 場景，備份重開後工程實體依 ID 對應。
+ if(cabinet?.id===u.c.id&&action&&(!actionName||action.label===actionName))pts.push({x,y,id:u.c.id,label:action.label,goal:action.goal,name:u.c.name});
+ })}return pts[0]
+ },{kind,wi,actionName})
+}
+const goals=(p,pt)=>p.evaluate(pt=>kParts.find(o=>o.c.id===pt.id)?.ops.find(o=>o.label===pt.label)?.goal,pt);
+async function hold3D(p,a,touch=false){
+ if(touch){
+ const s=await p.context().newCDPSession(p);
+ await s.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:a.x,y:a.y}]});await p.waitForTimeout(885);
+ await s.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await s.detach()
+ }else{
+ await p.mouse.move(a.x,a.y);await p.mouse.down();await p.waitForTimeout(885);await p.mouse.up();
+ }
+ await p.waitForTimeout(280)
+}
+
+// 單擊開關、長按編輯和拖曳旋轉必須各自獨立。直接點畫布上投影後的門片中心。
+for(const mobile of [false,true]){
+ const p=await page(mobile?390:1440,mobile?844:900);
+ await p.goto(local+"index.html");
+ const lock=p.locator(".apps .app-locked");
+ assert(await lock.locator("img").evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}));
+ assert.match(await lock.innerText(),/暫未開放・製作中/);
+ assert.equal(await p.locator(".apps a").count(),1);
+ await lock.click();assert(p.url().endsWith("index.html"));
+ await generate(p);await enter(p);
+ if(mobile){await p.click("[data-guide-action=start]");await p.click("[data-mobile-view=three]")}
+ else await p.click("#viewThree");
+ const tap=a=>mobile?p.touchscreen.tap(a.x,a.y):p.mouse.click(a.x,a.y);
+ const a=await frontPoint(p);
+ await tap(a);await p.waitForTimeout(750);assert.equal(await goals(p,a),1);
+ const opened=await frontPoint(p,"drawer",0,a.label);
+ await tap(opened);await p.waitForTimeout(750);assert.equal(await goals(p,a),0);
+ if(mobile){
+   const sink=await frontPoint(p,"sink");
+   await hold3D(p,sink,true);
+   assert.equal(await p.inputValue("#editName"),sink.name);
+   assert.equal(await goals(p,sink),0);
+   assert(!await p.isVisible("#editShelves"));
+   await p.fill("#editName","手機編輯");await p.click("#saveCabinetBtn");
+   assert(await p.evaluate(()=>activeWall().cabinets.some(c=>c.name==="手機編輯")));
+ }else{
+   const door=await frontPoint(p,"general");
+   await hold3D(p,door);assert.equal(await goals(p,door),0);
+   assert.equal(await p.inputValue("#editName"),door.name);
+   await p.selectOption("#editShelves","2");await p.click("#saveCabinetBtn");
+   await p.waitForFunction(()=>{let n=0;three.group.traverse(o=>{if(o.userData.s2Move?.[0]==="活動層板")n++});return n===2});
+   const backup=await p.evaluate(()=>JSON.stringify(kitchenProjectSnapshot()));
+   await p.evaluate(s=>importKitchenProject(JSON.parse(s)),backup);
+   assert.equal(await p.evaluate(()=>activeWall().cabinets.find(c=>c.innerShelfCount)?.innerShelfCount),2);
+   await p.click("#viewThree");const d=await frontPoint(p);
+   assert(d,"重開後須能命中櫃體");
+   await hold3D(p,d);assert.equal(await p.inputValue("#editName"),d.name);
+   await p.click("#saveCabinetBtn");await p.waitForTimeout(560);
+   await p.mouse.move(d.x,d.y);await p.mouse.down();await p.mouse.move(d.x+38,d.y,{steps:6});await p.waitForTimeout(650);await p.mouse.up();
+   assert(!await p.isVisible("#editName"));assert.equal(await goals(p,d),0);
+ }
+ console.log(mobile?"手機":"桌機","封面鎖定、單擊抽屜開闔、長按編輯與儲存通過");
+ await p.close()
+}
+{
+ const p=await page();await generate(p,"L");await enter(p);await p.click("#viewThree");await wait3D(p);await p.click("#k3Full");
+ const sink=await frontPoint(p,"sink",1);await hold3D(p,sink);
+ assert.equal(await p.evaluate(()=>state.activeWallIndex),1);assert.equal(await p.inputValue("#editName"),sink.name);
+ await p.fill("#editName","第二牆水槽");await p.click("#saveCabinetBtn");
+ assert.equal(await p.evaluate(()=>state.walls[1].cabinets.find(c=>c.purpose==="sink").name),"第二牆水槽");
+ console.log("L 型跨牆全螢幕長按及儲存通過");await p.close();
 }
 for(const file of fs.readdirSync(dir).filter(f=>/^MODUDRAFT-Kitchen-.*\.html$/.test(f))){
  const p=await page();await p.context().setOffline(true);await generate(p,"straight",local+file);await enter(p);await openMaterials(p);

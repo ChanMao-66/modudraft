@@ -1,4 +1,4 @@
-const CACHE_NAME = "modudraft-pwa-v66-workshop-1";
+const CACHE_NAME = "modudraft-pwa-v66-workshop-2-cover";
 const CACHE_OPTIONS = { cacheName: CACHE_NAME };
 // 首頁、圖鑑、動作展示及離線版材質必須來自同一版本。
 const APP_ASSETS = [

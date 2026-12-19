@@ -209,6 +209,16 @@
     }, purpose === "sink" ? sinkSpecForWidth(safeWidth) : {}, extra || {});
   }
 
+  // 新案優先用含門深側落板。排長的畸零餘寬仍由正面補邊吸收，不能把大段空間畫成厚板。
+  function edgePanel(side,width,layer) {
+    const full=width<=(DIMENSIONS.sidePanelThickness||20)+4;
+    return cabinet(side+(full?"側落板":"補板"),width,layer,"filler","panel",{
+      sideTreatment:full?"finished-end":"wall-filler",
+      priceRuleId:full?"sidePanelPerPiece":"fillerPanelPerPiece",
+      outerEdge:side==="外端"
+    });
+  }
+
   function minimumStraightWidth(config, edgeFillerWidth) {
     const fridgeWidth = config.fridgePosition === "none" ? 0 : 600;
     return {
@@ -402,7 +412,7 @@
     let storageWidth = width - fridgeWidth - sinkWidth - stoveWidth - leftFiller - rightFiller;
 
     if (storageWidth < 0 && (leftFiller || rightFiller)) {
-      warnings.push("牆面較短，系統先取消左右預設補板，保留水槽櫃與爐台櫃固定尺寸。");
+      warnings.push("牆面較短，系統先取消左右預設側落板，保留水槽櫃與爐台櫃固定尺寸。");
       leftFiller = 0;
       rightFiller = 0;
       storageWidth = width - fridgeWidth - sinkWidth - stoveWidth;
@@ -413,7 +423,7 @@
       && (leftFiller || rightFiller)
       && width - fridgeWidth - sinkWidth - stoveWidth >= STRAIGHT_RULES.minimumMiddleWidth
     ) {
-      warnings.push(`牆面寬度剛好不足以保留 ${STRAIGHT_RULES.minimumMiddleWidth} mm 中間櫃，系統先取消左右預設補板，避免把中間櫃壓縮成不合理尺寸。`);
+      warnings.push(`牆面寬度剛好不足以保留 ${STRAIGHT_RULES.minimumMiddleWidth} mm 中間櫃，系統先取消左右預設側落板，避免把中間櫃壓縮成不合理尺寸。`);
       leftFiller = 0;
       rightFiller = 0;
       storageWidth = width - fridgeWidth - sinkWidth - stoveWidth;
@@ -479,15 +489,15 @@
     core.sort((a, b) => a.rank - b.rank);
 
     const lower = [];
-    if (leftFiller >= 10) lower.push(cabinet("左補板", leftFiller, "lower", "filler", "panel"));
+    if (leftFiller >= 10) lower.push(edgePanel("左",leftFiller,"lower"));
     lower.push(...core.map((entry) => entry.item));
-    if (rightFiller >= 10) lower.push(cabinet("右補板", rightFiller, "lower", "filler", "panel"));
+    if (rightFiller >= 10) lower.push(edgePanel("右",rightFiller,"lower"));
 
     const upper = [];
     if (config.upperMode !== "none") {
       lower.forEach((item) => {
         if (item.purpose === "filler") {
-          if (config.upperMode === "full") upper.push(cabinet(item.name, item.width, "upper", "filler", "panel"));
+          if (config.upperMode === "full") upper.push({...item,layer:"upper",hasCountertop:false,hasToeKick:false});
           else upper.push(lLayoutGap("收邊預留", item.width, "upper"));
           return;
         }
@@ -514,8 +524,8 @@
       });
     }
 
-    if (!storage.cabinets.length && storage.remainder > 0) warnings.push(`剩餘 ${storage.remainder} mm 不足以形成標準中間櫃，已併入右側補板或收邊。`);
-    if (storage.cabinets.length && storage.remainder > 0) warnings.push(`備餐櫃已依 5 mm 模數等分，剩餘 ${storage.remainder} mm 併入右側補板。`);
+    if (!storage.cabinets.length && storage.remainder > 0) warnings.push(`剩餘 ${storage.remainder} mm 不足以形成標準中間櫃，已併入右側收邊。`);
+    if (storage.cabinets.length && storage.remainder > 0) warnings.push(`備餐櫃已依 5 mm 模數等分，剩餘 ${storage.remainder} mm 併入右側收邊。`);
     if (storageWidth < STRAIGHT_RULES.minimumMiddleWidth) warnings.push("牆面空間不足以加入 500 mm 中間櫃，系統保留水槽與爐台固定尺寸並以補板收尾。");
     if (positions.adjusted) warnings.push("兩個設備原本選在同一區，已將爐台移到另一側。");
     if (positions.refinedStorage) warnings.push("已保留設備順序，調整備餐收納的分割方式。");
@@ -657,7 +667,7 @@
     }
     lower.push(...lStorageModules(budget.end - start, label, "lower", config.layoutVariant));
     if (fridgeWidth) lower.push(cabinet("冰箱預留", fridgeWidth, "lower", "appliance", "appliance", { applianceType: "fridge", hasCountertop: false }));
-    if (budget.edge) lower.push(cabinet("外端補板", budget.edge, "lower", "filler", "panel"));
+    if (budget.edge) lower.push(edgePanel("外端",budget.edge,"lower"));
     if (!corner.upper) return lower;
 
     const upper = [corner.upper];
@@ -674,7 +684,7 @@
     }
     if (config.upperMode === "full") {
       upper.push(...lStorageModules(budget.end - start, upperLabel, "upper", config.layoutVariant));
-      if (!fridgeWidth && budget.edge) upper.push(cabinet("外端補板", budget.edge, "upper", "filler", "panel"));
+      if (!fridgeWidth && budget.edge) upper.push(edgePanel("外端",budget.edge,"upper"));
     }
     return lower.concat(upper);
   }
@@ -747,7 +757,7 @@
         }
       });
       if (!requested.sink && equipmentPlacements.sink.wall === "main" && equipmentPlacements.stove.wall === "main") {
-        warnings.push("側牆扣除轉角及外端補板後無法容納水槽櫃，已改配置於主牆。");
+        warnings.push("側牆扣除轉角及端板後無法容納水槽櫃，已改配置於主牆。");
       }
       if (config.fridgePosition !== "none") {
         if (!accepted[0].refrigerator) warnings.push("主牆在轉角及必要設備之間無法再安排冰箱預留。");
@@ -859,7 +869,7 @@
       no: index + 1,
       id: item.id,
       name: item.name || "未命名櫃體",
-      type: item.category || item.type || "cabinet",
+      type: item.sidePanel==="finished-end" ? "側落板" : item.category || item.type || "cabinet",
       width: safeNumber(item.width, 0, 0, 30000),
       height: safeNumber(item.height, 0, 0, 10000),
       depth: safeNumber(item.depth, 0, 0, 3000),
@@ -867,7 +877,7 @@
       material: item.materialId || project?.materialAssignments?.door || "未指定",
       door: item.kModel==="twin"?"雙拉籃":item.kModel==="pull"?"側拉籃":item.sidePanel==="finished-end"?"見光側落板":item.doorStyle || "未指定",
       handle: item.handleStyle || "無把手",
-      note: [item.notes,item.sidePanel==="finished-end"?
+      note: [item.notes,item.innerShelfCount?`櫃內活動層板 ${item.innerShelfCount} 片`:"",item.sidePanel==="finished-end"?
         `側落含門深 ${item.depth+DIMENSIONS.doorThickness} × ${item.runLayer==="upper"?item.height:item.height-DIMENSIONS.counterThickness} mm${item.runLayer==="upper"?"":"（另留 20 mm 修邊）"}`:""].filter(Boolean).join(" · ")
     }));
   }
@@ -1220,7 +1230,7 @@
 
     function renderSummary(plan) {
       const summary = plan.summary;
-      return `<div class="md-kw-summary"><article><b>${summary.lowerCount}</b><span>下櫃</span></article><article><b>${summary.upperCount}</b><span>吊櫃</span></article><article><b>${summary.sinkCount}</b><span>水槽櫃</span></article><article><b>${summary.stoveCount}</b><span>爐台櫃</span></article><article><b>${summary.fillerCount}</b><span>補板</span></article><article><b>${summary.countertopLength}</b><span>檯面 mm</span></article></div>`;
+      return `<div class="md-kw-summary"><article><b>${summary.lowerCount}</b><span>下櫃</span></article><article><b>${summary.upperCount}</b><span>吊櫃</span></article><article><b>${summary.sinkCount}</b><span>水槽櫃</span></article><article><b>${summary.stoveCount}</b><span>爐台櫃</span></article><article><b>${summary.fillerCount}</b><span>側落與補邊</span></article><article><b>${summary.countertopLength}</b><span>檯面 mm</span></article></div>`;
     }
 
     function stoveFace(c) {
@@ -1241,7 +1251,7 @@
       const row = wall.cabinets.filter(c=>c.layer==="lower");
       if (wall.cornerSide==="right") row.reverse();
       const modules = row.map(c=>{
-        const name = c.purpose==="stove" ? "爐下"+stoveFace(c) : c.kModel==="pull" ? "側拉籃" :
+        const name = c.sideTreatment==="finished-end" ? "側落板" : c.purpose==="stove" ? "爐下"+stoveFace(c) : c.kModel==="pull" ? "側拉籃" :
           c.purpose==="drawer" || c.purpose==="general" ? label(doorLabels,c.frontStyle) :
           labels[c.purpose] || c.name;
         const kind = c.kModel==="pull" ? "pull" : c.purpose;
