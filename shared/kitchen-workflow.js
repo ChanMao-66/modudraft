@@ -185,11 +185,6 @@
     next.counterDepth = counterDepthFor(next.lowerDepth);
 
     if (next.kitchenType === "straight") {
-      if (loadedVersion < CONFIG_VERSION && next.sinkPosition === "middle" && next.stovePosition === "right") {
-        next.sinkPosition = DEFAULT_CONFIG.sinkPosition;
-        next.stovePosition = DEFAULT_CONFIG.stovePosition;
-        next.layoutVariant = 0;
-      }
       const normalized = normalizedPositions(next);
       next.sinkPosition = normalized.sink;
       next.stovePosition = normalized.stove;
@@ -372,48 +367,13 @@
     return base;
   }
 
-  function storageRankFor(positions) {
-    if (positions.sink === "middle" && positions.stove === "right") return 20;
-    if (positions.sink === "middle" && positions.stove === "left") return 80;
-    if (positions.stove === "middle" && positions.sink === "right") return 20;
-    if (positions.stove === "middle" && positions.sink === "left") return 80;
-    return 50;
-  }
-
   function normalizedPositions(config) {
-    let sink = safePosition(config.sinkPosition, "right");
+    const sink = safePosition(config.sinkPosition, "right");
     let stove = safePosition(config.stovePosition, "left");
-    const requestedSink = sink;
-    const requestedStove = stove;
-    let adjusted = false;
-
-    if (sink === stove) {
-      sink = "right";
-      stove = "left";
-      adjusted = true;
-    }
-
-    if (sink === "middle" && stove === "right") {
-      sink = "left";
-      adjusted = true;
-    } else if (sink === "middle" && stove === "left") {
-      sink = "right";
-      adjusted = true;
-    } else if (stove === "middle" && sink === "right") {
-      stove = "left";
-      adjusted = true;
-    } else if (stove === "middle" && sink === "left") {
-      stove = "right";
-      adjusted = true;
-    }
-
-    if (sink === "middle" || stove === "middle") {
-      sink = "right";
-      stove = "left";
-      adjusted = true;
-    }
-
-    return { sink, stove, adjusted, requestedSink, requestedStove };
+    const adjusted = sink === stove;
+    // UI 在修改時交換位置。只有讀入兩欄同位的歷史設定才走這個後備規則。
+    if (adjusted) stove = sink === "left" ? "right" : "left";
+    return {sink, stove, adjusted};
   }
 
   function buildStraightPlan(input) {
@@ -472,7 +432,10 @@
 
     const sinkUpgrade = Math.max(0, STRAIGHT_RULES.preferredSinkWidth - STRAIGHT_RULES.minimumSinkWidth);
     const stoveUpgrade = Math.max(0, STRAIGHT_RULES.preferredCooktopWidth - STRAIGHT_RULES.minimumCooktopWidth);
-    const minimumPrepWidth = STRAIGHT_RULES.minimumMiddleWidth;
+    const positions = variantPositions(config, variant);
+    const centered = positions.sink === "middle" || positions.stove === "middle";
+    // 中間設備兩邊都要有可用的檯面。優先保留兩設備間的備餐區和外側收納模組。
+    const minimumPrepWidth = STRAIGHT_RULES.minimumMiddleWidth + (centered ? STRAIGHT_RULES.minimumStorageWidth : 0);
     if (storageWidth - minimumPrepWidth >= sinkUpgrade + stoveUpgrade) {
       sinkWidth = STRAIGHT_RULES.preferredSinkWidth;
       stoveWidth = STRAIGHT_RULES.preferredCooktopWidth;
@@ -485,18 +448,34 @@
       storageWidth -= stoveUpgrade;
     }
 
-    const storage = splitStorageWidth(storageWidth, "備餐抽屜櫃", "lower", variant);
-    rightFiller += storage.remainder;
-    const positions = variantPositions(config, variant);
     const rank = { left: 10, middle: 50, right: 90 };
-    const storageRank = storageRankFor(positions);
     const core = [
-      { rank: rank[positions.sink], priority: 1, item: cabinet("水槽下櫃", sinkWidth, "lower", "sink", "double-door") },
-      { rank: rank[positions.stove], priority: 3, item: cabinet("爐台下櫃", stoveWidth, "lower", "stove", "double-door") },
-      ...storage.cabinets.map((item, index) => ({ rank: storageRank, priority: 2 + index / 10, item }))
+      { rank: rank[positions.sink], item: cabinet("水槽下櫃", sinkWidth, "lower", "sink", "double-door") },
+      { rank: rank[positions.stove], item: cabinet("爐台下櫃", stoveWidth, "lower", "stove", "double-door") }
     ];
+    const storage = { cabinets: [], remainder: 0 };
+    function addStorage(amount, order, name) {
+      const group = splitStorageWidth(amount, name, "lower", variant);
+      storage.cabinets.push(...group.cabinets);
+      storage.remainder += group.remainder;
+      group.cabinets.forEach(item => core.push({rank:order, item}));
+    }
+    if (!centered) {
+      addStorage(storageWidth, 50, "備餐抽屜櫃");
+    } else if (storageWidth < minimumPrepWidth) {
+      errors.push("目前牆寬不足以同時保留中間設備、備餐區及外側收納。請將水槽和爐台分設左右兩側，或調整牆寬與冰箱預留。");
+      return {type:"straight", walls:[{width,alignment:"left",cabinets:[]}], warnings, errors, assumptions, summary:summarizePlan([])};
+    } else {
+      // 沿可用檯面取最接近中心的 5 mm 模數。避免為了居中壓縮固定設備與必要備餐區。
+      const otherWidth = positions.sink === "middle" ? stoveWidth : sinkWidth;
+      const otherOnLeft = positions.sink === "left" || positions.stove === "left";
+      const outer = modularFloor(Math.min(storageWidth - STRAIGHT_RULES.minimumMiddleWidth, (storageWidth + otherWidth) / 2));
+      addStorage(storageWidth - outer, otherOnLeft ? 30 : 70, "備餐抽屜櫃");
+      addStorage(outer, otherOnLeft ? 80 : 20, "側邊抽屜櫃");
+    }
+    rightFiller += storage.remainder;
     if (fridgeWidth) core.push({ rank: config.fridgePosition === "left" ? 0 : 100, priority: 0, item: cabinet("冰箱預留", fridgeWidth, "lower", "appliance", "appliance", { applianceType: "fridge", hasCountertop: false }) });
-    core.sort((a, b) => a.rank - b.rank || a.priority - b.priority);
+    core.sort((a, b) => a.rank - b.rank);
 
     const lower = [];
     if (leftFiller >= 10) lower.push(cabinet("左補板", leftFiller, "lower", "filler", "panel"));
@@ -508,11 +487,16 @@
       lower.forEach((item) => {
         if (item.purpose === "filler") {
           if (config.upperMode === "full") upper.push(cabinet(item.name, item.width, "upper", "filler", "panel"));
+          else upper.push(lLayoutGap("收邊預留", item.width, "upper"));
           return;
         }
-        if (item.applianceType === "fridge") return;
+        if (item.applianceType === "fridge") {
+          upper.push(lLayoutGap("冰箱上方預留", item.width, "upper"));
+          return;
+        }
         if (item.purpose === "stove") {
           if (config.hoodMode === "follow") upper.push(cabinet("排油煙機吊櫃", item.width, "upper", "hood", "double-door"));
+          else upper.push(lLayoutGap("爐台上方預留", item.width, "upper"));
           return;
         }
         if (item.purpose === "sink") {
@@ -521,7 +505,7 @@
             upper.push(...dishDryerGroup);
           } else if (config.upperMode === "full") {
             upper.push(cabinet("水槽上方收納吊櫃", item.width, "upper", "general", "double-door"));
-          }
+          } else upper.push(lLayoutGap("水槽上方預留", item.width, "upper"));
           return;
         }
         if (config.upperMode === "partial" && !["sink", "drawer"].includes(item.purpose)) return;
@@ -532,8 +516,8 @@
     if (!storage.cabinets.length && storage.remainder > 0) warnings.push(`剩餘 ${storage.remainder} mm 不足以形成標準中間櫃，已併入右側補板或收邊。`);
     if (storage.cabinets.length && storage.remainder > 0) warnings.push(`備餐櫃已依 5 mm 模數等分，剩餘 ${storage.remainder} mm 併入右側補板。`);
     if (storageWidth < STRAIGHT_RULES.minimumMiddleWidth) warnings.push("牆面空間不足以加入 500 mm 中間櫃，系統保留水槽與爐台固定尺寸並以補板收尾。");
-    if (positions.adjusted) warnings.push("水槽與爐台原本距離過近，系統已自動分到左右兩側，避免水火相鄰。");
-    if (positions.refinedStorage) warnings.push("已保留水槽與爐台在左右兩端，只調整中間備餐收納的分割方式。");
+    if (positions.adjusted) warnings.push("兩個設備原本選在同一區，已將爐台移到另一側。");
+    if (positions.refinedStorage) warnings.push("已保留設備順序，調整備餐收納的分割方式。");
     const activeMinimum = minimumStraightWidth(Object.assign({}, config, { fridgePosition: fridgeWidth ? config.fridgePosition : "none" }), leftFiller);
     if (width < activeMinimum.withMiddleAndFillers) warnings.push(`牆面短於完整基本配置 ${activeMinimum.withMiddleAndFillers} mm，部分補板或中間櫃會被調整。`);
     const allCabinets = lower.concat(upper);
@@ -890,8 +874,9 @@
 
     const overlay = document.createElement("div");
     overlay.className = "md-kw-overlay";
-    overlay.innerHTML = `<section class="md-kw-panel" role="dialog" aria-modal="true" aria-label="廚具新手快速建立" data-help-id="beginner-workflow">
-      <header class="md-kw-head"><div><h2>新手快速建立</h2></div><button type="button" data-kw-action="close" aria-label="關閉">×</button></header>
+    const flowTitle = practice ? "新手教學" : "快速建立";
+    overlay.innerHTML = `<section class="md-kw-panel" role="dialog" aria-modal="true" aria-label="廚具${flowTitle}" data-help-id="beginner-workflow">
+      <header class="md-kw-head"><div><h2>${flowTitle}</h2></div><button type="button" data-kw-action="close" aria-label="關閉">×</button></header>
       <nav class="md-kw-progress" aria-label="新手步驟"></nav>
       <main class="md-kw-body"></main>
       <footer class="md-kw-foot"><button type="button" data-kw-action="back">上一步</button><span class="md-kw-save">設定儲存於此瀏覽器</span><button type="button" class="primary" data-kw-action="next">下一步</button></footer>
@@ -959,6 +944,11 @@
         config.lEquipmentPositions = selected;
         persist();
         return;
+      }
+      // 瀏覽器先發 input 再發 change。第一次事件就完成交換，再次收到相同值時不重複交換。
+      if (config.kitchenType === "straight" && ["sinkPosition","stovePosition"].includes(name)) {
+        const other = name === "sinkPosition" ? "stovePosition" : "sinkPosition";
+        if (value === config[other] && value !== config[name]) config[other] = config[name];
       }
       const numericFields = new Set(["mainWallWidth", "sideWallWidth", "ceilingHeight", "lowerHeight", "lowerDepth", "upperHeight", "upperDepth", "counterDepth"]);
       const nextValue = numericFields.has(name) ? inputLengthToMm(value) : value;
@@ -1102,7 +1092,26 @@
         </div>${config.kitchenType === "L" ? `<details class="md-kw-advanced" ${Object.values(config.lEquipmentPositions).some((item) => item.centerMm != null) ? "open" : ""}>
           <summary>指定設備中心</summary><div class="md-kw-form-grid">${lEquipmentFields("sink", true)}${lEquipmentFields("stove", true)}</div>
           <p class="md-kw-note">先選所在牆。中心距離留空時，自動靠所選牆的外端配置。</p></details>` : ""}
-        <p class="md-kw-note">${config.kitchenType === "L" ? "自動配置優先將爐台和水槽分在兩面牆的外端，側牆不足時會改排。上方設備依中心對齊。" : "若尚未設定現場水電位置，系統預設爐台靠左、水槽靠右；若選到相鄰位置，也會自動拉開，避免水火貼在一起。"}</p>`;
+        <p class="md-kw-note">${config.kitchenType === "L" ? "自動配置優先將爐台和水槽分在兩面牆的外端，側牆不足時會改排。上方設備依中心對齊。" : "面向牆面選擇左右。選到另一設備的位置時，兩者會互換。中間位置會依備餐空間調整。"}</p>`;
+    }
+
+    function refreshRunPreview() {
+      const preview = body.querySelector(".run-preview");
+      if (!preview) return;
+      const plan = buildStraightPlan(config);
+      const line = preview.querySelector("figcaption");
+      const image = preview.querySelector("img");
+      const problem = plan.errors[0];
+      image.hidden = Boolean(problem);
+      if (problem) {
+        line.textContent = problem;
+        return;
+      }
+      const labels = {sink:"水槽",stove:"爐台",drawer:"備餐區",appliance:"冰箱"};
+      const sequence = plan.walls[0].cabinets.filter(c=>c.layer === "lower" && labels[c.purpose])
+        .map(c=>c.name.startsWith("側邊") ? "收納" : labels[c.purpose]).filter((v,i,a)=>v!==a[i-1]);
+      line.textContent = "由左至右　" + sequence.join(" → ");
+      image.src = global.kitchenDiagram(plan.walls[0]);
     }
 
     function renderSummary(plan) {
@@ -1156,7 +1165,13 @@
       }
       if (step === 1) renderStep1();
       if (step === 2) renderStep2();
-      if (step === 3) renderStep3();
+      if (step === 3) {
+        renderStep3();
+        if (config.kitchenType === "straight") {
+          body.insertAdjacentHTML("beforeend", '<figure class="run-preview"><img alt="一字型設備配置預覽"><figcaption aria-live="polite"></figcaption></figure>');
+          refreshRunPreview();
+        }
+      }
       if (step === 4) renderStep4();
       if (step === 5) renderStep5();
       if (step === 6) renderStep6();
@@ -1243,7 +1258,13 @@
     });
     overlay.addEventListener("change", (event) => {
       const field = event.target.dataset.kwField;
-      if (field) { fieldValue(field, event.target.value); render(true); }
+      if (field) {
+        fieldValue(field, event.target.value);
+        if (field === "sinkPosition" || field === "stovePosition") {
+          for (const key of ["sinkPosition","stovePosition"]) body.querySelector('[data-kw-field="'+key+'"]').value = config[key];
+          refreshRunPreview();
+        } else render(true);
+      }
     });
     overlay.addEventListener("click", async (event) => {
       const type = event.target.closest("[data-kw-type]")?.dataset.kwType;
@@ -1267,6 +1288,10 @@
       }
       if (action === "back") { step = Math.max(1, step - 1); render(); }
       if (action === "next") {
+        if (step === 3 && config.kitchenType === "straight" && buildStraightPlan(config).errors.length) {
+          body.querySelector(".run-preview")?.scrollIntoView({block:"nearest"});
+          return;
+        }
         if (step === 2) {
           const errors = validateDimensions();
           const box = body.querySelector(".md-kw-errors");

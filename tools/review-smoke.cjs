@@ -16,7 +16,7 @@ async function openPage(browser, mobile = false) {
   return page;
 }
 
-const wizard = (page) => page.getByRole("dialog", { name: "廚具新手快速建立" });
+const wizard = (page) => page.getByRole("dialog", { name: /^廚具(快速建立|新手教學)$/ });
 const next = (dialog) => dialog.getByRole("button", { name: "下一步", exact: true }).click();
 const projectIndex = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("modudraft:projects:v1") || "[]"));
 
@@ -31,7 +31,7 @@ async function readDownload(page, action) {
 async function configuration(browser, mobile, lShape) {
   const page = await openPage(browser, mobile);
   await page.goto(url);
-  await page.getByRole("button", { name: /新手快速建立/ }).click();
+  await page.locator("#startOverlay").getByRole("button", { name: /快速建立/ }).click();
   const dialog = wizard(page);
   if (lShape) await dialog.getByRole("button", { name: /^L 型廚房/ }).click();
   await next(dialog);

@@ -17,7 +17,7 @@ const dir = process.cwd() + "/",
       hasTouch: w < 800,
       isMobile: w < 800,
     });
-    p.setDefaultTimeout(4200);
+    p.setDefaultTimeout(8200);
     p.on("pageerror", (e) => {
       console.error(e.message);
       process.exitCode = 1;
@@ -27,6 +27,136 @@ const dir = process.cwd() + "/",
   }
   try {
     console.log(b.version());
+
+    // 左右互換、居中、重新進入及設備對齊。讀取實際生成的工程模型。
+    for (const [w, practice, field, side, fridge, hood] of [
+      [1440, true, "sink", "left", "left", "follow"],
+      [390, true, "stove", "right", "none", "follow"],
+      [1440, false, "sink", "middle", "none", "none"],
+      [390, false, "stove", "middle", "none", "follow"],
+    ]) {
+      const p = await page(w, w === 390 ? 844 : 900);
+      const click = (a) => p.click("[data-kw-action=" + a + "]");
+      const select = (field) => p.locator("[data-kw-field=" + field + "]");
+      await p.goto(url + (practice ? "?practice=1" : ""));
+      if (!practice) {
+        assert.equal(await p.innerText("#startTemplateBtn"), "新手教學");
+        assert.equal(await p.innerText("#startBeginnerBtn strong"), "快速建立");
+        await p.locator("[data-kitchen-demo]").evaluate((i) => i.decode());
+        await p.click("#startBeginnerBtn");
+        await click("next");
+        await select("mainWallWidth").fill("3000");
+      }
+      await click("next");
+      assert.equal(
+        await p.innerText(".md-kw-head h2"),
+        practice ? "新手教學" : "快速建立",
+      );
+      const original = await p.getAttribute(".run-preview img", "src");
+      await select(field + "Position").selectOption(side);
+      await p.locator(".run-preview img").evaluate((i) => i.decode());
+      assert.notEqual(
+        await p.getAttribute(".run-preview img", "src"),
+        original,
+      );
+      await select("fridgePosition").selectOption(fridge);
+      await select("hoodMode").selectOption(hood);
+      await click("next");
+      await click("back");
+      assert.equal(await select(field + "Position").inputValue(), side);
+      if (side !== "middle") {
+        assert.equal(await select("sinkPosition").inputValue(), "left");
+        assert.equal(await select("stovePosition").inputValue(), "right");
+      }
+      await click("next");
+      await click("generate");
+      const rows = await p.evaluate(() => kitchenProjectSnapshot().cabinets);
+      const get = (name) => rows.find((c) => c.usage === name);
+      assert(get("sink") && get("stove"));
+      if (side === "middle") {
+        const item = get(field);
+        assert(rows.some((c) => c.usage === "drawer" && c.x < item.x));
+        assert(rows.some((c) => c.usage === "drawer" && c.x > item.x));
+      } else assert(get("sink").x < get("stove").x);
+      if (hood === "follow") assert.equal(get("hood").x, get("stove").x);
+      else assert(!get("hood"));
+      assert.equal(get("dish-dryer").x, get("sink").x);
+      console.log(
+        "設備位置",
+        w,
+        field,
+        side,
+        "水槽、爐台起點",
+        get("sink").x,
+        get("stove").x,
+      );
+      await p.close();
+    }
+    {
+      const p = await page();
+      await p.goto(url);
+      const cases = await p.evaluate(() => {
+        let wf = MODUDRAFTKitchenWorkflow,
+          n = 0;
+        for (let sinkPosition of ["left", "middle", "right"])
+          for (let stovePosition of ["left", "middle", "right"]) {
+            if (sinkPosition === stovePosition) continue;
+            for (let fridgePosition of ["none", "left", "right"])
+              for (let layoutVariant of [0, 1, 2])
+                for (let upperMode of ["full", "partial", "none"])
+                  for (let hoodMode of ["follow", "none"]) {
+                    const plan = wf.buildPlan({
+                      ...wf.DEFAULT_CONFIG,
+                      mainWallWidth: 3000,
+                      stovePosition,
+                      sinkPosition,
+                      fridgePosition,
+                      layoutVariant,
+                      upperMode,
+                      hoodMode,
+                    });
+                    const pos = {},
+                      len = { lower: 0, upper: 0 },
+                      rank = { left: 0, middle: 1, right: 2 };
+                    if (plan.errors.length) throw Error(plan.errors[0]);
+                    for (const c of plan.walls[0].cabinets) {
+                      pos[c.purpose] = len[c.layer];
+                      len[c.layer] += c.width;
+                    }
+                    if (
+                      len.lower !== 3000 ||
+                      len.upper !== (upperMode === "none" ? 0 : 3000)
+                    )
+                      throw Error("排長錯誤");
+                    if (
+                      pos.stove < pos.sink !==
+                      rank[stovePosition] < rank[sinkPosition]
+                    )
+                      throw Error("方向錯誤");
+                    if (
+                      upperMode !== "none" &&
+                      (pos["dish-dryer"] !== pos.sink ||
+                        (hoodMode === "follow" && pos.hood !== pos.stove))
+                    )
+                      throw Error("上下錯位");
+                    n++;
+                  }
+          }
+        return n;
+      });
+      assert.equal(cases, 324);
+      console.log("方向、變體、冰箱與吊櫃組合", cases);
+      await p.click("#startBeginnerBtn");
+      await p.click("[data-kw-action=next]");
+      await p.fill("[data-kw-field=mainWallWidth]", "1800");
+      await p.click("[data-kw-action=next]");
+      await p.selectOption("[data-kw-field=sinkPosition]", "middle");
+      assert.match(await p.innerText(".run-preview figcaption"), /牆寬不足/);
+      await p.selectOption("[data-kw-field=sinkPosition]", "right");
+      await p.click("[data-kw-action=next]");
+      await p.waitForSelector("[data-kw-action=generate]");
+      await p.close();
+    }
 
     // 尺寸與設備衝突
     {

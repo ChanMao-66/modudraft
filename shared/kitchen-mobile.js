@@ -592,7 +592,7 @@
     function renderMoreSheet() {
       nodes.sheetTitle.textContent = "更多功能";
       nodes.sheetBody.innerHTML = `<div class="mobile-sheet-grid one-column">
-        ${toolCard("beginner-flow", "1→7", "新手快速建立", "依七個步驟重新建立或檢查一套廚具。", "beginner-workflow")}
+        ${toolCard("beginner-flow", "1→7", "快速建立", "依七個步驟重新建立或檢查一套廚具。", "beginner-workflow")}
         ${toolCard("standard-library", "▦", "標準櫃體庫", "用常見尺寸快速加入下櫃、吊櫃與補板。", "standard-cabinet-library")}
         ${toolCard("auto-layout", "⌘", "自動配置", "依牆寬與常用尺寸產生草稿。", "auto-layout")}
         ${toolCard("ai-layout", "✦", "AI 輔助構圖", "根據剩餘空間推薦適合櫃體。", "ai-layout")}

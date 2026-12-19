@@ -95,7 +95,6 @@ def make_standalone(files):
         lambda match: f'"{data_url(files[match[1]], "image/png")}"',
         markup,
     )
-    markup = markup.replace("./assets/k4/kitchen.svg", data_url(files["assets/k4/kitchen.svg"], "image/svg+xml"))
     tutorial = data_url(files["assets/kitchen-workbench.png"], "image/png")
     markup = markup.replace('assetBase: "./",', f'assetBase: "./",\n        previewImage: "{tutorial}",')
     markup = markup.replace('href="./index.html"', f'href="{SITE_URL}"')
@@ -120,6 +119,9 @@ def make_standalone(files):
     # 單檔搬到空資料夾仍可查圖與操作 3D。只在開啟資源時才解析內頁。
     def inline_page(name):
         page = files[name].decode("utf-8")
+        # 內嵌資源頁沒有工作台首頁，不重複打包配置引擎。
+        if name == "index.html":
+            page = re.sub(r'<script src="\./shared/kitchen-(?:workflow|diagram)\.js[^"]*"></script>', "", page)
         page = re.sub(r'<link rel="manifest"[^>]*>', "", page)
         page = re.sub(r'<link rel="stylesheet" href="\./(shared/[^"?]+)[^"]*">',
                       lambda m: inline_resource(m, "style"), page)

@@ -101,9 +101,9 @@
 }
 .draft-intro img {
   position: absolute;
-  right: 3%;
-  width: 48%;
-  height: 94%;
+  right: 2%;
+  width: 46%;
+  height: 92%;
   z-index: -1;
 }
 #startOverlay #startTemplateBtn,
@@ -442,4 +442,28 @@ html:has(#practiceLesson) .md-kw-head {
   #practiceLesson:after {
     transition: none;
   }
+}
+
+/* 與實際配置共用資料，手機把預覽圖放在欄位後面，避免遮擋選單。 */
+.run-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  max-width: 840px;
+  margin: 12px auto;
+  padding: 12px;
+  background: #f3f5ee;
+  border: 1px solid #d5e2da;
+  border-radius: 12px;
+  color: #214c47;
+  font: 600 14px/1.6 system-ui;
+}
+.run-preview img { width: min(100%,260px); height: 162px; object-fit: contain; }
+.run-preview img[hidden] { display: none; }
+.run-preview img[hidden] + figcaption { color: #963c24; }
+@media(max-width:760px) {
+  .run-preview img { height: 108px; }
+  .run-preview figcaption { font-size: 13px; text-align: center; }
 }

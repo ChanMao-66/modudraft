@@ -1,22 +1,22 @@
-# Studio 解壓驗收紀錄
+# Studio.1 解壓驗收紀錄
 
-2026-12-19 在完整解壓目錄執行，兩套程式結束碼均為 0。以下為實際輸出。另行手動編排的相容及降級案例列於 AUDIT.md。
+2026-12-19 用全新瀏覽器環境測試。以下兩套測試結束碼均為 0。設備起點為面向牆面自左端起算的毫米數。視窗檢查依序列出提示下緣、表單上緣、下一步下緣、文件寬度、可捲動內容區高度及浮層識別碼。
 
 ## review-smoke.cjs
 
 ```text
 Chrome 159.0.8154.112
-download MODUDRAFT-floor-1920px-20261219-1106.jpg 98350
+download MODUDRAFT-floor-1920px-20261219-1254.jpg 98350
 PASS 1440px 一字型
-download MODUDRAFT-floor-1920px-20261219-1106.jpg 98350
+download MODUDRAFT-floor-1920px-20261219-1254.jpg 98350
 PASS 390px 一字型
-download MODUDRAFT-floor-1920px-20261219-1106.jpg 95245
+download MODUDRAFT-floor-1920px-20261219-1254.jpg 95245
 PASS 1440px L型/精確中心
-download 一字型練習案.json 34885
-download MODUDRAFT-floor-1920px-20261219-1106.jpg 92893
+download 一字型練習案.json 34889
+download MODUDRAFT-floor-1920px-20261219-1254.jpg 92889
 PASS 1440px 七步練習、新建案、隔離及重新載入
-download 一字型練習案.json 34887
-download MODUDRAFT-floor-1920px-20261219-1106.jpg 92889
+download 一字型練習案.json 34884
+download MODUDRAFT-floor-1920px-20261219-1254.jpg 92893
 PASS 390px 七步練習、新建案、隔離及重新載入
 PASS l 短任務
 PASS door 短任務
@@ -24,10 +24,13 @@ PASS door 短任務
 
 ## studio-check.cjs
 
-尺寸測試的 cases 是配置函式呼叫次數。視窗測試各欄依序為提示下緣、表單上緣、下一步下緣、文件寬度、可捲動內容區高度及浮層識別碼。JPG 陣列為寬、高及縮圖通道相異值數。
-
 ```text
 159.0.8154.112
+設備位置 1440 sink left 水槽、爐台起點 620 2280
+設備位置 390 stove right 水槽、爐台起點 20 2280
+設備位置 1440 sink middle 水槽、爐台起點 1220 20
+設備位置 390 stove middle 水槽、爐台起點 2180 980
+方向、變體、冰箱與吊櫃組合 324
 {
   cases: 3082,
   blocked: 0,

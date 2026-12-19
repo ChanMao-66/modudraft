@@ -1652,9 +1652,9 @@ body #threeView #kDock button{white-space:nowrap}
         <button id="startGuideBtn" type="button" data-help-id="full-guide" data-startup-control disabled>使用說明</button>
       </div>
       <div class="draft-intro"><div><h1 id="startTitle">廚具配置</h1>
-        <p>第一次使用？用一面 3 公尺的牆，<br>從設定尺寸練到匯出圖面。</p>
-        <button id="startTemplateBtn" type="button" data-startup-control disabled>練習第一份配置　↗</button>
-        </div><img src="./assets/k4/kitchen.svg" alt="廚具配置示意"></div>
+        <p>用 3 公尺的一字型廚具，<br>從設定尺寸練到匯出圖面。</p>
+        <button id="startTemplateBtn" type="button" data-startup-control disabled>新手教學</button>
+        </div><img data-kitchen-demo alt="一字型廚具，左側爐台、中間備餐、右側水槽"></div>
       <p id="startLoadStatus" role="status">正在載入廚具工作台…若目前在檔案預覽中，請下載後用 Chrome 或 Edge 開啟。</p>
       <div id="startLoadRecovery" class="start-load-recovery" role="alert" hidden>
         <strong>廚具工作台無法啟動</strong>
@@ -1667,7 +1667,7 @@ body #threeView #kDock button{white-space:nowrap}
       </noscript>
       <p id="startImportError" role="alert" hidden></p>
       <div class="draft-paths">
-        <button id="startBeginnerBtn" data-help-id="beginner-workflow" data-startup-control disabled><strong>新手快速建立</strong><small>輸入尺寸，自動配置</small></button>
+        <button id="startBeginnerBtn" data-help-id="beginner-workflow" data-startup-control disabled><strong>快速建立</strong><small>輸入尺寸，自動配置</small></button>
         <button id="startProBtn" data-help-id="pro-mode" data-startup-control disabled><strong>專業空白工程</strong><small>手動繪製牆面與櫃體</small></button>
         <button id="startImportBtn" data-help-id="import-project" data-startup-control disabled><strong>匯入既有專案</strong><small>開啟 JSON 備份</small></button>
       </div>
@@ -1818,7 +1818,7 @@ body #threeView #kDock button{white-space:nowrap}
       <div class="actions" aria-label="操作">
         <button class="primary" id="addCabinetBtn" type="button">新增櫃體</button>
         <button id="standardCabinetLibraryBtn" type="button" data-help-id="standard-cabinet-library">標準櫃體庫</button>
-        <button id="beginnerModeBtn" type="button" data-help-id="beginner-workflow">新手流程</button>
+        <button id="beginnerModeBtn" type="button" data-help-id="beginner-workflow">快速建立</button>
         <button class="success" id="autoLayoutBtn" type="button">自動配置</button>
         <button class="assist-action" id="aiAssistBtn" type="button" title="分析目前選取層的剩餘空間，提供櫃體與補板建議">AI 輔助構圖</button>
         <button class="assist-action" id="equalizeBtn" type="button" title="依序選取連續櫃體，再重新平均分配總寬度">輔助等分</button>
@@ -1971,7 +1971,7 @@ body #threeView #kDock button{white-space:nowrap}
       <button class="dock-primary" type="button" onclick="document.getElementById('autoLayoutBtn').click()" data-help-id="auto-layout"><span>⚑</span><b>自動配置</b></button>
       <button type="button" onclick="document.getElementById('addCabinetBtn').click()" data-help-id="add-cabinet"><span>▥</span><b>新增櫃體</b></button>
       <button type="button" onclick="document.getElementById('standardCabinetLibraryBtn').click()" data-help-id="standard-cabinet-library"><span>▧</span><b>標準櫃體庫</b></button>
-      <button type="button" onclick="document.getElementById('beginnerModeBtn').click()" data-help-id="beginner-workflow"><span>◫</span><b>新手流程</b></button>
+      <button type="button" onclick="document.getElementById('beginnerModeBtn').click()" data-help-id="beginner-workflow"><span>◫</span><b>快速建立</b></button>
       <button type="button" onclick="document.getElementById('aiAssistBtn').click()" data-help-id="ai-layout"><span>✦</span><b>AI 輔助構圖</b></button>
       <button type="button" onclick="document.getElementById('equalizeBtn').click()" data-help-id="equal-split"><span>⌘</span><b>輔助等分</b></button>
       <button type="button" onclick="document.getElementById('materialRenderBtn').click()" data-help-id="render-basic"><span>◉</span><b>普通材質渲染</b></button>
@@ -2390,6 +2390,7 @@ body #threeView #kDock button{white-space:nowrap}
   <script src="./shared/k3/controls.js?v=k3-v66"></script>
   <script src="./shared/estimate.js?v=k3-v66"></script>
   <script src="./shared/kitchen-workflow.js?v=k3-v66"></script>
+  <script src="./shared/kitchen-diagram.js"></script>
   <script src="./shared/kitchen-practice.js"></script>
   <script src="./shared/drafting-dimensions.js?v=k3-v66"></script>
   <script src="./shared/k4/swatch0.js?v=k3-v66"></script><script src="./shared/k4/swatch1.js?v=k3-v66"></script><script src="./shared/k4/swatch2.js?v=k3-v66"></script><script src="./shared/k4/swatch3.js?v=k3-v66"></script><script src="./shared/k4/swatch4.js?v=k3-v66"></script><script>
@@ -3936,7 +3937,7 @@ function modelTap(T,side,expanded=0,studio=false) {
       const wall = activeWall();
       if (!wall) return;
       if (wall.cornerSide && alignment !== wall.cornerSide) {
-        showKitchenToast("L 型櫃列從內角起排。要改左右方向，請在新手流程選擇轉向。", "warning");
+        showKitchenToast("L 型櫃列從內角起排。要改左右方向，請在快速建立選擇轉向。", "warning");
         return;
       }
       commitKitchenMutation("調整整排對齊", () => {
@@ -9275,7 +9276,7 @@ function kSlab(data){
     function applyBeginnerKitchenPlan(config, plan) {
       if (!plan?.walls?.length) throw new Error("無法產生廚具配置，請檢查輸入尺寸。");
       config = { ...(config || {}) };
-      // 新手流程可能收到尚未經 sanitizeConfig 的舊 v3 設定，先在套用前遷移深度，
+      // 快速建立可能收到尚未經 sanitizeConfig 的舊 v3 設定，先在套用前遷移深度，
       // 避免 370 被當成吊櫃桶身、580 被當成檯面而再次生成 390/580 標註。
       if ((Number(config.workflowVersion) || 0) < 4) {
         if (Number(config.upperDepth) === 370) config.upperDepth = kitchenDimensions.upperDepth || 350;

@@ -6,9 +6,9 @@
 <nav id="nav"><a href="#home">工作台</a><a href="#atlas">設備圖鑑</a><a href="#lab">動作實驗室</a><a href="#palette">材質配色</a></nav>
 <a class="manage" href="projects.html">專案中心 ↗</a><button hidden id="back">返回設計　×</button></div></header>
 <main class="wrap">
-<section id="home"><div class="row heading"><h1>開啟工作台</h1><a class="manage" href="modudraft_fixed.html?practice=1" target="_blank" rel="noopener">練習第一份配置 →</a></div>
+<section id="home"><div class="row heading"><h1>開啟工作台</h1><a class="manage" href="modudraft_fixed.html?practice=1" target="_blank" rel="noopener">新手教學</a></div>
 <div class="apps">
-<a class="app" href="modudraft_fixed.html?v=66"><img src="assets/k4/kitchen.svg" alt=""><div><h2>廚具配置</h2><p>配置牆面、廚具與設備</p><b>開啟廚具工作台　→</b></div></a>
+<a class="app" href="modudraft_fixed.html?v=66"><img data-kitchen-demo alt=""><div><h2>廚具配置</h2><p>配置牆面、廚具與設備</p><b>開啟廚具工作台　→</b></div></a>
 <a class="app" href="system-cabinet-prototype/index.html"><img src="assets/k4/closet.svg" alt=""><div><h2>系統櫃配置</h2><p>規劃櫃體、隔間與門板</p><b>開啟系統櫃工作台　→</b></div></a>
 </div>
 <div class="row heading"><h2>設計資源</h2><small>查圖、試動作與配色，皆不會更動專案</small></div>
@@ -17,7 +17,7 @@
 <a href="#lab"><div class="cover"><img src="assets/k4/move.jpg" alt=""></div><div><b>櫃門與設備動作實驗室</b><p>6 組場景・開合與五金特寫</p></div></a>
 <a href="#palette"><div class="cover samples"><i></i><i></i><i></i><i></i><i></i></div><div><b>材質與配色</b><p>130 款材質・100 套配色</p></div></a>
 </div>
-<footer class="row"><small>專案儲存在目前的瀏覽器。更換裝置前，請先匯出 JSON 備份。</small></footer><details class="product-about"><summary>關於與版本</summary><p><strong data-brand="display">草圖魔方 ModuDraft</strong> · <span data-brand="version">v66-studio</span></p></details></section>
+<footer class="row"><small>專案儲存在目前的瀏覽器。更換裝置前，請先匯出 JSON 備份。</small></footer><details class="product-about"><summary>關於與版本</summary><p><strong data-brand="display">草圖魔方 ModuDraft</strong> · <span data-brand="version">v66-studio.1</span></p></details></section>
 <section hidden id="atlas"><div class="row heading"><h1>設備圖鑑</h1><button id="try" class="primary">試試這款設備　→</button></div>
 <div id="equipment"></div>
 <div class="product"><div class="viewer"><div id="views"><button>透視</button><button>正面</button><button>側面</button><button>零件分解</button></div><img id="photo" alt=""><a id="save" download>↓ 下載這張圖</a></div>
@@ -29,4 +29,5 @@
 <dialog id="sample"><div class="row"><h2 id="sampleName"></h2><button data-x>關閉 ×</button></div><div id="sampleContent"></div><p>畫面色彩供搭配參考，訂料前請核對實體色板。</p></dialog>
 <dialog id="compare"><div class="row"><h2>龍頭安裝位置</h2><button data-x>關閉 ×</button></div><p>面向 800 mm 水槽櫃，從左端量至底座中心。</p><div class="row"><div id="hand"><button>靠左</button><button>靠右</button></div><div id="angle"><button>斜視</button><button>俯視</button></div></div><img id="pair" alt=""><output id="info" aria-live="polite"></output><p>要套用至設計，請回廚具工作台編輯水槽櫃。</p></dialog>
 
+<script src="./shared/kitchen-workflow.js?v=k3-v66"></script><script src="./shared/kitchen-diagram.js"></script>
 <script src="./shared/k4/resources.js?v=k4-20261218"></script><script src="./shared/k4/hub.js?v=k4-20261218"></script></html>

@@ -6,7 +6,7 @@
     "english": "ModuDraft",
     "display": "草圖魔方 ModuDraft",
     "filePrefix": "MODUDRAFT",
-    "version": "v66-studio",
+    "version": "v66-studio.1",
     "logo": "icons/modudraft-logo-refined.png",
     "icon": "icons/modudraft-192-refined.png",
     "largeIcon": "icons/modudraft-512-refined.png"

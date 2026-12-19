@@ -1,4 +1,4 @@
-const CACHE_NAME = "modudraft-pwa-v66-studio-1";
+const CACHE_NAME = "modudraft-pwa-v66-studio-2";
 const CACHE_OPTIONS = { cacheName: CACHE_NAME };
 // 首頁、圖鑑、動作展示及離線版材質必須來自同一版本。
 const APP_ASSETS = [
@@ -52,7 +52,7 @@ const APP_ASSETS = [
   "./assets/k4/66.jpg",
   "./assets/k4/67.jpg",
   "./assets/k4/closet.svg",
-  "./assets/k4/kitchen.svg",
+  "./shared/kitchen-diagram.js",
   "./assets/k4/move.jpg",
   "./",
   "./index.html",

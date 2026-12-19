@@ -23,3 +23,5 @@ shared/brand.js 是品牌顯示名稱、中英文名稱、圖示、Logo、版本
 
 ## Studio 追加驗收
 解壓後在日期資料夾執行 node tools/studio-check.cjs。需可用 Playwright 與 Chromium，可用 PLAYWRIGHT_MODULE 和 CHROME_PATH 指定安裝位置。此測試用 file URL 開啟目前目錄的 HTML 及單檔，涵蓋配置、廚具、系統櫃、教學、匯出與資源降級。review-smoke.cjs 可另設 MODUDRAFT_TEST_URL 為本機伺服器或日期資料夾的 file URL，不含結尾斜線。
+
+Studio.1 接續 e011088。示意圖來源為 shared/kitchen-diagram.js，使用快速建立的排櫃資料。設備互換與對齊回歸納入 tools/studio-check.cjs。
